@@ -36,25 +36,31 @@ hash-based Content-Security-Policy in **Report-Only** mode, reporting to
 soak discipline: the enforce flip is an owner decision, made only after the
 Workers Logs show a clean soak window.
 
-## Binary assets: base64 fonts + pinned-source marks
+## Binary assets: pinned-source fetch, zero binaries in git
 
 `npm run deploy:alfred` first runs `scripts/alfred-assets.mjs`, which rebuilds
 the binary assets in place and **fails closed** on any sha256 mismatch
 (`assets/manifest.json`):
 
-- **Fonts** (8 `.woff2`) live in git as 96-column `*.b64` text next to their
-  `OFL-*.txt` licenses. The repository's text-only write channel cannot carry
-  arbitrary bytes; base64 text keeps every asset reviewable and deterministic.
+- **Fonts** (8 `.woff2`) are fetched at deploy time from `@fontsource`
+  packages pinned at `FONT_VERSION` in the script (currently 5.3.0), served
+  via jsDelivr. The manifest hashes were verified byte-for-byte against those
+  exact pinned files at integration time, so every fetch is checksum-gated.
+  No font binary is stored in this repository — only the `OFL-*.txt` licenses
+  sit beside the build outputs.
 - **Brand marks** (2 `.png`) are fetched at deploy time from the canonical
   source — `MartinMontero/Alfred`, pinned to the `v0.1.0-beta.6` tag these
   bytes were verified against — so there is one source of truth for Alfred
-  brand assets. Deploys after the first one skip the fetch when the local file
-  already matches the manifest hash (offline-friendly).
+  brand assets.
 
-The decoded `.png` / `.woff2` files are gitignored build outputs, never
-committed. To replace a font: `base64 -w96 file > file.b64` and update
-`assets/manifest.json`. To replace the marks: ship them in the Alfred repo
-first and bump `ALFRED_TAG` / `MARK_SOURCES` in the script.
+Deploys after the first one skip any fetch whose local file already matches
+the manifest hash (offline-friendly). The decoded `.png` / `.woff2` files are
+gitignored build outputs, never committed.
+
+To replace a font: pick the exact `@fontsource/<family>` file, put its sha256
+in `assets/manifest.json`, and add its pinned URL to `FONT_SOURCES` in the
+script. To replace the: ship them in the Alfred repo first and bump
+`ALFRED_TAG` / `MARK_SOURCES` in the script.
 
 ## Provenance / licensing
 
@@ -63,7 +69,9 @@ first and bump `ALFRED_TAG` / `MARK_SOURCES` in the script.
   (Alfred is AGPL-3.0-or-later; upstream Onyx attribution in that repo's
   `ATTRIBUTION.md`).
 - `assets/fonts/` — Merriweather, Inter, JetBrains Mono, self-hosted under the
-  SIL Open Font License 1.1 (`OFL-*.txt` sit beside the files).
+  SIL Open Font License 1.1 (`OFL-*.txt` sit beside the files). Font bytes are
+  the pinned `@fontsource` 5.3.0 latin subsets, fetched and hash-verified by
+  `scripts/alfred-assets.mjs` at deploy time (see above).
 - Page copy is grounded in the BuilderOS canon and the live Alfred, Holmes,
   GooseClaw and WCJBT repositories; primary-source links sit beside the claims
   on the page itself.

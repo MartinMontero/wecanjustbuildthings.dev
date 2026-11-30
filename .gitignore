@@ -50,7 +50,7 @@ npm-debug.log*
 # Claude Code local settings (per-user; may carry approvals)
 .claude/settings.local.json
 
-# alfred-site decoded binaries — generated from *.b64 by scripts/alfred-assets.mjs
-# (deploy:alfred). The .b64 text forms and manifest.json ARE committed.
+# alfred-site decoded binaries — fetched and hash-verified by scripts/alfred-assets.mjs
+# (deploy:alfred). No binary bytes are committed; manifest.json and the OFL licenses are.
 /alfred-site/assets/alfred-mark*.png
 /alfred-site/assets/fonts/*.woff2
