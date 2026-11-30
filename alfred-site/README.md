@@ -30,7 +30,7 @@ here, merge to main and then run the deploy command above.
 
 ## Security headers / CSP
 
-_headers` ships the always-on transport/clickjacking headers and a
+`_headers` ships the always-on transport/clickjacking headers and a
 hash-based Content-Security-Policy in **Report-Only** mode, reporting to
 `/api/csp-report` (handled by `worker-alfred/`). This mirrors the main site's
 soak discipline: the enforce flip is an owner decision, made only after the
