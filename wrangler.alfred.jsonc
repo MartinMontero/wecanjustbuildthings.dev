@@ -6,13 +6,18 @@
   // root, which the main worker's asset layout cannot do (its root is the
   // Starlight site). Deploy with `npm run deploy:alfred`.
   //
-  // The custom domain makes Cloudflare manage the alfred DNS record on deploy —
-  // no manual DNS step. The zone (wecanjustbuildthings.dev) must be active in
-  // the deploying account, same as the main worker's apex.
+  // The custom domain (routes with custom_domain=true) makes Cloudflare manage
+  // the alfred DNS record on deploy — no manual DNS step. The zone
+  // (wecanjustbuildthings.dev) must be active in the deploying account, same
+  // as the main worker's apex. workers_dev stays on so the *.workers.dev URL
+  // remains available for debugging alongside the custom domain.
   "name": "alfred",
   "main": "worker-alfred/index.ts",
   "compatibility_date": "2026-06-01",
-  "custom_domains": [{ "pattern": "alfred.wecanjustbuildthings.dev" }],
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "alfred.wecanjustbuildthings.dev", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./alfred-site",
     "binding": "ASSETS",
