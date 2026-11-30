@@ -23,6 +23,8 @@
     "gen:bluesky-key": "tsx scripts/gen-bluesky-key.ts",
     "deploy": "wrangler deploy",
     "deploy:dry": "wrangler deploy --dry-run",
+    "deploy:alfred": "node scripts/alfred-assets.mjs && wrangler deploy --config wrangler.alfred.jsonc",
+    "deploy:alfred:dry": "node scripts/alfred-assets.mjs && wrangler deploy --config wrangler.alfred.jsonc --dry-run",
     "migrate": "wrangler d1 migrations apply wcjbt-auth --remote",
     "migrate:local": "wrangler d1 migrations apply wcjbt-auth --local",
     "provision:auth": "tsx scripts/provision-auth.ts",
