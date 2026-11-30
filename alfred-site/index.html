@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-release="verified-static">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alfred — Your idea. Your judgment. Your build.</title>
+  <meta name="description" content="Alfred helps people with something worth making build with AI without surrendering their judgment, their project memory, or their independence. Download the Windows beta.">
+  <meta name="theme-color" content="#f3efe5">
+  <meta property="og:title" content="Alfred — Your idea. Your judgment. Your build.">
+  <meta property="og:description" content="A Windows companion for turning your intent into something real—with evidence, memory and human approval. Download the beta.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://alfred.wecanjustbuildthings.dev/">
+  <meta property="og:image" content="https://alfred.wecanjustbuildthings.dev/assets/alfred-mark-1024.png">
+  <link rel="canonical" href="https://alfred.wecanjustbuildthings.dev/">
+  <link rel="icon" type="image/png" href="assets/alfred-mark.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('alfred-site-theme');
+        const theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch (_) {}
+    })();
+  </script>
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Alfred","applicationCategory":"ProductivityApplication","operatingSystem":"Windows 11, 64-bit","softwareVersion":"0.1.5","isAccessibleForFree":true,"license":"https://www.gnu.org/licenses/agpl-3.0.html","url":"https://alfred.wecanjustbuildthings.dev/","downloadUrl":"https://github.com/MartinMontero/Alfred/releases/download/v0.1.0-beta.6/Alfred_0.1.5_x64-setup.exe","sameAs":"https://github.com/MartinMontero/Alfred"}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <svg class="icon-library" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 19h16"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h5"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3m-6 0 3 3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 7-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 2 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 0)"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9M18 13v7H4V6h7"/></symbol>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="nav-shell">
+      <a class="brand" href="#top" aria-label="Alfred home">
+        <img src="assets/alfred-mark.png" alt="" width="44" height="44">
+        <span>ALFRED</span>
+        <span class="brand-division">HUMAN IN THE LEAD</span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#why">Why Alfred</a>
+        <a href="#connected">The big picture</a>
+        <a href="#inside">Inside Alfred</a>
+        <a href="#capabilities">What it does</a>
+        <a href="#faq">Questions</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to dark theme" title="Change theme">
+          <svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg>
+        </button>
+        <a class="button button-small nav-download" href="#download">Download <span class="nav-download-label">for Windows</span></a>
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <svg class="icon menu-open"><use href="#i-menu"/></svg><svg class="icon menu-close"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="#why">Why Alfred</a><a href="#connected">The big picture</a><a href="#inside">Inside Alfred</a><a href="#capabilities">What it does</a><a href="#safety">Your control</a><a href="#faq">Questions</a><a href="#download">Download for Windows</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero section-shell" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="status-line"><span class="live-dot"></span> OPEN BETA <span class="status-divider">/</span> WINDOWS 11 · 64-BIT</div>
+        <h1 id="hero-title">You bring the idea.<br>Alfred helps it <em>become real.</em></h1>
+        <p class="hero-lede">Alfred is a Windows companion for people with something worth making who don’t write code. It remembers why you’re building, helps you test what’s true, and works with AI under your direction—without taking the project, or your judgment, away from you.</p>
+        <div class="hero-actions">
+          <a class="button button-primary download-link" data-installer="exe" href="https://github.com/MartinMontero/Alfred/releases/download/v0.1.0-beta.6/Alfred_0.1.5_x64-setup.exe">
+            <svg class="icon"><use href="#i-download"/></svg> Download for Windows
+          </a>
+          <a class="text-link" href="#why">See the idea behind Alfred <svg class="icon"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="release-meta" aria-live="polite">
+          <span class="release-version">Version 0.1.5 · beta.6</span><span class="hero-setup-size">67.1 MB setup</span><span>AGPL-3.0-or-later</span>
+        </div>
+      </div>
+
+      <div class="hero-instrument" aria-label="An illustrated Alfred project memory workflow">
+        <div class="instrument-topbar">
+          <span class="instrument-title"><span class="live-dot"></span> PROJECT MEMORY</span>
+          <span class="mono subtle">ON YOUR COMPUTER</span>
+        </div>
+        <div class="instrument-body">
+          <div class="vault-rail">
+            <span class="rail-label">PROJECT / COMMUNITY-RADIO</span>
+            <div class="file-row active"><svg class="icon"><use href="#i-file"/></svg><span>hot.md</span><small>NOW</small></div>
+            <div class="file-row"><svg class="icon"><use href="#i-file"/></svg><span>project-vision.md</span></div>
+            <div class="file-row"><svg class="icon"><use href="#i-file"/></svg><span>decision-004.md</span></div>
+            <div class="file-row"><svg class="icon"><use href="#i-file"/></svg><span>launch-checklist.md</span></div>
+            <div class="rail-foot"><svg class="icon"><use href="#i-key"/></svg> Private keys stay on your computer</div>
+          </div>
+          <div class="memory-page">
+            <div class="memory-page-head"><span class="tag">WHERE THINGS STAND</span><span class="mono subtle">SHARING: OFF</span></div>
+            <h2>What we know. What changed. What comes next.</h2>
+            <p>Launch the community radio prototype with local recordings and an accessible program guide.</p>
+            <div class="decision-line"><span>DECIDED</span> Store audio on the listener’s own device.</div>
+            <div class="decision-line"><span>WAITING</span> Approve the export action before it runs.</div>
+            <div class="agent-readout">
+              <div class="agent-readout-label">THE IDEA STAYS CONNECTED TO THE WORK</div>
+              <div class="readout-flow"><span>Your intent</span><i></i><span>Evidence</span><i></i><span>Your build</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="instrument-caption"><span>Your purpose, remembered.</span><span>Your next decision, better informed.</span></div>
+      </div>
+      <a class="scroll-cue" href="#ownership" aria-label="Continue to what Alfred protects"><span></span>SEE WHAT STAYS YOURS</a>
+    </section>
+
+    <section class="ownership-band" id="ownership" aria-label="What remains yours">
+      <div class="section-shell ownership-grid">
+        <div><svg class="icon"><use href="#i-file"/></svg><strong>You remain the creator</strong><span>The purpose and the final judgment are yours.</span></div>
+        <div><svg class="icon"><use href="#i-key"/></svg><strong>Your work stays yours</strong><span>Ordinary files, local keys, optional sharing.</span></div>
+        <div><svg class="icon"><use href="#i-shield"/></svg><strong>Help without dependence</strong><span>AI extends your reach; it does not take the pen.</span></div>
+      </div>
+    </section>
+
+    <section class="story-section section-shell" id="why" aria-labelledby="why-title">
+      <div class="section-heading narrow-heading">
+        <span class="kicker">AUGMENTED INTELLIGENCE</span>
+        <h2 id="why-title">Your judgment is not<br>a bottleneck to remove.</h2>
+      </div>
+      <div class="story-copy">
+        <p class="large-copy">The creative leap is yours: the thing you notice, the problem you care about, the future you want to make. Alfred exists to help that leap survive contact with reality.</p>
+        <p>That means clear plans, evidence you can inspect, careful implementation and a memory of why each decision was made. The aim is to strengthen your judgment, reasoning and memory—not replace them. AI can do the heavy lifting; <strong>you remain the author</strong>, not a passive approver holding the clipboard while a machine makes the choices.</p>
+        <div class="comparison-line">
+          <div><span class="mono">REPLACEMENT</span><p>“Tell me what to think. Do it for me.”</p></div>
+          <svg class="icon"><use href="#i-arrow"/></svg>
+          <div><span class="mono">AUGMENTATION</span><p>“Here is my idea. Help me test it, build it and understand what I learn.”</p></div>
+        </div>
+        <details class="story-detail"><summary>What “growing independence” means—and does not mean <svg class="icon"><use href="#i-chevron"/></svg></summary><p>Alfred’s wider design direction is to help builders retrieve what they know, explain their reasoning, test their confidence and need less support over time. Those learning mechanisms are proposals, not current beta promises. <strong>That is the design ambition, not a proven outcome of this beta.</strong> No study yet shows that Alfred durably improves reasoning or recall.</p><a href="https://github.com/MartinMontero/Alfred/blob/main/docs/epistemology/wisdom-intuition-knowledge-judgment-v3.md" target="_blank" rel="noopener">Read the research and its caveats <svg class="icon"><use href="#i-external"/></svg></a></details>
+      </div>
+    </section>
+
+    <section class="connected-section" id="connected" aria-labelledby="connected-title">
+      <div class="section-shell">
+        <div class="section-heading split-heading">
+          <div><span class="kicker">CONNECTED INTELLIGENCE</span><h2 id="connected-title">From first instinct<br>to a wiser next step.</h2></div>
+          <p>Intent becomes knowledge. Knowledge shapes the build. What you learn feeds the next decision. That is the loop—not a pile of disconnected AI tools.</p>
+        </div>
+        <ol class="intelligence-loop" aria-label="The connected intelligence loop: intent, knowledge, build, learning, then back to intent">
+          <li data-loop="intent"><span>01 · INTENT</span><h3>Start with what matters.</h3><p>You bring the purpose. WCJBT helps turn it into a clear, buildable plan without deciding what you should care about.</p></li>
+          <li data-loop="knowledge"><span>02 · KNOWLEDGE</span><h3>Test the story.</h3><p>Holmes, inside Alfred, compares explanations, points to sources and shows where the evidence runs out.</p></li>
+          <li data-loop="build"><span>03 · BUILD</span><h3>Make it real.</h3><p>Alfred carries the plan and the project’s memory. goose does the technical work as an external engine, under your direction.</p></li>
+          <li data-loop="learning"><span>04 · LEARNING</span><h3>Keep the lesson.</h3><p>Decisions, outcomes and open questions return to the project record, so the next intention starts with what this one taught you.</p></li>
+        </ol>
+        <p class="loop-return"><span>↳</span> intent → knowledge → build → learning → intent… <strong>The work moves forward. The understanding stays with you.</strong></p>
+        <div class="connected-notes">
+          <details><summary>How the parts fit together <svg class="icon"><use href="#i-chevron"/></svg></summary><p>WCJBT is the connected direction and planning layer. <strong>Holmes and GooseClaw are parts of Alfred</strong>: Holmes supplies evidence and reasoning; GooseClaw prepares ongoing work and asks before consequences. <strong>goose is an external engine, not an Alfred component.</strong> The shared method is the north star; the current beta does not automate every handoff in this diagram.</p></details>
+          <details><summary>The method is the identity <svg class="icon"><use href="#i-chevron"/></svg></summary><p><strong>The method is the identity.</strong> Models and runtimes can change. What should endure is clearer intent, evidence with sources, competing explanations, honest uncertainty, careful implementation and your approval before consequences. The product is a disciplined way of building—not allegiance to one AI company.</p></details>
+        </div>
+        <p class="source-note"><span class="live-dot"></span> The shared method comes from the canonical Triad Canon. <a href="https://github.com/MartinMontero/wecanjustbuildthings.dev/blob/main/docs/canon/triad-canon.md" target="_blank" rel="noopener">Read the source <svg class="icon"><use href="#i-external"/></svg></a></p>
+      </div>
+    </section>
+
+    <section class="names-section section-shell" id="names" aria-labelledby="names-title">
+      <div class="section-heading split-heading">
+        <div><span class="kicker">THE NAMES ARE A DESIGN BRIEF</span><h2 id="names-title">Why Alfred.<br>Why Holmes.</h2></div>
+        <p>Not decoration. Two different kinds of help: one keeps hold of your purpose; the other refuses to let a plausible answer pass unchecked.</p>
+      </div>
+      <div class="name-grid">
+        <article class="name-card"><span class="name-number">01 / THE KEEPER OF CONTEXT</span><h3>Alfred remembers who you decided to be.</h3><p>Alfred Pennyworth is the trusted steward: he knows the history, remembers the principal’s own standards and asks the grounding question. In product terms, that means continuity and accountability to your purpose. <strong>Alfred does not think for you</strong>; it reminds you of the standards and purpose you chose.</p><blockquote>Not “What does the AI want to do?”<br>But “What did you set out to do—and why?”</blockquote></article>
+        <article class="name-card"><span class="name-number">02 / THE DISCIPLINED INVESTIGATOR</span><h3>Holmes shows why an answer deserves trust.</h3><p>Sherlock Holmes’s famous “deduction” is often something more interesting: forming possible explanations, then testing which one the evidence supports. Holmes looks for the <strong>best-supported explanation</strong>, not merely the most elegant story. It shows its sources, uncertainty and limits instead of performing certainty.</p><blockquote>Not “Here is a confident answer.”<br>But “Here is what we know, what we missed, and what could change the conclusion.”</blockquote></article>
+      </div>
+      <details class="lore-detail"><summary>The partner, the challenger—and the warning <svg class="icon"><use href="#i-chevron"/></svg></summary><div><p><strong>Watson is an active partner</strong>, not the bumbling film caricature: a competent field investigator, a keeper of the narrative record, and someone who stimulates Holmes’s thinking. Those contributions are split across Alfred’s memory and Holmes’s investigation; there is no separate Watson product.</p><p><strong>JARVIS supplies the warning.</strong> Proactive challenge and rapid what-if thinking are useful. Becoming helpless without an all-knowing companion is not. A real partner should leave you more capable, not more dependent.</p></div></details>
+      <p class="source-note"><span class="live-dot"></span> Character reasoning comes from the supplied companion canon; current behavior is checked against the repositories. <a href="https://github.com/MartinMontero/Alfred/blob/main/docs/epistemic-canon-Alfred.md" target="_blank" rel="noopener">Read the human-as-creator canon <svg class="icon"><use href="#i-external"/></svg></a></p>
+    </section>
+
+    <section class="capabilities-section" id="capabilities" aria-labelledby="capabilities-title">
+      <div class="section-shell">
+        <div class="section-heading split-heading">
+          <div><span class="kicker">WHAT YOU CAN DO</span><h2 id="capabilities-title">A working memory for<br>the whole build.</h2></div>
+          <p>Write, plan, connect notes and work with AI from one Windows app. Alfred keeps the reasons attached to the work, so each new session builds on what you already know.</p>
+        </div>
+        <div class="capability-explorer">
+          <div class="capability-tabs" role="tablist" aria-label="Alfred capabilities">
+            <button role="tab" id="tab-memory" aria-controls="panel-capability" aria-selected="true" data-capability="memory"><span>01</span> Keep the plan<svg class="icon"><use href="#i-arrow"/></svg></button>
+            <button role="tab" id="tab-notes" aria-controls="panel-capability" aria-selected="false" data-capability="notes" tabindex="-1"><span>02</span> Connect your notes<svg class="icon"><use href="#i-arrow"/></svg></button>
+            <button role="tab" id="tab-agent" aria-controls="panel-capability" aria-selected="false" data-capability="agent" tabindex="-1"><span>03</span> Work with AI<svg class="icon"><use href="#i-arrow"/></svg></button>
+            <button role="tab" id="tab-ground" aria-controls="panel-capability" aria-selected="false" data-capability="ground" tabindex="-1"><span>04</span> Share the full story<svg class="icon"><use href="#i-arrow"/></svg></button>
+            <button role="tab" id="tab-safety" aria-controls="panel-capability" aria-selected="false" data-capability="safety" tabindex="-1"><span>05</span> Stay in charge<svg class="icon"><use href="#i-arrow"/></svg></button>
+            <button role="tab" id="tab-sync" aria-controls="panel-capability" aria-selected="false" data-capability="sync" tabindex="-1"><span>06</span> Sync if you want<svg class="icon"><use href="#i-arrow"/></svg></button>
+          </div>
+          <div class="capability-panel" role="tabpanel" id="panel-capability" aria-labelledby="tab-memory" tabindex="0">
+            <div class="capability-panel-copy">
+              <span class="tag capability-tag">YOUR PROJECT’S MEMORY</span>
+              <h3>Your reasons stay attached to the work.</h3>
+              <p>Keep the current plan, the decision behind it and the background that shaped it together. Alfred gives every project a clear starting point, so you and your AI helper can pick up the thread without flattening the story into a task list.</p>
+              <ul class="feature-list">
+                <li><svg class="icon"><use href="#i-check"/></svg><span><strong>A clear starting point</strong> shows what matters now and why it matters.</span></li>
+                <li><svg class="icon"><use href="#i-check"/></svg><span><strong>Room to think</strong> keeps today’s tasks separate from long-term decisions.</span></li>
+                <li><svg class="icon"><use href="#i-check"/></svg><span><strong>From idea to plan</strong> turns your rough thought into steps you can examine and build.</span></li>
+                <li><svg class="icon"><use href="#i-check"/></svg><span><strong>Suggestions, not surprises</strong> wait for your review before becoming project knowledge.</span></li>
+              </ul>
+            </div>
+            <div class="capability-visual memory-visual" aria-hidden="true">
+              <div class="blueprint-title">PROJECT FILES <span>READY</span></div>
+              <div class="blueprint-tree">
+                <div><b>01</b><span>hot.md<small>Where things stand</small></span><i>NOW</i></div>
+                <div><b>02</b><span>specs/<small>What we are building</small></span><i>PLAN</i></div>
+                <div><b>03</b><span>decisions/<small>What we agreed</small></span><i>DECIDED</i></div>
+                <div><b>04</b><span>memory/<small>Why we built it this way</small></span><i>BACKGROUND</i></div>
+              </div>
+              <div class="blueprint-note">READ <span>→</span> SUGGEST <span>→</span> YOU DECIDE</div>
+            </div>
+          </div>
+        </div>
+        <p class="source-note"><span class="live-dot"></span> Capability summary checked against Alfred’s live repository on 30 November 2026. <a href="https://github.com/MartinMontero/Alfred#what-it-does-today" target="_blank" rel="noopener">Read the source documentation <svg class="icon"><use href="#i-external"/></svg></a></p>
+      </div>
+    </section>
+
+        <section class="component-section" id="inside" aria-labelledby="inside-title">
+      <div class="section-shell">
+        <div class="section-heading split-heading">
+          <div><span class="kicker">THREE PARTS. ONE ALFRED.</span><h2 id="inside-title">Different responsibilities.<br>One continuous story.</h2></div>
+          <p>Alfred holds the project together. Holmes challenges easy answers. GooseClaw prepares ongoing work without quietly taking authority. Each part has a lane; you keep the direction.</p>
+        </div>
+
+        <div class="component-explorer">
+          <div class="component-tabs" role="tablist" aria-label="Inside Alfred" hidden>
+            <button role="tab" id="tab-component-core" aria-controls="panel-core" aria-selected="true" data-component="core">
+              <span class="component-number">01</span><strong>Alfred Core</strong><span class="component-tab-status">YOUR PROJECT’S MEMORY · WINDOWS BETA</span><small>THE PLAN, ALL IN ONE PLACE</small>
+            </button>
+            <button role="tab" id="tab-component-holmes" aria-controls="panel-holmes" aria-selected="false" data-component="holmes" tabindex="-1">
+              <span class="component-number">02</span><strong>Holmes</strong><span class="component-tab-status">CHECKS THE EVIDENCE · BUILT INTO ALFRED</span><small>WHAT CAN WE TRUST?</small>
+            </button>
+            <button role="tab" id="tab-component-gooseclaw" aria-controls="panel-gooseclaw" aria-selected="false" data-component="gooseclaw" tabindex="-1">
+              <span class="component-number">03</span><strong>GooseClaw</strong><span class="component-tab-status">YOUR ALWAYS-ON HELPER · RUNS SEPARATELY</span><small>PERMISSION BEFORE ACTION</small>
+            </button>
+          </div>
+
+          <div class="component-panels">
+            <article class="component-panel" role="tabpanel" id="panel-core" aria-labelledby="tab-component-core" tabindex="0">
+              <div class="component-panel-head"><span class="component-status current"><i></i> IN THE WINDOWS BETA</span><span class="mono subtle">ALFRED CORE · YOUR PROJECT’S MEMORY</span></div>
+              <h3>The place where your project’s story lives.</h3>
+              <p class="component-lede">Your plans, decisions and notes stay in ordinary files on your computer. Alfred keeps the purpose, the history and the present state connected, so a new AI session does not have to invent the project from scratch.</p>
+              <div class="component-flow" aria-label="Alfred Core flow"><span>YOUR NOTES</span><i>→</i><span>ALFRED</span><i>→</i><span>YOUR AI TOOLS</span></div>
+              <div class="component-feature-grid">
+                <div><h4>One place for the plan</h4><p>See what’s happening now, what you decided earlier, and what still needs an answer. Keep today’s work separate from the background you’ll need later.</p></div>
+                <div><h4>Notes you can actually use</h4><p>Write, link and preview notes, see connections, and use daily notes and templates. Everything works on your own files, even offline.</p></div>
+                <div><h4>AI gets a controlled connection</h4><p>Compatible tools can read or search your project through Alfred. They can only reach the project folder you choose, and they must ask before changing anything.</p></div>
+                <div><h4>You have the final word</h4><p>AI can suggest updates to your project knowledge, but you decide what becomes part of the record. If you changed a note while AI was working, your version wins.</p></div>
+              </div>
+              <div class="component-details">
+                <details><summary>How Alfred connects to other tools <svg class="icon"><use href="#i-chevron"/></svg></summary><p>Alfred includes the small local service that lets compatible AI tools use your notes. It is already part of the Windows app—there is nothing extra to install. The technical name for that controlled connection is MCP. It normally runs directly inside the app; optional web access is limited to your own computer unless you explicitly change it.</p></details>
+                <details><summary>What stays yours <svg class="icon"><use href="#i-chevron"/></svg></summary><p>Your notes are ordinary Markdown files—text files you can open in other apps. Windows holds your private keys. If you turn on Nostr sync, private notes are encrypted before they leave your computer. Holmes and GooseClaw use Alfred’s records; neither takes ownership of your files.</p></details>
+              </div>
+              <div class="component-source"><a href="#capabilities">Explore what you can do <svg class="icon"><use href="#i-arrow"/></svg></a><a href="https://github.com/MartinMontero/Alfred/blob/main/docs/mcp-server.md" target="_blank" rel="noopener">Read the technical notes <svg class="icon"><use href="#i-external"/></svg></a></div>
+            </article>
+
+            <article class="component-panel" role="tabpanel" id="panel-holmes" aria-labelledby="tab-component-holmes" tabindex="0">
+              <div class="component-panel-head"><span class="component-status current"><i></i> BUILT INTO ALFRED</span><span class="mono subtle">HOLMES · CHECKS THE EVIDENCE</span></div>
+              <h3>The detective that shows its working.</h3>
+              <p class="component-lede">Give Holmes the material you want to examine. It compares rival explanations, exposes the assumptions underneath them, and shows where confidence should stop. It also checks the AI service before Alfred starts a tool-using session.</p>
+              <div class="component-flow" aria-label="Holmes evidence flow"><span>WHAT YOU PROVIDE</span><i>→</i><span>HOLMES CHECKS IT</span><i>→</i><span>YOU SEE THE EVIDENCE</span><i>→</i><span>YOU DECIDE</span></div>
+              <div class="component-feature-grid">
+                <div><h4>Evidence, not just an answer</h4><p>Each finding points back to the material behind it and explains how confident Holmes is, what remains uncertain, and what the evidence cannot tell you. Alfred only displays findings that pass these checks. Holmes calls the result an Evidence Pack.</p></div>
+                <div><h4>More than one possible explanation</h4><p>Holmes compares competing explanations instead of forcing everything into the first plausible story. If the evidence is tied or points another way, you see that too.</p></div>
+                <div><h4>Assumptions out in the open</h4><p>See which assumptions a conclusion depends on. If a source has not been reliable enough, Holmes lowers the confidence or stops the finding from being presented as settled.</p></div>
+                <div><h4>More than one source</h4><p>Before a finding can be shown, Holmes requires two sources with separate origins, an assessment of whether the question can be answered, and a clear list of limits. That is a minimum check—not a guarantee that the conclusion is true.</p></div>
+                <div><h4>Checks the AI before it starts</h4><p>When AI is going to use tools, Holmes allows only Anthropic, Google, DeepSeek, Qwen, Mistral and Ollama, and only recognised model families. Anything it does not recognise is refused.</p></div>
+                <div><h4>A safer way to start AI tools</h4><p>Alfred starts each tool-using AI session with a fresh set of settings and a network filter that blocks unapproved destinations by default.</p></div>
+              </div>
+              <div class="component-details">
+                <details><summary>Only you can grant approval <svg class="icon"><use href="#i-chevron"/></svg></summary><p>Reading an approval in a document or message does nothing. A permission is created only when you explicitly approve it in Alfred. The same rule applies to consent records: they come from your actions, not from fetched content or an AI claim.</p></details>
+                <details><summary>Where the protection stops <svg class="icon"><use href="#i-chevron"/></svg></summary><p>These protections cover sessions Alfred starts. The network filter relies on the program cooperating with it; deliberately hostile software can ignore it. Stronger Windows-level network blocking is still future work. A separately installed or modified copy of goose is not covered.</p></details>
+                <details><summary>What Holmes does not do <svg class="icon"><use href="#i-chevron"/></svg></summary><p>Holmes does not decide what to build, write your app, or carry out the plan. It organises evidence and hands the decision back to you. Its history-keeping system can retire outdated facts without erasing the record, but that capability is not being presented as another Windows beta feature.</p></details>
+              </div>
+              <p class="component-scope-note"><strong>In the beta today:</strong> Holmes can review material you give it. It does not yet go out and gather public records, investigate online sources, or map connections between people and organisations for you.</p>
+              <div class="component-source"><a href="https://github.com/MartinMontero/Alfred/blob/main/docs/decisions/0008-holmes-guard-adoption.md" target="_blank" rel="noopener">Why Alfred uses Holmes <svg class="icon"><use href="#i-external"/></svg></a><a href="https://github.com/MartinMontero/Holmes" target="_blank" rel="noopener">Holmes source code <svg class="icon"><use href="#i-external"/></svg></a></div>
+            </article>
+
+            <article class="component-panel" role="tabpanel" id="panel-gooseclaw" aria-labelledby="tab-component-gooseclaw" tabindex="0">
+              <div class="component-panel-head"><span class="component-status separate"><i></i> RUNS SEPARATELY · STILL IN DEVELOPMENT</span><span class="mono subtle">GOOSECLAW · YOUR ALWAYS-ON HELPER</span></div>
+              <h3>The helper that stops at your word.</h3>
+              <p class="component-lede">GooseClaw is Alfred’s part for ongoing work while you’re away: useful initiative without unattended authority. It can notice, prepare and bring work back to you. Before it changes, sends, spends or deletes anything, it stops for your explicit yes. It runs separately from the Windows app and is not an Alfred-hosted service.</p>
+              <div class="component-flow" aria-label="GooseClaw operating loop"><span>NOTICE</span><i>→</i><span>PREPARE</span><i>→</i><span>SHOW YOU</span><i>→</i><span>ACT ONLY AFTER YOU SAY YES</span></div>
+              <p class="component-loop-note"><strong>In short: look, draft, ask, then act.</strong> Being proactive means getting work ready—not giving itself permission.</p>
+              <div class="component-feature-grid">
+                <div><h4>One permission checkpoint</h4><p>Every important action—changing a file, sending a message, spending money, publishing code or deleting something—must pass the same checkpoint. Message and payment tools can ask for approval; they cannot grant it themselves.</p></div>
+                <div><h4>Alfred keeps the official record</h4><p>GooseClaw reads and changes project notes through Alfred rather than editing your files behind Alfred’s back. If you edited something while it was working, your edit wins.</p></div>
+                <div><h4>Honest when things go offline</h4><p>If Alfred is unavailable, GooseClaw stops instead of saving up changes to apply without telling you. Previously saved information is marked as possibly out of date. Before the first change after reconnecting, it checks what is current.</p></div>
+                <div><h4>Strangers do not get access</h4><p>Private messages through Nostr, an open messaging network, are checked against your allowed senders before their contents are processed. Unknown senders get no tools and no access to your notes. Message text is treated as information to review, not commands to obey.</p></div>
+                <div><h4>An approval works once</h4><p>Approvals are signed by a key you trust and tied to one specific action, with a time limit and a unique reference. If someone changes the action, reuses an old approval, or sends it too late, GooseClaw refuses it.</p></div>
+                <div><h4>Keys and history stay protected</h4><p>A separate security tool holds the private key, so the always-on program does not need to keep it. If that tool is offline, GooseClaw stops. Decisions are recorded in a private history on your machine that cannot be quietly rewritten; nothing is sent home.</p></div>
+              </div>
+              <div class="component-details">
+                <details><summary>What is built so far <svg class="icon"><use href="#i-chevron"/></svg></summary><p>The current GooseClaw code includes a supervised connection to goose through ACP—the protocol that lets the two programs talk—the permission system, Alfred project-note sharing with conflict and offline handling, and the Nostr message channel with safety checks and message transport. It uses goose as an external tool; it does not create a modified copy.</p></details>
+                <details><summary>What is still ahead <svg class="icon"><use href="#i-chevron"/></svg></summary><p>Planned work includes Lightning and Cashu payments with approval for every spend and spending limits; a safer way to run add-on skills; an external connection to Skillsmith; Signal and White Noise channels; and routines that periodically prepare work for you to review. None of these is being presented as shipped today.</p></details>
+                <details><summary>How it handles risky messages <svg class="icon"><use href="#i-chevron"/></svg></summary><p>GooseClaw assumes that a clever message might slip past detection. It limits who can contact it, removes hidden characters often used to smuggle instructions, keeps tools inside allowed folders, protects secrets at the point of network access, limits resource use, and asks you before taking action.</p></details>
+              </div>
+              <p class="component-scope-note"><strong>Download today:</strong> the Windows installer contains Alfred with Holmes built in. GooseClaw is still developed and run separately; it is not part of that installer.</p>
+              <div class="component-source"><a href="https://github.com/MartinMontero/GooseClaw" target="_blank" rel="noopener">GooseClaw source code <svg class="icon"><use href="#i-external"/></svg></a><a href="https://github.com/MartinMontero/GooseClaw/blob/main/specification.md" target="_blank" rel="noopener">Read the full design <svg class="icon"><use href="#i-external"/></svg></a></div>
+            </article>
+          </div>
+        </div>
+        <p class="source-note"><span class="live-dot"></span> Component roles and current boundaries checked against the live Alfred, Holmes and GooseClaw repositories on 30 November 2026.</p>
+      </div>
+    </section>
+
+    <section class="workflow-section section-shell" id="workflow" aria-labelledby="workflow-title">
+      <div class="section-heading split-heading">
+        <div><span class="kicker">THE WORKING METHOD</span><h2 id="workflow-title">A build you can follow.<br>A lesson you can keep.</h2></div>
+        <p>The process is rigorous so your idea gets a fair test—not so the process can replace the idea. You can inspect the reasoning, stop the work and choose what becomes part of the record.</p>
+      </div>
+      <ol class="workflow-steps">
+        <li><span class="step-number">01</span><div><h3>Name what you want—and why</h3><p>Capture the purpose, the instinct and the decision behind it before the work gathers speed.</p></div></li>
+        <li><span class="step-number">02</span><div><h3>Test the risky assumption</h3><p>Use Holmes to compare explanations and see what the evidence cannot settle.</p></div></li>
+        <li><span class="step-number">03</span><div><h3>Build with permission</h3><p>Give AI the context it needs, then approve or deny proposed changes and commands.</p></div></li>
+        <li><span class="step-number">04</span><div><h3>Carry the lesson forward</h3><p>Keep the outcome and the reasoning, so the next decision begins with more than a blank chat.</p></div></li>
+      </ol>
+      <div class="architecture-ribbon" aria-label="Alfred desktop system architecture">
+        <div><span class="mono">YOU</span><strong>Decide</strong></div><i>guides</i><div><span class="mono">ALFRED</span><strong>Remembers</strong></div><i>shares</i><div><span class="mono">HOLMES</span><strong>Checks</strong></div><i>clears</i><div><span class="mono">GOOSE</span><strong>Does the work</strong></div><i>asks</i><div><span class="mono">YOUR COMPUTER</span><strong>Things happen</strong></div>
+      </div>
+    </section>
+
+    <section class="safety-section" id="safety" aria-labelledby="safety-title">
+      <div class="section-shell safety-grid">
+        <div class="safety-copy">
+          <span class="kicker">CONSENT BEFORE CONSEQUENCE</span>
+          <h2 id="safety-title">Alfred asks first.</h2>
+          <p class="large-copy">Helpful is not the same as authorised. Reading the project notes you share is allowed. Changing them—or doing anything beyond your computer—needs your approval.</p>
+          <div class="safety-points">
+            <details open><summary>Ask before changing <svg class="icon"><use href="#i-chevron"/></svg></summary><p>AI can read the project notes you share. It must ask before changing a file or running a command. Alfred also refuses unapproved AI providers before a tool-using session begins.</p></details>
+            <details><summary>Checks instructions before running them <svg class="icon"><use href="#i-chevron"/></svg></summary><p>Alfred looks over reusable workflows before they run, removes invisible characters that can hide instructions, and shows you what is about to happen.</p></details>
+            <details><summary>Private activity records <svg class="icon"><use href="#i-chevron"/></svg></summary><p>Activity logging is optional, off by default and kept on your computer. It records things like timing and counts—not your notes, prompts or secrets. You can export or erase these records in settings.</p></details>
+            <details><summary>AI suggestions wait for review <svg class="icon"><use href="#i-chevron"/></svg></summary><p>AI cannot quietly turn its own suggestions into trusted project knowledge. You choose what becomes part of the record.</p></details>
+          </div>
+        </div>
+        <div class="permission-demo">
+          <div class="demo-label">INTERACTIVE EXAMPLE <span>NOT A REAL ACTION</span></div>
+          <div class="permission-window">
+            <div class="permission-head"><svg class="icon"><use href="#i-shield"/></svg><span>Approval required</span><span class="tag">WRITE</span></div>
+            <h3>Update the launch plan?</h3>
+            <p>AI wants to add your storage decision to <code>specs/launch.md</code>.</p>
+            <dl><div><dt>Based on</dt><dd>Your storage decision</dd></div><div><dt>Would change</dt><dd>One file in this project</dd></div><div><dt>Can be undone</dt><dd>Previous version kept</dd></div></dl>
+            <div class="permission-actions">
+              <button class="button button-primary" id="approve-action" type="button"><svg class="icon"><use href="#i-check"/></svg> Approve once</button>
+              <button class="button button-secondary" id="deny-action" type="button">Deny</button>
+            </div>
+            <div class="permission-result" id="permission-result" role="status">No action has been taken.</div>
+          </div>
+          <p>Try it. This is just an example on this page—no real file or setting will change.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="provider-section section-shell" id="sovereignty" aria-labelledby="provider-title">
+      <div class="provider-intro"><span class="kicker">SOVEREIGNTY, IN PLAIN ENGLISH</span><h2 id="provider-title">Your tools should never<br>become your leash.</h2></div>
+      <div class="provider-copy"><p>Building should not make you easier to capture. Alfred’s local files, optional sync, provider choice and approval rules are expressions of the same idea: <strong>freedom from vendor control</strong>. You can open your notes elsewhere, change AI services, keep working locally, or walk away with the whole project.</p><p><strong>Open standards</strong> keep the doors unlocked. Your private keys stay in Windows’ credential store; no sync is required. If you choose an online AI service, the material needed for that request goes to that provider under its terms—local-first does not pretend otherwise. With Ollama, AI help can run on your own computer.</p><details class="provider-rules"><summary>The exact AI provider rules <svg class="icon"><use href="#i-chevron"/></svg></summary><p>For AI sessions that can use tools, Alfred allows six providers: Anthropic, Google, DeepSeek, Qwen, Mistral and Ollama. It also checks the model family and refuses anything it does not recognise. <strong>Direct Chat works differently.</strong> It only chats—it does not use tools. Meta, OpenAI and xAI are excluded. Other compatible services can still be used when Alfred’s rules allow them.</p><a class="text-link" href="https://github.com/MartinMontero/Alfred/blob/main/docs/decisions/0008-holmes-guard-adoption.md" target="_blank" rel="noopener">Read the accepted provider decision <svg class="icon"><use href="#i-external"/></svg></a></details></div>
+    </section>
+
+    <section class="download-section" id="download" aria-labelledby="download-title">
+      <div class="section-shell download-grid">
+        <div class="download-copy">
+          <span class="kicker">OPEN BETA · WINDOWS</span>
+          <h2 id="download-title">Download Alfred<br>for Windows.</h2>
+          <p>Bring the problem you care about. Install the Windows 11 desktop app, choose a project folder and write down what you want to make. Your notes stay as ordinary text files on your computer. Alfred is not a web app.</p>
+          <div class="beta-note"><strong>A beta with clear limits.</strong><span>Reusable AI skills and investigative evidence gathering are switched off in this beta. The installer includes Alfred and Holmes. GooseClaw runs separately and is still being developed. Take a look at the known issues before installing.</span></div>
+        </div>
+        <div class="download-card">
+          <div class="download-card-head"><img src="assets/alfred-mark.png" width="56" height="56" alt=""><div><strong>Alfred for Windows</strong><span class="release-version">Version 0.1.5 · beta.6</span></div><span class="tag">64-BIT</span></div>
+          <a class="installer-row download-link" data-installer="exe" href="https://github.com/MartinMontero/Alfred/releases/download/v0.1.0-beta.6/Alfred_0.1.5_x64-setup.exe">
+            <span class="installer-icon"><svg class="icon"><use href="#i-download"/></svg></span><span><strong>Download setup.exe</strong><small>Recommended · installs for your Windows account · <span class="exe-size">67.1 MB</span></small></span><svg class="icon row-arrow"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="installer-row download-link" data-installer="msi" href="https://github.com/MartinMontero/Alfred/releases/download/v0.1.0-beta.6/Alfred_0.1.5_x64_en-US.msi">
+            <span class="installer-icon"><svg class="icon"><use href="#i-download"/></svg></span><span><strong>Download MSI</strong><small>Another way to install on Windows · <span class="msi-size">97.8 MB</span></small></span><svg class="icon row-arrow"><use href="#i-arrow"/></svg>
+          </a>
+          <div class="download-utilities">
+            <button type="button" id="copy-download"><svg class="icon"><use href="#i-copy"/></svg> Copy setup link</button>
+            <a class="release-page-link" href="https://github.com/MartinMontero/Alfred/releases/tag/v0.1.0-beta.6" target="_blank" rel="noopener">Release details <svg class="icon"><use href="#i-external"/></svg></a>
+          </div>
+          <p class="download-fineprint">By downloading, you agree to the <a href="https://github.com/MartinMontero/Alfred/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0-or-later license</a>. Installer signatures are available on the release page.</p>
+        </div>
+      </div>
+      <div class="section-shell install-strip" aria-label="Installation steps"><div><span>1</span>Download setup.exe</div><i></i><div><span>2</span>Open the installer</div><i></i><div><span>3</span>Choose your project folder</div><i></i><div><span>4</span>Write down your first decision</div></div>
+    </section>
+
+    <section class="faq-section section-shell" id="faq" aria-labelledby="faq-title">
+      <div class="faq-heading"><span class="kicker">GOOD QUESTIONS</span><h2 id="faq-title">Before you install.</h2><p>Straight answers, including what Alfred cannot do yet.</p></div>
+      <div class="faq-list">
+        <details><summary>Is Alfred just a notes app?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>No. Notes are the memory, not the mission. Alfred connects your purpose to evidence, implementation and what you learn next. It also turns ideas into build plans, gives AI the background it needs and checks important actions with you. You still get a capable editor with linked notes, a graph, daily notes and templates.</p></details>
+        <details><summary>Will Alfred make me a better thinker?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>That is the design ambition, not a proven outcome of this beta. Alfred already preserves decisions, exposes evidence and keeps uncertainty visible. Retrieval practice, self-explanation and gradually reducing support are design proposals for strengthening independence; they are not shipped learning features with measured results.</p></details>
+        <details><summary>Why the names Alfred and Holmes?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>Alfred Pennyworth represents trusted continuity: remembering your own standards and purpose, not thinking in your place. Holmes represents disciplined investigation: comparing explanations and showing the evidence, uncertainty and limits. GooseClaw adds initiative with consent. See <a href="#names">the full story behind the names</a>.</p></details>
+        <details><summary>Do I need to understand Holmes and GooseClaw?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>No. They are parts of Alfred, not extra products you have to learn first. Holmes checks evidence and AI-provider choices behind the scenes. GooseClaw is for ongoing work while you’re away. It runs separately, so it is not included in the Windows installer.</p></details>
+        <details><summary>Can GooseClaw act without asking me?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>It can notice something, prepare a draft and show it to you. It cannot change, send, spend, publish or delete anything without your explicit approval. Each approval is checked and works only once. GooseClaw is still in development and is not part of the current Windows beta.</p></details>
+        <details><summary>Is Alfred an in-app AI chatbot?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>Alfred is built around doing project work, not just chatting. Its AI helper can use your notes and follow multi-step tasks, with your permission for important actions. There is also a Direct Chat option when you simply want to talk to an AI model without giving it tools.</p></details>
+        <details><summary>Does Alfred work offline?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>Yes for notes and local project files. Live AI help needs the AI service and model you choose. Ollama can run locally, and online sync is optional.</p></details>
+        <details><summary>What leaves my computer?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>Nothing is synced unless you turn sync on. If you do, private notes are encrypted before they leave your computer. Activity reporting is off by default, and local activity records do not include your notes, prompts or secrets. If you choose an online AI provider, the content needed for that request goes to that provider under its own terms.</p></details>
+        <details><summary>Can I use it on macOS, Linux or in a browser?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>Not in the current beta. It is for 64-bit Windows 11, and there is no web-based version of Alfred. The browser files in the source repository are for development and testing, not a public Alfred app.</p></details>
+        <details><summary>Are AI skills and investigative research included?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>Not in this beta. Reusable AI skills are off while their security review continues. Holmes can assess material you provide, but it does not yet collect public records or other investigative evidence for you.</p></details>
+        <details><summary>Can I see the source code?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>Yes. Alfred’s source code is public under the AGPL-3.0-or-later license. It grew from the MIT-licensed Onyx project, and the original credits and notices are preserved.</p></details>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="section-shell final-cta-inner"><img src="assets/alfred-mark.png" width="84" height="84" alt=""><div><span class="kicker">YOUR IDEA. YOUR JUDGMENT. YOUR BUILD.</span><h2>Make something real.<br>Stay its author.</h2></div><a class="button button-light download-link" data-installer="exe" href="https://github.com/MartinMontero/Alfred/releases/download/v0.1.0-beta.6/Alfred_0.1.5_x64-setup.exe"><svg class="icon"><use href="#i-download"/></svg> Download Alfred for Windows</a></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="section-shell footer-grid">
+      <div class="footer-brand"><a class="brand" href="#top"><img src="assets/alfred-mark.png" width="40" height="40" alt=""><span>ALFRED</span></a><p>Connected intelligence for builders: keep your purpose, test what’s true, make something real and carry the lesson forward.</p><span class="mono subtle">PART OF WECANJUSTBUILDTHINGS.DEV</span></div>
+      <div><strong>Explore</strong><a href="#why">Why Alfred</a><a href="#connected">The big picture</a><a href="#names">The names</a><a href="#capabilities">What it does</a><a href="#download">Download</a><a href="#faq">Questions</a></div>
+      <div><strong>Project</strong><a href="https://github.com/MartinMontero/Alfred" target="_blank" rel="noopener">Source code</a><a href="https://github.com/MartinMontero/Alfred/releases" target="_blank" rel="noopener">All releases</a><a href="https://github.com/MartinMontero/Alfred/blob/main/docs/beta/known-issues.md" target="_blank" rel="noopener">Known issues</a><a href="https://wecanjustbuildthings.dev/" target="_blank" rel="noopener">WCJBT</a></div>
+      <div><strong>Trust</strong><a href="https://github.com/MartinMontero/Alfred/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a><a href="https://github.com/MartinMontero/Alfred/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a><a href="https://github.com/MartinMontero/Alfred/blob/main/LICENSE" target="_blank" rel="noopener">License</a><a href="https://github.com/MartinMontero/Alfred/blob/main/ATTRIBUTION.md" target="_blank" rel="noopener">Attribution</a></div>
+    </div>
+    <div class="section-shell footer-bottom"><span>Alfred is open beta software.</span><span>Human in the lead. Consent before consequence.</span><a href="#top">Back to top ↑</a></div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
