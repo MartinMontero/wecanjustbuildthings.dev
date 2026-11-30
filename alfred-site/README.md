@@ -30,7 +30,7 @@ here, merge to main and then run the deploy command above.
 
 ## Security headers / CSP
 
-`_headers` ships the always-on transport/clickjacking headers and a
+_headers` ships the always-on transport/clickjacking headers and a
 hash-based Content-Security-Policy in **Report-Only** mode, reporting to
 `/api/csp-report` (handled by `worker-alfred/`). This mirrors the main site's
 soak discipline: the enforce flip is an owner decision, made only after the
@@ -59,7 +59,7 @@ gitignored build outputs, never committed.
 
 To replace a font: pick the exact `@fontsource/<family>` file, put its sha256
 in `assets/manifest.json`, and add its pinned URL to `FONT_SOURCES` in the
-script. To replace the: ship them in the Alfred repo first and bump
+script. To replace the marks: ship them in the Alfred repo first and bump
 `ALFRED_TAG` / `MARK_SOURCES` in the script.
 
 ## Provenance / licensing
