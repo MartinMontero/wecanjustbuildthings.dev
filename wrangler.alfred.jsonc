@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // alfred.wecanjustbuildthings.dev — the official Alfred product/download page.
+  // A SEPARATE Worker from the main "wecanjustbuildthings" site: the Alfred page
+  // is a standalone static site (alfred-site/) and must be served at the host
+  // root, which the main worker's asset layout cannot do (its root is the
+  // Starlight site). Deploy with `npm run deploy:alfred`.
+  //
+  // The custom domain makes Cloudflare manage the alfred DNS record on deploy —
+  // no manual DNS step. The zone (wecanjustbuildthings.dev) must be active in
+  // the deploying account, same as the main worker's apex.
+  "name": "alfred",
+  "main": "worker-alfred/index.ts",
+  "compatibility_date": "2026-06-01",
+  "custom_domains": [{ "pattern": "alfred.wecanjustbuildthings.dev" }],
+  "assets": {
+    "directory": "./alfred-site",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // /api/* runs the Worker first so the CSP report sink (worker-alfred) is
+    // reachable despite 404-page handling — same pattern as the main worker.
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
+}
