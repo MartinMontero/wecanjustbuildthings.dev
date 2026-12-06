@@ -35,3 +35,18 @@ One document per accepted risk, named `YYYY-<id>.openvex.json`. See
 [`EXAMPLE.openvex.json`](./EXAMPLE.openvex.json) — it is a template, not an active
 statement. Keep each VEX file in sync with the matching entry in
 `osv-scanner.toml` / `.grype.yaml` when a scanner-level ignore is also needed.
+
+## Retiring a record when the dependency is fixed
+
+When the dependency bump lands, retire the acceptance in the same change, keeping
+all three records in sync:
+
+1. Scan the new lockfile with the ignore switched off (for example
+   `osv-scanner scan --lockfile=package-lock.json --config=<empty file>`) and
+   confirm the advisory is gone; scan the previous lockfile the same way to show
+   the scan can see it.
+2. Delete the `[[IgnoredVulns]]` entry in `osv-scanner.toml` and the matching
+   entry in `.grype.yaml`.
+3. Set the VEX statement to `fixed` (name the fixed product version, drop the
+   `justification` and `impact_statement` that belonged to `not_affected`) and
+   raise `version` and `last_updated`. Keep the file as the history of the decision.

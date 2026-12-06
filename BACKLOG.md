@@ -53,7 +53,7 @@ check. Nothing found was dropped. **Scope key** — the column the gate decides:
 | C2 | Cost Estimator tier bands / scale multipliers / `requestsPerMauPerMonth` product decisions | `tiers.ts:26-30`; `_interface.ts:10-30` | P1 | OWNER | Sign-off recorded, values updated |
 | C3 | Model Compass: 7 models `score: null` + maple-ai pricing (runbook says 3 — undercount) | `models.ts:37-235` | P1 | OWNER | Filled from cited sources or annotated "vendor does not publish" |
 | C4 | Alfred's PWA scope/repo decision | ROADMAP:69-70 | P2 | OWNER | Decision recorded |
-| C5 | Dependabot remainder (5 dev-only) + the **Astro 7 coupled upgrade** (astro 7.0.7 + starlight 0.41.3 + @astrojs/svelte 9; breaking list verified, none of the removed APIs used here; fixes the low esbuild dev advisory) | stack report | P2 | **GATE DECISION** — recommend: not in this effort (identity work shouldn't ride a major framework jump); schedule as its own slice after | If taken later: coupled upgrade in one slice, verify:all + screens diff green. **Planned 2026-11-25:** `docs/astro-7-upgrade-plan.md` (targets re-read from npm: astro 7.4.13, starlight 0.43.1, @astrojs/svelte 9.1.6; it also retires the GHSA-26w7-cxv4-gfx2 acceptance, renewed to 2027-02-23) |
+| C5 | Dependabot remainder (5 dev-only) + the **Astro 7 coupled upgrade** (astro 7.0.7 + starlight 0.41.3 + @astrojs/svelte 9; breaking list verified, none of the removed APIs used here; fixes the low esbuild dev advisory) | stack report | P2 | **CLOSED 2026-12-06 for the Astro 7 coupled upgrade** — shipped as its own slice (G5 re-ruled for it by the owner, 2026-12-06); the Dependabot-remainder half was not re-triaged here | If taken later: coupled upgrade in one slice, verify:all + screens diff green. **Planned 2026-11-25:** `docs/astro-7-upgrade-plan.md` (targets re-read from npm: astro 7.4.13, starlight 0.43.1, @astrojs/svelte 9.1.6; it also retires the GHSA-26w7-cxv4-gfx2 acceptance, renewed to 2027-02-23) **Done 2026-12-06:** astro 7.4.14 + starlight 0.43.2 + @astrojs/svelte 9.1.6 (+ check 0.9.12, sitemap 3.7.7); `gate.ps1` 12/12 with no ignore entry for GHSA-26w7-cxv4-gfx2 (retired, VEX `fixed`); e2e/a11y/mobile audits and a 39-screen diff green apart from the one catalog-explorer layout change recorded in CHANGELOG; browser floor in the CHANGELOG release notes. The remaining lockfile advisories (47 per osv-scanner, none new) are not part of this slice. |
 
 ## D. Doc-drift cleanups (all SHIP, one commit each)
 
@@ -92,6 +92,6 @@ token-compliance-only so nothing in this effort preempts PANEL-RESPEC-v2.
 - **G4** — Name collisions: root `AUDIT.md`/`PLAN.md` are completed Goose-pivot
   records. Proposal: move to `docs/archive/`, promote `audit/AUDIT.md` and the
   Phase-3 PLAN.md to root. Approve the move (Rule 9: file moves listed here)?
-- **G5** — C5: confirm Astro 7 upgrade is OUT of this effort.
+- **G5** — C5: confirm Astro 7 upgrade is OUT of this effort. **Re-ruled 2026-12-06 for the Astro 7 slice only (own PR); see C5.**
 - **G6** — DESIGN.md direction approved? (Extend civic-workshop; receipt as
   signature; §10 self-critique includes the palette-honesty call.)

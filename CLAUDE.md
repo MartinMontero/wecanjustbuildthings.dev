@@ -3,7 +3,7 @@
 Astro Starlight site on Cloudflare that guides non-developers through
 agentic software development. Four components share ONE client-side build-session
 object: Build Studio, Mentor Engine, Skills Creator, Catalog. Plus a Hosting Cost
-Estimator module and a dataset-backed catalog pipeline (Astro 6 Content Layer Zod
+Estimator module and a dataset-backed catalog pipeline (Astro 7 Content Layer Zod
 schema, 2,186 catalog entries — the generated figure: `node scripts/catalog-count.mjs` → `data/catalog-count.json`; 1,359 tools/libraries/etc + 827 datasets).
 
 ## Project graph
@@ -70,7 +70,7 @@ schema, 2,186 catalog entries — the generated figure: `node scripts/catalog-co
   only in their own Goose) and their own Nostr / Bluesky / GitHub accounts. The platform
   collects, stores, and proxies NONE of them. The only operator-set secrets are the tool's
   OWN identity/infra (see `docs/OPERATOR-RUNBOOK.md`).
-- Stack: Astro 6 + Starlight, deployed on Cloudflare (static `dist/` served by an `/api/*`
+- Stack: Astro 7 + Starlight, deployed on Cloudflare (static `dist/` served by an `/api/*`
   Worker, with D1/KV bindings for sign-in). Catalog = Astro Content Layer + the Zod schema
   in `src/schema/catalog.ts`.
 - ONE shared client-side build session (`src/lib/build-session.ts`) is read/written by

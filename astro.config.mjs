@@ -91,10 +91,19 @@ export default defineConfig({
   site,
   output: 'static',
   trailingSlash: 'ignore',
+  // Astro 7 upgrade, "parity first": pin the two behaviours whose defaults changed so
+  // the site renders exactly as it did on Astro 6 / Starlight 0.40. Each new default is
+  // adopted later as its own change, with a screen diff (docs/astro-7-upgrade-plan.md).
+  //  - scopedStyleStrategy: Starlight < 0.43 forced 'where' (`:where(.astro-HASH)`);
+  //    from 0.43 it follows this setting and defaults to 'attribute', which has higher
+  //    specificity.
+  //  - compressHTML: Astro 7 defaults to 'jsx', which can drop the space between
+  //    adjacent inline elements; `true` keeps the HTML-aware behaviour Astro 6 had.
+  scopedStyleStrategy: 'where',
+  compressHTML: true,
   integrations: [
     starlight({
       title: 'We Can Just Build Things',
-      tagline: 'Build the tools your community needs — freedom tech, made with an AI agent, grounded in a verified catalog you can trust.',
       description:
         'Liberation tech for builders: a verified catalog of Nostr, AT Protocol, and freedom-tech tools, a guided flow from idea to shipped, and safeguards that keep what you build clean — so organizers, nonprofits, and collectives can ship production-grade, privacy-respecting software with an AI agent like Goose or Claude Code.',
       logo: { src: './src/assets/logo.svg', alt: 'We Can Just Build Things' },

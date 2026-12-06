@@ -2,14 +2,20 @@
 /**
  * Footer override — the last stock chrome, replaced (DESIGN §3). Keeps every
  * stock affordance (edit link, last-updated, prev/next pagination) via
- * Starlight's virtual components, then adds the workshop bench: the project
+ * Starlight's own components, then adds the workshop bench: the project
  * promise, the trust links, and the license/fork line as identity. Locale-aware
  * (en/es/ar) via the house inline string-table pattern; RTL-safe via logical
  * properties. Tokens only — no --sl-*, no raw hex.
+ *
+ * The three stock pieces are imported from Starlight's public `components/*`
+ * export. Since Starlight 0.42 ships compiled JS with its own type declarations,
+ * the `virtual:starlight/components/*` modules these used to come from no longer
+ * have public types (this project overrides none of the three, so the output is
+ * the same components either way).
  */
-import EditLink from 'virtual:starlight/components/EditLink';
-import LastUpdated from 'virtual:starlight/components/LastUpdated';
-import Pagination from 'virtual:starlight/components/Pagination';
+import EditLink from '@astrojs/starlight/components/EditLink.astro';
+import LastUpdated from '@astrojs/starlight/components/LastUpdated.astro';
+import Pagination from '@astrojs/starlight/components/Pagination.astro';
 
 type Lang = 'en' | 'es' | 'ar';
 const cl = (Astro.currentLocale ?? 'en').slice(0, 2);
