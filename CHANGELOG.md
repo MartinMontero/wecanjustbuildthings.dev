@@ -49,6 +49,70 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   with libheif 1.23.2). `osv-scanner.toml`, `.grype.yaml` and the VEX document
   are updated together. The Astro 7 upgrade that retires the acceptance is
   planned in `docs/astro-7-upgrade-plan.md` (BACKLOG C5).
+- **GHSA-26w7-cxv4-gfx2 fixed at the source; the acceptance is retired.** The
+  Astro 7 upgrade below puts `package-lock.json` on astro 7.4.14 (the advisory
+  is fixed in 7.2.8+). An osv-scanner scan of the lockfile with no ignore
+  configuration no longer reports it (the previous Astro 6.4.8 lockfile,
+  scanned the same way, did), so the `[[IgnoredVulns]]` entry in
+  `osv-scanner.toml` and the entry in `.grype.yaml` are deleted and
+  `security/vex/2026-ghsa-26w7-cxv4-gfx2.openvex.json` is now `"status":
+  "fixed"` (version 3). The same upgrade also clears the other Astro 6, Vite 7,
+  `@astrojs/svelte`, `postcss-selector-parser`, `smol-toml` and
+  `source-map-js` advisories the 6.x lockfile carried (65 lockfile advisories
+  before, 47 after; none new). `security/vex/README.md` gains a short
+  "Retiring a record" procedure.
+
+### Changed
+- **Astro 7 upgrade (BACKLOG C5; ruling G5 re-ruled for this slice by the
+  owner, 2026-12-06).** `astro` 6.4.8 → 7.4.14, `@astrojs/starlight` 0.40.0 →
+  0.43.2, `@astrojs/svelte` 8.1.2 → 9.1.6, `@astrojs/check` 0.9.10 → 0.9.12,
+  `@astrojs/sitemap` 3.7.4 → 3.7.7 (Vite 8, the Rust compiler, Sätteri for
+  Markdown). `engines.node` is now `>=22.23.4` (what Astro 7 and
+  `@astrojs/svelte` 9 require; Cloudflare Workers Builds preinstalls 22.23.4
+  and CI resolves the latest 22.x). The `sharp` override is kept (0.35.4).
+  Done as "parity first" (owner decision): `scopedStyleStrategy: 'where'` and
+  `compressHTML: true` are pinned in `astro.config.mjs` so styling behaves as
+  before; adopting the new defaults is a later, separately screen-diffed
+  change. Other edits: Starlight's removed `tagline` option deleted; the
+  footer imports Starlight's stock `EditLink`, `LastUpdated` and `Pagination`
+  from the public `@astrojs/starlight/components/*` export instead of the
+  `virtual:starlight/components/*` modules (Starlight 0.42 ships compiled JS
+  and no longer types those); `src/env.d.ts` references `@astrojs/starlight`
+  so `Astro.locals.starlightRoute` is typed. Evidence: `gate.ps1` 12/12,
+  `npm run verify:all`, e2e, a11y and mobile audits pass; 39 screens
+  (13 routes × 3 widths) differ from before by at most 111 pixels of icon
+  anti-aliasing, except the one layout change under "Known differences" below;
+  the generated `_headers` keeps the same structure and 13 inline-script
+  hashes (10 changed with Starlight's new theme, menu and sidebar scripts),
+  and 42 page loads under that CSP raised zero violations.
+
+### Release notes: browser floor
+- **Higher minimum browsers (owner accepted 2026-12-06).** Starlight 0.42
+  stopped officially supporting Chromium-based browsers older than 116, Safari
+  older than 17.0 and Firefox older than 125. On phones that means iOS 16 and
+  older (their Safari cannot be updated separately). The Starlight team no
+  longer tests those browsers; the site may still work on them but is not
+  promised to. caniuse global usage data (4 Dec 2026) puts browsers below the
+  new minimum at about 2.8% of users worldwide (iOS Safari < 17 about 0.6%) —
+  that is global data, not this site's audience.
+
+### Known differences
+- **Catalog explorer, desktop widths (72rem up to roughly 2,000px).** Starlight
+  0.43 corrected its two-column page math: when a page asks for a content
+  width wider than the screen leaves room for (our `workbench: wide` pages,
+  `--sl-content-width: 92rem`), the right-hand "On this page" column now keeps
+  its full width instead of being squeezed. The catalog content column is
+  about 77px narrower at 1366px and the page about 1,200px taller there
+  because card text wraps more. Tablet and phone widths are unchanged.
+- **Build log.** `[WARN] [content] The collection "i18n" does not exist or is
+  empty.` now prints on every build: Starlight tries to silence it by
+  muting `console.warn` around the lookup, but Astro 7 emits it through its own
+  logger (`astro/dist/content/runtime.js`), so the mute no longer catches it.
+  Harmless; no `i18n` collection is defined on purpose.
+- **Markup/typography.** Starlight's own chrome (theme picker, mobile menu now
+  a popover, icon set) serialises differently, `&#x26;` is now `&amp;`, and
+  one malformed dataset description (`Check under 'Obtain`) gets a closing
+  instead of an opening quote from the new Markdown processor.
 
 ## [v1] — 2026-09-07
 
