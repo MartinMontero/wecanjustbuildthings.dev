@@ -9,6 +9,7 @@
  * Threat-model rules applied here (DECISIONS.md D7 in the contract):
  *   - at most 256 KB, at most 8 levels of nesting, `__proto__`/`constructor`/
  *     `prototype` rejected anywhere — checked before any field is read;
+ *   - every piece's source_id is unique, because acknowledgements are keyed by it;
  *   - fields are copied by an allowlist into fresh objects, never merged;
  *   - every address must be https (and is never fetched by WeCan);
  *   - text is kept verbatim as data. Callers render it as text, never markup.
@@ -191,6 +192,11 @@ export function parseHandoff(text: string): ParseResult {
     if (typeof x.notes === 'string') piece.notes = x.notes;
     pieces.push(piece);
   });
+
+  // Acknowledgements and reconciliation rows are keyed by source_id, so it must be unique (contract D7).
+  const seen = new Set<string>(), dup = new Set<string>();
+  for (const p of pieces) { if (seen.has(p.source_id)) dup.add(p.source_id); seen.add(p.source_id); }
+  if (dup.size) errors.push(`Two pieces share the id ${[...dup].map((d) => `“${d}”`).join(', ')}, so they could not be checked one by one. Export the brief again from the Workbench.`);
 
   let gaps: Handoff['gaps'];
   if (raw.gaps != null) {

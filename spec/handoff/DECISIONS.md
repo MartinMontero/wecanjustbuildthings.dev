@@ -87,6 +87,7 @@ These sit outside the JSON Schema because the schema cannot express them, and ev
 - A file is at most 262,144 bytes (256 KB).
 - Objects and arrays nest at most 8 levels.
 - The keys `__proto__`, `constructor` and `prototype` are rejected anywhere in the file.
+- Every piece's `source_id` is unique within the brief. Acknowledgements and reconciliation rows are keyed by it, so two pieces sharing one could be acknowledged together with a single tick. Added 2026-12-24 after review: a reproduced case turned two advisory dependencies policy-clean with one acknowledgement.
 - Consumers read fields by an allowlist into fresh objects. They never merge the file into existing state.
 - Every address must be `https`. Consumers do not fetch the addresses in a brief and show only their domain.
 - All text in a brief is untrusted. It is displayed as text, never as markup, and is never placed where an agent would read it as instructions.

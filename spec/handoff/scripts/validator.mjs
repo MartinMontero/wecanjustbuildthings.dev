@@ -1,5 +1,5 @@
-// A small JSON Schema checker for this contract, with no dependencies, plus the consumer limits that sit
-// outside the schema (decision D7). It implements only the keywords the contract uses and throws on any
+// A small JSON Schema checker for this contract, with no dependencies, plus the consumer rules that sit
+// outside the schema (decision D7: size, depth, reserved keys, unique piece ids). It implements only the keywords the contract uses and throws on any
 // other, so a schema change cannot silently go unchecked. Products copy this file next to the schema.
 export const LIMITS = { maxBytes: 262144, maxDepth: 8, reservedKeys: ["__proto__", "constructor", "prototype"] };
 export function consumerLimits(text) {
@@ -16,6 +16,12 @@ export function consumerLimits(text) {
     }
   };
   walk(value, 1, "$");
+  // Pieces are acknowledged and reconciled by source_id, so it must be unique within a brief.
+  if (value && Array.isArray(value.pieces)) {
+    const ids = value.pieces.map(p => (p && typeof p === "object" ? p.source_id : undefined)).filter(id => id !== undefined);
+    const dup = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+    if (dup.length) out.push(`$.pieces: source_id ${dup.map(d => JSON.stringify(d)).join(", ")} is used by more than one piece`);
+  }
   return out;
 }
 

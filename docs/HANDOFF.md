@@ -20,6 +20,7 @@ Any other value, or no value, renders nothing, and Build Studio is unchanged. To
 
 - The browser reads it. Nothing in it is sent to the Worker or anywhere else. The screen's only requests are the two static files Build Studio already loads, `/catalog.json` and `/policy.json`.
 - Before any field is read, the file is refused if it is larger than 256 KB, nests more than 8 levels, or uses the names `__proto__`, `constructor` or `prototype` anywhere.
+- The file is refused if two pieces share an id. Acknowledgements are recorded by piece id, so a shared id could let one tick acknowledge two pieces.
 - Fields are copied by an allowlist into fresh objects. Fields WeCan does not know are counted and ignored.
 - Every address must be `https`. WeCan shows only the domain and never fetches or links a brief's addresses.
 - All brief text, including notes and the written plan, is shown as text. It is never rendered as markup and never treated as instructions.
@@ -45,6 +46,7 @@ Matching uses the piece's address against each catalog entry's repository, regis
 
 These are enforced in `src/lib/handoff/reconcile.ts` and tested in `src/lib/handoff/reconcile.test.ts`.
 
+- Duplicate piece ids are refused by the parser, and the reconciler also treats any shared id as never acknowledged, so it cannot reach policy-clean even if a caller skips the parser.
 - A brief is labelled policy-clean only when the policy and catalog both loaded, there is at least one dependency, none is blocked, none is unmatched, and every advisory or under-review dependency has been acknowledged on the screen.
 - Policy-clean describes dependency policy only. It does not mean the project is complete, safe or verified.
 - Workbench metadata is never policy evidence. Its readings of openness, cost and where a piece runs are used only to check the builder's own rules.

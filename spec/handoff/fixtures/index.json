@@ -54,6 +54,11 @@
       "file": "invalid-too-deep.json",
       "valid": false,
       "reason": "objects nest at most 8 levels (consumer limit outside the schema)"
+    },
+    {
+      "file": "invalid-duplicate-source-id.json",
+      "valid": false,
+      "reason": "two pieces share a source_id (consumer rule outside the schema)"
     }
   ]
 }

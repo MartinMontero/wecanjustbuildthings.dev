@@ -152,3 +152,21 @@ test('the real catalog loads for the contract test', () => {
   assert.ok(REAL.catalog.length > 2000, `read ${REAL.catalog.length} catalog entries`);
   assert.ok(REAL.policy.orgs.length >= 3);
 });
+
+// Review finding (Dec 24): two advisory dependencies sharing one source_id were both
+// acknowledged by a single tick and the brief read as policy-clean.
+test('duplicate piece ids are refused, and can never produce policy-clean even if a caller skips the parser', () => {
+  const h = brief('valid-mixed-statuses.json');
+  const adv = h.pieces.find((p) => p.source_id === 'advisory-tool')!;
+  const twins = [{ ...adv, source_id: 'dup' }, { ...adv, source_id: 'dup', title: 'Second advisory tool', url: 'https://github.com/example-org/advisory-tool-2' }];
+  const cat: CatalogItem[] = [...CATALOG, { name: 'advisory-tool-2', url: '/catalog/advisory-tool-2/', kind: 'tool', repo: 'https://github.com/example-org/advisory-tool-2', verification: 'verified', advisory: 'meta' }];
+  const raw = JSON.parse(readFileSync(spec('fixtures/valid-mixed-statuses.json'), 'utf8'));
+  raw.pieces = twins;
+  const parsed = parseHandoff(JSON.stringify(raw));
+  assert.ok(!parsed.ok, 'the parser refuses the brief');
+  assert.match(parsed.errors.join(' '), /share the id “dup”/);
+  h.pieces = twins;
+  const r = reconcile({ handoff: h, catalog: cat, policy: POLICY, acknowledged: new Set(['dup']) });
+  assert.notEqual(r.label, 'policy_clean');
+  assert.ok(r.pieces.every((p) => p.needsAck && !p.acknowledged));
+});

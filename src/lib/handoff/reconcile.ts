@@ -164,6 +164,12 @@ export function reconcile(input: ReconcileInput): ReconciliationReport {
     byName.set(n, [...(byName.get(n) ?? []), it]);
   }
 
+  // parseHandoff refuses duplicate source_ids. This is a second line of defence for any caller that
+  // builds a Handoff another way: a shared id can never be acknowledged, so it can never read as clean.
+  const idCount = new Map<string, number>();
+  for (const p of handoff.pieces) idCount.set(p.source_id, (idCount.get(p.source_id) ?? 0) + 1);
+  const shared = (id: string) => (idCount.get(id) ?? 0) > 1;
+
   const pieces: PieceRow[] = handoff.pieces.map((p) => {
     const isDep = DEPENDENCY_ROLES.includes(p.role);
     const urlHits = [...new Set(byUrl.get(canonicalUrl(p.url) ?? '') ?? [])];
@@ -193,7 +199,7 @@ export function reconcile(input: ReconcileInput): ReconciliationReport {
     }
 
     const ordered = STATUS_ORDER.filter((s) => statuses.has(s));
-    const needsAck = !blocked && !!item && (statuses.has('matched_advisory') || statuses.has('matched_under_review'));
+    const needsAck = !blocked && !!item && (statuses.has('matched_advisory') || statuses.has('matched_under_review') || (shared(p.source_id) && isDep));
     return {
       source_id: p.source_id,
       title: p.title,
@@ -205,7 +211,7 @@ export function reconcile(input: ReconcileInput): ReconciliationReport {
       blocked,
       rules,
       needsAck,
-      acknowledged: needsAck && ack.has(p.source_id),
+      acknowledged: needsAck && !shared(p.source_id) && ack.has(p.source_id),
       ambiguousName,
     };
   });
