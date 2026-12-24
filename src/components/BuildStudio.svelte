@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { zipSync, strToU8 } from 'fflate';
-  import { loadSession, updateSession, hasSession, clearSession, type SessionStackItem, type SessionExtension, type SessionMentorReflection } from '../lib/build-session.ts';
+  import { loadSession, updateSession, hasSession, clearSession, restorableProtocols, STUDIO_PROTOCOLS, type SessionStackItem, type SessionExtension, type SessionMentorReflection } from '../lib/build-session.ts';
   import { matchDependency } from '../../enforcement/matcher.ts';
   import type { ExcludedOrg, Ecosystem } from '../../enforcement/types.ts';
   import { detectSignals, pickQuestions, reflect, reflectFromResponse, type ConstraintId } from '../lib/mentor-engine.ts';
@@ -263,7 +263,7 @@
   let allowlist = $state<ExtensionAllowlist>({ byId: {} });
   let sessionExtensions = $state<SessionExtension[]>([]);
 
-  const ALL_PROTOCOLS = ['atproto', 'lightning', 'cashu', 'general'];
+  const ALL_PROTOCOLS: string[] = [...STUDIO_PROTOCOLS];
   const PROTO_PRIORITY: Record<string, string[]> = {
     atproto: ['@atproto/api', '@atcute/client'],
   };
@@ -310,7 +310,10 @@
       if (s.intent.problem) problem = s.intent.problem;
       if (s.intent.goal) goal = s.intent.goal;
       if (s.intent.success) success = s.intent.success;
-      if (s.intent.protocols.length) protocols = new Set(s.intent.protocols);
+      // Restore only protocols the Studio still offers; keep the AT Protocol
+      // default when nothing valid remains.
+      const restoredProtocols = restorableProtocols(s.intent.protocols, ALL_PROTOCOLS);
+      if (restoredProtocols.length) protocols = new Set(restoredProtocols);
       if (Object.keys(s.adjustments.swaps).length) swaps = { ...s.adjustments.swaps };
       if (s.adjustments.removed.length) removed = new Set(s.adjustments.removed);
       if (s.adjustments.extra.length || s.seededTool) {

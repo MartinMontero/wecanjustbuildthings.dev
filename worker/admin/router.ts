@@ -105,13 +105,17 @@ async function elevateBluesky(request: Request, env: AdminEnv, deps: AdminDeps):
   // model and gate it on the allowlist. No new OAuth dance, no new redirect URI.
   const resolved = await resolveSession(request, { SESSIONS: env.SESSIONS, DB: env.DB });
   if (!resolved) return authError();
+  // The session itself must have been minted by a Bluesky sign-in for THIS DID:
+  // holding a Bluesky identity is not enough if the current session proves
+  // something else.
+  if (resolved.origin.provider !== 'bluesky') return authError();
   let did: string | null;
   try {
     did = await getIdentitySubject(env.DB, resolved.user.id, 'bluesky');
   } catch {
     return authError();
   }
-  if (!did) return authError();
+  if (!did || did !== resolved.origin.subject) return authError();
   const role = await resolveAdminRole('bluesky', did, env, deps);
   if (!role) return authError();
   return openAdminSession(env, 'bluesky', did, role);

@@ -232,7 +232,7 @@ const req = (path: string, init?: RequestInit) => new Request(`${ORIGIN}${path}`
 /** Sign in with Bluesky (an ordinary user session for `did`), then elevate it. */
 async function elevate(env: AdminEnv, did: string, deps: Parameters<typeof routeAdmin>[2]) {
   const user = await getOrCreateUserByIdentity(env.DB!, 'bluesky', did, null);
-  const sid = await createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, user);
+  const sid = await createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, user, { provider: 'bluesky', subject: did });
   return routeAdmin(req('/api/admin/elevate/bluesky', {
     method: 'POST', headers: { cookie: `${SESSION_COOKIE}=${sid}` },
   }), env, deps);

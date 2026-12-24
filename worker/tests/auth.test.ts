@@ -7,6 +7,7 @@ import {
 } from '../auth/session.ts';
 import { getOrCreateUserByIdentity, getUserById, getIdentitySubject } from '../auth/db.ts';
 import { sanitizeDisplayName } from '../auth/display-name.ts';
+import worker from '../index.ts';
 import type { KVNamespace, D1Database, D1PreparedStatement, D1Result } from '../auth/cf.ts';
 
 // ---- in-memory fakes (only what the code calls) ----
@@ -108,7 +109,7 @@ test('readCookie extracts the named cookie value', () => {
 test('createSession → resolveSession round-trips to the live user', async () => {
   const env = envOf();
   const user = await getOrCreateUserByIdentity(env.DB, 'bluesky', 'did:plc:alice', 'Alice');
-  const id = await createSession(env, user);
+  const id = await createSession(env, user, { provider: 'bluesky', subject: 'did:plc:alice' });
   const resolved = await resolveSession(withCookie(id), env);
   assert.ok(resolved);
   assert.equal(resolved!.user.id, user.id);
@@ -135,7 +136,7 @@ test('resolveSession rejects a tampered/corrupt session record (malformed JSON o
 test('destroySession invalidates the session', async () => {
   const env = envOf();
   const user = await getOrCreateUserByIdentity(env.DB, 'bluesky', 'did:plc:bob', null);
-  const id = await createSession(env, user);
+  const id = await createSession(env, user, { provider: 'bluesky', subject: 'did:plc:bob' });
   assert.ok(await resolveSession(withCookie(id), env));
   await destroySession(env, id);
   assert.equal(await resolveSession(withCookie(id), env), null);
@@ -165,7 +166,7 @@ test('getOrCreateUserByIdentity repairs a dangling identity (user row vanished) 
 test('resolveSession serves the denormalized user snapshot without a live D1 read', async () => {
   const env = envOf();
   const user = await getOrCreateUserByIdentity(env.DB, 'bluesky', 'did:plc:denorm', 'Denorma');
-  const id = await createSession(env, user);
+  const id = await createSession(env, user, { provider: 'bluesky', subject: 'did:plc:denorm' });
   // Delete the user from D1: if resolveSession still returns it, it used the session
   // snapshot (the perf fast path), not a per-page-load D1 lookup.
   await env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id).run();
@@ -207,4 +208,50 @@ test('sanitizeDisplayName preserves non-Latin names (es/ar/emoji), stripping onl
   assert.equal(sanitizeDisplayName('Ada 😀'), 'Ada 😀');
   // …while an interior C0 control char (here a bell, U+0007) is still removed.
   assert.equal(sanitizeDisplayName('Aha\u0007 Lee'), 'Aha Lee');
+});
+
+// ---- only a session minted by a Bluesky sign-in authenticates ----
+
+/** A session record in the shape written before sessions carried their proving
+ *  provider and subject — the record every pre-binding sign-in left in KV. */
+async function putLegacySession(env: AuthEnv, id: string, userId: string) {
+  await env.SESSIONS.put(`sess:${id}`, JSON.stringify({ userId, createdAt: 1, userCreatedAt: 1, displayName: 'Legacy' }));
+}
+
+test('a legacy session for a user with no Bluesky identity never authenticates, at the store or the endpoint', async () => {
+  const env = envOf();
+  // The user's only identity is under another provider; the session predates binding.
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO users (id, created_at, display_name) VALUES (?, ?, ?)').bind('legacy-user', 1, 'Legacy'),
+    env.DB.prepare('INSERT INTO identities (provider, subject, user_id, created_at) VALUES (?, ?, ?, ?)').bind('other', 'legacy-subject', 'legacy-user', 1),
+  ]);
+  await putLegacySession(env, 'legacy', 'legacy-user');
+  assert.equal(await resolveSession(withCookie('legacy'), env), null);
+  // Through the Worker: GET /api/auth/session reports signed out.
+  const res = await worker.fetch(withCookie('legacy'), { SESSIONS: env.SESSIONS, DB: env.DB } as never);
+  assert.deepEqual(await res.json(), { authenticated: false });
+});
+
+test('a legacy session is rejected even when the same user also holds a Bluesky identity', async () => {
+  const env = envOf();
+  const user = await getOrCreateUserByIdentity(env.DB, 'bluesky', 'did:plc:hasboth', 'Both');
+  await putLegacySession(env, 'legacy-both', user.id);
+  // Holding a Bluesky identity is not enough: the CURRENT session must come from Bluesky.
+  assert.equal(await resolveSession(withCookie('legacy-both'), env), null);
+  const fresh = await createSession(env, user, { provider: 'bluesky', subject: 'did:plc:hasboth' });
+  const resolved = await resolveSession(withCookie(fresh), env);
+  assert.ok(resolved);
+  assert.deepEqual(resolved!.origin, { provider: 'bluesky', subject: 'did:plc:hasboth' });
+});
+
+test('a session record naming any other provider, or with no subject, never resolves', async () => {
+  const env = envOf();
+  const user = await getOrCreateUserByIdentity(env.DB, 'bluesky', 'did:plc:shape', null);
+  const base = { userId: user.id, createdAt: 1, userCreatedAt: 1, displayName: null };
+  await env.SESSIONS.put('sess:otherprov', JSON.stringify({ ...base, provider: 'other', subject: 'did:plc:shape' }));
+  await env.SESSIONS.put('sess:nosubject', JSON.stringify({ ...base, provider: 'bluesky' }));
+  await env.SESSIONS.put('sess:emptysubject', JSON.stringify({ ...base, provider: 'bluesky', subject: '' }));
+  for (const id of ['otherprov', 'nosubject', 'emptysubject']) {
+    assert.equal(await resolveSession(withCookie(id), env), null, id);
+  }
 });

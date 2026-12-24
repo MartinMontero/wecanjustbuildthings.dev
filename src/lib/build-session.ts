@@ -204,6 +204,21 @@ const asMentorReflection = (v: unknown): SessionMentorReflection | null => {
   return { schemaVersion: 1, constraints: asStringArray(r.constraints), proposals };
 };
 
+/** The protocol choices Build Studio offers. A saved session can only restore
+ *  values from this list — anything else has no checkbox to clear it, so it
+ *  would ride silently into the generated constitution, spec and prompt. */
+export const STUDIO_PROTOCOLS = ['atproto', 'lightning', 'cashu', 'general'] as const;
+
+/** The saved protocol choices Build Studio may restore: only offered values, in
+ *  saved order, without duplicates. Empty when nothing valid remains, so the
+ *  caller keeps its default. */
+export function restorableProtocols(saved: readonly string[], offered: readonly string[] = STUDIO_PROTOCOLS): string[] {
+  const allowed = new Set(offered);
+  const out: string[] = [];
+  for (const p of saved) if (allowed.has(p) && !out.includes(p)) out.push(p);
+  return out;
+}
+
 /**
  * Coerce arbitrary stored JSON into a valid BuildSession, filling any missing
  * keys from the default. Forward-only: anything that isn't v1 starts fresh.

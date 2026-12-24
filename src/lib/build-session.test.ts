@@ -10,6 +10,8 @@ import {
   hasSession,
   subscribeSession,
   toggleExtraTool,
+  restorableProtocols,
+  STUDIO_PROTOCOLS,
 } from './build-session.ts';
 
 test('defaultSession has the expected shape', () => {
@@ -275,4 +277,22 @@ test('Catalog → BuildStudio channel: a catalog write is visible to a Studio-si
     assert.ok(seen.adjustments.extra.includes('atproto-api'));
     assert.equal(seen.seededTool, 'atproto-api');
   });
+});
+
+// ---- restoring saved protocol choices into Build Studio ----
+
+test('a saved session holding only a protocol the Studio no longer offers restores nothing, so the default stands', () => {
+  const m = migrate({ v: 1, intent: { problem: 'help tenants report safely', protocols: ['retired-protocol'] } });
+  assert.deepEqual(m.intent.protocols, ['retired-protocol']); // migrate keeps the stored value…
+  assert.deepEqual(restorableProtocols(m.intent.protocols), []); // …the Studio restores none of it
+});
+
+test('a saved session mixing an unoffered protocol with general restores only general', () => {
+  const m = migrate({ v: 1, intent: { protocols: ['retired-protocol', 'general'] } });
+  assert.deepEqual(restorableProtocols(m.intent.protocols), ['general']);
+});
+
+test('restorableProtocols keeps offered values in saved order without duplicates', () => {
+  assert.deepEqual(restorableProtocols(['general', 'atproto', 'general', 'x']), ['general', 'atproto']);
+  assert.deepEqual([...STUDIO_PROTOCOLS], ['atproto', 'lightning', 'cashu', 'general']);
 });

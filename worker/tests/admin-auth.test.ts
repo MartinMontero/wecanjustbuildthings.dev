@@ -150,7 +150,7 @@ const withAdminCookie = (path: string, id: string, init?: RequestInit) =>
 /** An ordinary (non-admin) site session for a user whose proven identity is `did`. */
 async function blueskyUserSession(env: ReturnType<typeof fakeEnv>, did: string) {
   const user = await getOrCreateUserByIdentity(env.DB!, 'bluesky', did, 'Admin Person');
-  return createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, user);
+  return createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, user, { provider: 'bluesky', subject: did });
 }
 
 /** Sign in with Bluesky (user session), then elevate it against the admin router. */
@@ -404,7 +404,7 @@ test('elevation rejects: no user session, non-allowlisted DID, user with no Blue
   assert.equal(res.status, 401);
   assert.deepEqual(await res.json(), { error: 'authentication failed' });
   // a user with no identity row at all has nothing to elevate
-  const orphanSid = await createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, { id: 'no-identity', createdAt: 1, displayName: null });
+  const orphanSid = await createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, { id: 'no-identity', createdAt: 1, displayName: null }, { provider: 'bluesky', subject: 'did:plc:noidentity' });
   assert.equal((await routeAdmin(req('/api/admin/elevate/bluesky', {
     method: 'POST', headers: { cookie: `${SESSION_COOKIE}=${orphanSid}` },
   }), env, deps)).status, 401);
@@ -424,12 +424,43 @@ test('rows with an unrecognised provider never resolve to an admin', async () =>
     env.DB!.prepare('INSERT INTO users (id, created_at, display_name) VALUES (?, ?, ?)').bind('stray-user', 1, null),
     env.DB!.prepare('INSERT INTO identities (provider, subject, user_id, created_at) VALUES (?, ?, ?, ?)').bind('other', did, 'stray-user', 1),
   ]);
-  const sid = await createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, { id: 'stray-user', createdAt: 1, displayName: null });
+  const sid = await createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, { id: 'stray-user', createdAt: 1, displayName: null }, { provider: 'bluesky', subject: did });
   const res = await routeAdmin(req('/api/admin/elevate/bluesky', {
     method: 'POST', headers: { cookie: `${SESSION_COOKIE}=${sid}` },
   }), env, deps);
   assert.equal(res.status, 401);
   assert.deepEqual(await res.json(), { error: 'authentication failed' });
+  assert.equal(cookieOf(res), '');
+});
+
+test('elevation rejects a legacy session even for an allowlisted DID the user really holds', async () => {
+  const env = fakeEnv();
+  const did = 'did:plc:legacyadmin';
+  const deps = { allowlist: { bluesky: [{ did, role: 'superadmin' as const }] } };
+  const user = await getOrCreateUserByIdentity(env.DB!, 'bluesky', did, 'Legacy Admin');
+  // A session record in the pre-binding shape: no proving provider or subject.
+  await env.SESSIONS!.put('sess:legacyadmin', JSON.stringify({ userId: user.id, createdAt: 1, userCreatedAt: 1, displayName: 'Legacy Admin' }));
+  const res = await routeAdmin(req('/api/admin/elevate/bluesky', {
+    method: 'POST', headers: { cookie: `${SESSION_COOKIE}=legacyadmin` },
+  }), env, deps);
+  assert.equal(res.status, 401);
+  assert.deepEqual(await res.json(), { error: 'authentication failed' });
+  assert.equal(cookieOf(res), '');
+  // A fresh Bluesky session for the same user elevates.
+  const ok = await elevate(env, did, deps);
+  assert.equal(ok.status, 200);
+});
+
+test('elevation rejects a Bluesky session that proved a different DID than the user\'s identity', async () => {
+  const env = fakeEnv();
+  const did = 'did:plc:realadmin';
+  const deps = { allowlist: { bluesky: [{ did, role: 'superadmin' as const }] } };
+  const user = await getOrCreateUserByIdentity(env.DB!, 'bluesky', did, null);
+  const sid = await createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, user, { provider: 'bluesky', subject: 'did:plc:someoneelse' });
+  const res = await routeAdmin(req('/api/admin/elevate/bluesky', {
+    method: 'POST', headers: { cookie: `${SESSION_COOKIE}=${sid}` },
+  }), env, deps);
+  assert.equal(res.status, 401);
   assert.equal(cookieOf(res), '');
 });
 

@@ -357,7 +357,7 @@ async function blueskyCallbackHandler(request: Request, url: URL, env: Env): Pro
     const expectedState = cookie(request, 'bsky_state');
     const { did, displayName } = await blueskyCallback(env, url.searchParams, expectedState);
     const user = await getOrCreateUserByIdentity(env.DB, 'bluesky', did, displayName);
-    const sid = await createSession(env, user);
+    const sid = await createSession(env, user, { provider: 'bluesky', subject: did });
     const sep = back.includes('?') ? '&' : '?';
     return new Response(null, {
       status: 302,
