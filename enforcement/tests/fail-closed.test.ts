@@ -84,7 +84,7 @@ test('pubspec.yaml that is not valid YAML, or not a mapping, throws unparseable_
 
 test('Layer 1 tree scan: one broken manifest blocks the run with a named error, even beside a clean one', () => {
   withTree(
-    { 'pyproject.toml': BROKEN_PYPROJECT, 'web/package.json': JSON.stringify({ dependencies: { 'nostr-tools': '^2' } }) },
+    { 'pyproject.toml': BROKEN_PYPROJECT, 'web/package.json': JSON.stringify({ dependencies: { zod: '^3' } }) },
     (dir) => {
       const report = runLayer1OnTree(dir, orgs);
       assert.equal(report.status, 'block');

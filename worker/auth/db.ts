@@ -5,7 +5,9 @@
  */
 import type { D1Database } from './cf.ts';
 
-export type Provider = 'nostr' | 'bluesky';
+/** The only sign-in provider. Every identity query binds this value, so a row
+ *  carrying any other provider string can never match a lookup (fails closed). */
+export type Provider = 'bluesky';
 
 export interface User {
   id: string;
@@ -31,8 +33,8 @@ export async function getUserById(db: D1Database, id: string): Promise<User | nu
   return row ? toUser(row) : null;
 }
 
-/** The proven protocol subject (Nostr pubkey / AT-Proto DID) behind a user for one
- *  provider, or null if the user never signed in with it. Used by the admin
+/** The proven protocol subject (AT-Proto DID) behind a user for one provider, or
+ *  null if the user never signed in with it. Used by the admin
  *  elevation flow to check the ORIGINAL cryptographic identity — never a display
  *  name — against the server-side allowlist. */
 export async function getIdentitySubject(
@@ -49,7 +51,7 @@ export async function getIdentitySubject(
 
 /**
  * Resolve the user behind a proven identity, creating the user+identity pair on
- * first sign-in. The subject (pubkey/DID) is the thing the caller has
+ * first sign-in. The subject (DID) is the thing the caller has
  * cryptographically proven — never trust a `subject` that hasn't passed verification.
  *
  * Concurrency-safe (CWE-362): two simultaneous FIRST sign-ins for the same

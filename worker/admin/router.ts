@@ -3,14 +3,10 @@
  * from worker/index.ts (before the static-asset fallthrough).
  *
  * Phase 2 (hardened admin auth). Routes:
- *   POST /api/admin/login/nostr/challenge  → single-use NIP-98 challenge (admin store)
- *   POST /api/admin/login/nostr/verify     → 7-check NIP-98 + ALLOWLIST → admin session
  *   POST /api/admin/elevate/bluesky        → existing user session + ALLOWLISTED DID → admin session
- *   GET  /api/admin/whoami                 → { identity, method } via cookie session OR
- *                                            per-request NIP-98 (API clients)
+ *   GET  /api/admin/whoami                 → { identity, method, role } via the admin cookie session
  *   POST /api/admin/logout                 → CSRF-checked session destruction
- * Phase 3 (two-tier roster management — SUPERADMIN only, cookie+CSRF or
- * per-request NIP-98; Bluesky superadmins manage via cookie+CSRF only):
+ * Phase 3 (two-tier roster management — SUPERADMIN only, cookie session + CSRF):
  *   GET  /api/admin/admins                 → file principals (immutable) ∪ D1 roster
  *   POST /api/admin/admins/add             → roster add (409 file-resident/duplicate)
  *   POST /api/admin/admins/remove          → roster remove (403 file-resident,
@@ -19,22 +15,22 @@
  * Everything else FAILS CLOSED with 404; missing bindings fail closed with 503.
  *
  * Security model:
+ *   - Sign-in is Bluesky (AT-Proto OAuth, worker/auth/bluesky.ts); admin access
+ *     is reuse-then-elevate: the proven DID behind an ordinary user session is
+ *     gated on the allowlist and, if a member, swapped for a separate admin
+ *     session (__Host-wcjbt_admin, SameSite=Strict). The admin cookie session is
+ *     the ONLY admin credential — an Authorization header authenticates nothing.
  *   - TWO-TIER membership, re-derived per request (worker/admin/roles.ts): the
  *     committed file (worker/admin/allowlist.ts — superadmins + file admins,
  *     immutable at runtime) first, then the D1 runtime roster (admins only).
- *     Checked server-side after every cryptographic verification. Membership
- *     rejection and verification failure return the SAME generic 401 — an
- *     attacker learns nothing about which gate stopped them (and no role
- *     oracle: a non-superadmin probing a management route sees the same 401).
- *     There is no bypass, no env override.
- *   - Pre-auth throttling: native rate limiter, buckets admin-login/admin-elevate,
- *     keyed on client IP. Post-auth velocity + CSRF: the per-identity ADMIN_COORD
- *     Durable Object, reachable only after verification + allowlist (decision 4).
- *   - NIP-98 split model: browsers hold the __Host-wcjbt_admin cookie session (the
- *     key signs ONCE, at login — extension or remote bunker; the server verifies
- *     the same schnorr signature either way and cannot tell which signer produced
- *     it); non-browser API clients sign EVERY request (per-request NIP-98 with a
- *     single-use event id).
+ *     Checked server-side after every identity proof. Membership rejection and
+ *     a failed proof return the SAME generic 401 — an attacker learns nothing
+ *     about which gate stopped them (and no role oracle: a non-superadmin
+ *     probing a management route sees the same 401). There is no bypass, no
+ *     env override.
+ *   - Pre-auth throttling: native rate limiter (admin-elevate bucket), keyed on
+ *     client IP. Post-auth velocity + CSRF: the per-identity ADMIN_COORD Durable
+ *     Object, reachable only after proof + allowlist (decision 4).
  *   - No credential material is ever logged — no cookies, no Authorization
  *     headers, no tokens (this module logs nothing at all).
  *
@@ -43,21 +39,20 @@
  * never pass it and no environment value reaches it, so it cannot act as a
  * runtime bypass.
  */
-import { decode as nip19Decode } from 'nostr-tools/nip19';
 import { authJson, authError } from '../auth/respond.ts';
-import { issueChallenge, verifyNostrAuth, verifyNip98Event, sanitizeDisplayName } from '../auth/nostr.ts';
+import { sanitizeDisplayName } from '../auth/display-name.ts';
 import { resolveSession, readCookie } from '../auth/session.ts';
 import { getIdentitySubject } from '../auth/db.ts';
 import { overRateLimit, crossSiteRequest } from '../auth/guards.ts';
 import type { KVNamespace, D1Database, DurableObjectNamespace } from '../auth/cf.ts';
 import type { AdminEnv } from './types.ts';
 import {
-  adminRoleFor, normalizeSubject, isValidSubject,
-  isWellFormedNostrEntry, isWellFormedBlueskyEntry, type AdminRole,
+  adminRoleFor, normalizeSubject, isValidSubject, isWellFormedBlueskyEntry,
+  type AdminRole, type AdminProvider,
 } from './allowlist.ts';
 import { resolveAdminRole, DEFAULT_ADMIN_DEPS, type AdminDeps } from './roles.ts';
 import {
-  listRosterEntries, rosterHas, addRosterEntry, removeRosterEntry, type AdminProvider, type AuditMethod,
+  listRosterEntries, rosterHas, addRosterEntry, removeRosterEntry, type AuditMethod,
 } from './roster.ts';
 import {
   ADMIN_SESSION_COOKIE, newAdminSessionId, putAdminSession, destroyAdminSession,
@@ -69,11 +64,6 @@ import {
   isValidStagedKind, isValidStagedSlug, contentWithinLimit,
 } from './staging.ts';
 
-/** How long a used per-request NIP-98 event id stays burned. Must exceed the
- *  verifier's ±60s acceptance window so an exact replay can never slip in after
- *  the guard expires but still inside the window. */
-const NIP98_REPLAY_TTL_SECONDS = 150;
-
 export type { AdminDeps } from './roles.ts';
 
 /** The two bindings every admin auth route needs. SESSIONS/DB are additionally
@@ -82,23 +72,6 @@ function adminConfigured(env: AdminEnv): env is AdminEnv & {
   ADMIN_SESSIONS: KVNamespace; ADMIN_COORD: DurableObjectNamespace;
 } {
   return Boolean(env.ADMIN_SESSIONS && env.ADMIN_COORD);
-}
-
-/** Absolute URL the NIP-98 `u` tag must match — pinned to SITE_URL (config), not
- *  the request Host header, so a spoofed Host can't change what we accept. */
-function adminUrl(request: Request, env: AdminEnv, path: string): string {
-  const origin = env.SITE_URL ?? new URL(request.url).origin;
-  return `${origin}${path}`;
-}
-
-/** Single-use NIP-98 event ids (THE replay gate for every per-request-signed
- *  route): false when the id was already seen, else burns it for longer than
- *  the verifier's ±60s acceptance window and returns true. */
-async function burnNip98EventId(kv: KVNamespace, eventId: string): Promise<boolean> {
-  const replayKey = `nip98:${eventId}`;
-  if ((await kv.get(replayKey)) !== null) return false;
-  await kv.put(replayKey, '1', { expirationTtl: NIP98_REPLAY_TTL_SECONDS });
-  return true;
 }
 
 // ---- per-identity coordinator RPC (post-verification only; see coordinator.ts) ----
@@ -122,38 +95,6 @@ async function coord(
 
 // ---- handlers ----
 
-async function nostrChallenge(request: Request, env: AdminEnv): Promise<Response> {
-  if (!adminConfigured(env)) return authError(503, 'admin not configured');
-  if (await overRateLimit(env.AUTH_RATE_LIMITER, request, 'admin-login')) return authError(429, 'too many requests');
-  return authJson({ challenge: await issueChallenge({ SESSIONS: env.ADMIN_SESSIONS }) });
-}
-
-async function nostrVerify(request: Request, env: AdminEnv, deps: AdminDeps): Promise<Response> {
-  if (!adminConfigured(env)) return authError(503, 'admin not configured');
-  if (await overRateLimit(env.AUTH_RATE_LIMITER, request, 'admin-login')) return authError(429, 'too many requests');
-  const rawBody = await request.text();
-  let parsed: { challenge?: string };
-  try {
-    parsed = JSON.parse(rawBody) as typeof parsed;
-  } catch {
-    return authError();
-  }
-  const proven = await verifyNostrAuth(
-    { SESSIONS: env.ADMIN_SESSIONS },
-    request.headers.get('authorization'),
-    rawBody,
-    adminUrl(request, env, '/api/admin/login/nostr/verify'),
-    parsed.challenge ?? '',
-  );
-  if (!proven) return authError();
-  // Membership (file ∪ roster) AFTER proof, same generic 401 as a failed proof
-  // (no oracle). The resolved role rides the login response so the console can
-  // route straight to the right panel without a second round-trip.
-  const role = await resolveAdminRole('nostr', proven.pubkey, env, deps);
-  if (!role) return authError();
-  return openAdminSession(env, 'nostr', proven.pubkey, role);
-}
-
 async function elevateBluesky(request: Request, env: AdminEnv, deps: AdminDeps): Promise<Response> {
   if (!adminConfigured(env)) return authError(503, 'admin not configured');
   if (!env.SESSIONS || !env.DB) return authError(503, 'admin not configured');
@@ -164,19 +105,23 @@ async function elevateBluesky(request: Request, env: AdminEnv, deps: AdminDeps):
   // model and gate it on the allowlist. No new OAuth dance, no new redirect URI.
   const resolved = await resolveSession(request, { SESSIONS: env.SESSIONS, DB: env.DB });
   if (!resolved) return authError();
+  // The session itself must have been minted by a Bluesky sign-in for THIS DID:
+  // holding a Bluesky identity is not enough if the current session proves
+  // something else.
+  if (resolved.origin.provider !== 'bluesky') return authError();
   let did: string | null;
   try {
     did = await getIdentitySubject(env.DB, resolved.user.id, 'bluesky');
   } catch {
     return authError();
   }
-  if (!did) return authError();
+  if (!did || did !== resolved.origin.subject) return authError();
   const role = await resolveAdminRole('bluesky', did, env, deps);
   if (!role) return authError();
   return openAdminSession(env, 'bluesky', did, role);
 }
 
-/** Shared tail of both login paths: identity is PROVEN + ALLOWLISTED. Gate on the
+/** Tail of the elevation path: identity is PROVEN + ALLOWLISTED. Gate on the
  *  per-identity coordinator (velocity + CSRF mint), persist the session, set the
  *  __Host- Strict cookie. */
 async function openAdminSession(
@@ -208,11 +153,9 @@ async function openAdminSession(
  * principal (a file commit+deploy, or a roster remove) revokes every live
  * session on its NEXT request, not merely at expiry. A session whose identity
  * has been de-listed is destroyed, not just rejected. The role is derived here
- * per request and never stored in the session record. The NIP-98 API path
- * enforces membership inline (see whoami Path 2); this covers the browser path
- * and every privileged cookie route — route privileged reads/writes through
- * this, never through resolveAdminSessionId alone. Returns null → caller
- * responds 401.
+ * per request and never stored in the session record. This covers every
+ * privileged route — route privileged reads/writes through this, never through
+ * resolveAdminSessionId alone. Returns null → caller responds 401.
  */
 async function resolveRoledAdmin(
   request: Request,
@@ -233,36 +176,21 @@ async function resolveRoledAdmin(
 async function whoami(request: Request, env: AdminEnv, deps: AdminDeps): Promise<Response> {
   if (!adminConfigured(env)) return authError(503, 'admin not configured');
 
-  // Path 1 — browser: the admin cookie session, its role re-derived from the
-  // effective set (file ∪ roster) on EVERY request (resolveRoledAdmin) so a
-  // revoked identity loses access on its next call, not at expiry. The CSRF token
-  // rides along so a reloaded tab can still make its next state-changing call;
-  // the response is same-origin-readable only (authJson sets no CORS) and the
-  // token is useless without the HttpOnly cookie.
+  // The admin cookie session, its role re-derived from the effective set
+  // (file ∪ roster) on EVERY request (resolveRoledAdmin) so a revoked identity
+  // loses access on its next call, not at expiry. The CSRF token rides along so
+  // a reloaded tab can still make its next state-changing call; the response is
+  // same-origin-readable only (authJson sets no CORS) and the token is useless
+  // without the HttpOnly cookie. No cookie → generic 401, whatever else the
+  // request carries.
   const cookieId = readCookie(request, ADMIN_SESSION_COOKIE);
-  if (cookieId) {
-    const session = await resolveRoledAdmin(request, env, deps);
-    if (!session) return authError();
-    const { record } = session;
-    const csrfRes = await coord(env.ADMIN_COORD, record.method, record.subject, '/csrf', { sessionId: session.id });
-    const csrf = csrfRes?.status === 200 ? (csrfRes.data.csrf as string) : undefined;
-    return authJson({ identity: record.subject, method: record.method, role: session.role, ...(csrf ? { csrf } : {}) });
-  }
-
-  // Path 2 — API client: per-request NIP-98 over this exact URL + method, with a
-  // single-use event id (challenge-less requests are replay-bounded by burning the
-  // id for longer than the verifier's acceptance window).
-  const authHeader = request.headers.get('authorization');
-  if (authHeader) {
-    const proven = await verifyNip98Event(authHeader, '', adminUrl(request, env, '/api/admin/whoami'), 'GET');
-    if (!proven) return authError();
-    const role = await resolveAdminRole('nostr', proven.pubkey, env, deps);
-    if (!role) return authError();
-    if (!(await burnNip98EventId(env.ADMIN_SESSIONS, proven.eventId))) return authError();
-    return authJson({ identity: proven.pubkey, method: 'nostr', role });
-  }
-
-  return authError();
+  if (!cookieId) return authError();
+  const session = await resolveRoledAdmin(request, env, deps);
+  if (!session) return authError();
+  const { record } = session;
+  const csrfRes = await coord(env.ADMIN_COORD, record.method, record.subject, '/csrf', { sessionId: session.id });
+  const csrf = csrfRes?.status === 200 ? (csrfRes.data.csrf as string) : undefined;
+  return authJson({ identity: record.subject, method: record.method, role: session.role, ...(csrf ? { csrf } : {}) });
 }
 
 async function logout(request: Request, env: AdminEnv, deps: AdminDeps): Promise<Response> {
@@ -310,46 +238,31 @@ interface ActorGate { actor: string; method: AuditMethod; role: AdminRole }
 const roleSatisfies = (role: AdminRole, minRole: AdminRole) => role === 'superadmin' || role === minRole;
 
 /**
- * The single auth gate for every privileged admin route: cookie session (role
- * re-derived from file ∪ roster on THIS request; coordinator CSRF for
- * mutations) OR per-request NIP-98 (Nostr principals; single-use event id —
- * Bluesky principals manage via cookie+CSRF only, NIP-98 has no AT-Proto
- * analogue). Only an identity whose CURRENT role meets `minRole` passes;
- * everything short of that gets the same generic 401 as any failed
- * authentication — no role oracle. Returns a ready-to-send failure Response
- * otherwise.
+ * The single auth gate for every privileged admin route: the admin cookie
+ * session, its role re-derived from file ∪ roster on THIS request, plus the
+ * coordinator-held CSRF token for mutations. Only an identity whose CURRENT
+ * role meets `minRole` passes; everything short of that gets the same generic
+ * 401 as any failed authentication — no role oracle. Returns a ready-to-send
+ * failure Response otherwise.
  */
 async function requireActor(
   request: Request,
   env: AdminEnv & { ADMIN_SESSIONS: KVNamespace; ADMIN_COORD: DurableObjectNamespace },
   deps: AdminDeps,
-  opts: { path: string; httpMethod: 'GET' | 'POST'; rawBody: string; mutation: boolean },
+  opts: { mutation: boolean },
   minRole: AdminRole,
 ): Promise<ActorGate | Response> {
   const cookieId = readCookie(request, ADMIN_SESSION_COOKIE);
-  if (cookieId) {
-    const session = await resolveRoledAdmin(request, env, deps);
-    if (!session) return authError();
-    if (!roleSatisfies(session.role, minRole)) return authError(); // same generic 401 — no role oracle
-    if (opts.mutation) {
-      const token = request.headers.get('x-admin-csrf') ?? '';
-      const check = await coord(env.ADMIN_COORD, session.record.method, session.record.subject, '/check', { sessionId: session.id, token });
-      if (!check || check.status !== 200 || check.data.ok !== true) return authError(403, 'invalid csrf token');
-    }
-    return { actor: `${session.record.method}:${session.record.subject}`, method: 'cookie', role: session.role };
+  if (!cookieId) return authError();
+  const session = await resolveRoledAdmin(request, env, deps);
+  if (!session) return authError();
+  if (!roleSatisfies(session.role, minRole)) return authError(); // same generic 401 — no role oracle
+  if (opts.mutation) {
+    const token = request.headers.get('x-admin-csrf') ?? '';
+    const check = await coord(env.ADMIN_COORD, session.record.method, session.record.subject, '/check', { sessionId: session.id, token });
+    if (!check || check.status !== 200 || check.data.ok !== true) return authError(403, 'invalid csrf token');
   }
-
-  const authHeader = request.headers.get('authorization');
-  if (authHeader) {
-    const proven = await verifyNip98Event(authHeader, opts.rawBody, adminUrl(request, env, opts.path), opts.httpMethod);
-    if (!proven) return authError();
-    const role = await resolveAdminRole('nostr', proven.pubkey, env, deps);
-    if (!role || !roleSatisfies(role, minRole)) return authError();
-    if (!(await burnNip98EventId(env.ADMIN_SESSIONS, proven.eventId))) return authError();
-    return { actor: `nostr:${proven.pubkey}`, method: 'nip98', role };
-  }
-
-  return authError();
+  return { actor: `${session.record.method}:${session.record.subject}`, method: 'cookie', role: session.role };
 }
 
 /** The roster-management gate: superadmins only. */
@@ -357,7 +270,7 @@ function requireSuperadmin(
   request: Request,
   env: AdminEnv & { ADMIN_SESSIONS: KVNamespace; ADMIN_COORD: DurableObjectNamespace },
   deps: AdminDeps,
-  opts: { path: string; httpMethod: 'GET' | 'POST'; rawBody: string; mutation: boolean },
+  opts: { mutation: boolean },
 ): Promise<ActorGate | Response> {
   return requireActor(request, env, deps, opts, 'superadmin');
 }
@@ -365,32 +278,20 @@ function requireSuperadmin(
 /** Parse + normalize a mutation's target principal through the SHARED
  *  validator (allowlist.ts normalizeSubject/isValidSubject — one validator,
  *  not two). Runs only AFTER successful superadmin auth, so there is no
- *  pre-auth format oracle. Accepts npub input for Nostr (decoded with the
- *  in-tree nostr-tools nip19) — the success response echoes the hex. */
+ *  pre-auth format oracle. Any provider other than 'bluesky' is rejected. */
 function parseTargetPrincipal(body: { provider?: unknown; subject?: unknown }):
   { provider: AdminProvider; subject: string } | null {
   const provider = body.provider;
-  if (provider !== 'nostr' && provider !== 'bluesky') return null;
+  if (provider !== 'bluesky') return null;
   if (typeof body.subject !== 'string') return null;
-  let subject = normalizeSubject(provider, body.subject);
-  if (provider === 'nostr' && subject.startsWith('npub1')) {
-    try {
-      const decoded = nip19Decode(subject);
-      if (decoded.type !== 'npub') return null;
-      subject = normalizeSubject('nostr', decoded.data);
-    } catch {
-      return null; // malformed npub
-    }
-  }
+  const subject = normalizeSubject(provider, body.subject);
   return isValidSubject(provider, subject) ? { provider, subject } : null;
 }
 
 async function adminsList(request: Request, env: AdminEnv, deps: AdminDeps): Promise<Response> {
   if (!managementConfigured(env)) return authError(503, 'admin not configured');
   if (await overRateLimit(env.AUTH_RATE_LIMITER, request, 'admin-manage')) return authError(429, 'too many requests');
-  const gate = await requireSuperadmin(request, env, deps, {
-    path: '/api/admin/admins', httpMethod: 'GET', rawBody: '', mutation: false,
-  });
+  const gate = await requireSuperadmin(request, env, deps, { mutation: false });
   if (gate instanceof Response) return gate;
   let roster;
   try {
@@ -398,14 +299,9 @@ async function adminsList(request: Request, env: AdminEnv, deps: AdminDeps): Pro
   } catch {
     return authError(503, 'roster unavailable'); // explicit — never a file-only list served as complete
   }
-  const file = [
-    ...deps.allowlist.nostr.filter(isWellFormedNostrEntry).map((e) => ({
-      provider: 'nostr' as const, subject: e.pubkey.toLowerCase(), role: e.role, source: 'file' as const, immutable: true,
-    })),
-    ...deps.allowlist.bluesky.filter(isWellFormedBlueskyEntry).map((e) => ({
-      provider: 'bluesky' as const, subject: e.did, role: e.role, source: 'file' as const, immutable: true,
-    })),
-  ];
+  const file = deps.allowlist.bluesky.filter(isWellFormedBlueskyEntry).map((e) => ({
+    provider: 'bluesky' as const, subject: e.did, role: e.role, source: 'file' as const, immutable: true,
+  }));
   const runtime = roster.map((e) => ({
     provider: e.provider, subject: e.subject, role: 'admin' as const, source: 'roster' as const,
     added_by: e.added_by, added_at: e.added_at, ...(e.note ? { note: e.note } : {}),
@@ -418,9 +314,7 @@ async function adminsAdd(request: Request, env: AdminEnv, deps: AdminDeps): Prom
   if (crossSiteRequest(request, env.SITE_URL)) return authError(403, 'cross-site request rejected');
   if (await overRateLimit(env.AUTH_RATE_LIMITER, request, 'admin-manage')) return authError(429, 'too many requests');
   const rawBody = await request.text();
-  const gate = await requireSuperadmin(request, env, deps, {
-    path: '/api/admin/admins/add', httpMethod: 'POST', rawBody, mutation: true,
-  });
+  const gate = await requireSuperadmin(request, env, deps, { mutation: true });
   if (gate instanceof Response) return gate;
   let parsed: { provider?: unknown; subject?: unknown; note?: unknown };
   try {
@@ -450,9 +344,7 @@ async function adminsRemove(request: Request, env: AdminEnv, deps: AdminDeps): P
   if (crossSiteRequest(request, env.SITE_URL)) return authError(403, 'cross-site request rejected');
   if (await overRateLimit(env.AUTH_RATE_LIMITER, request, 'admin-manage')) return authError(429, 'too many requests');
   const rawBody = await request.text();
-  const gate = await requireSuperadmin(request, env, deps, {
-    path: '/api/admin/admins/remove', httpMethod: 'POST', rawBody, mutation: true,
-  });
+  const gate = await requireSuperadmin(request, env, deps, { mutation: true });
   if (gate instanceof Response) return gate;
   let parsed: { provider?: unknown; subject?: unknown };
   try {
@@ -494,9 +386,7 @@ function stagingConfigured(env: AdminEnv): env is AdminEnv & {
 async function stagingList(request: Request, env: AdminEnv, deps: AdminDeps): Promise<Response> {
   if (!stagingConfigured(env)) return authError(503, 'admin not configured');
   if (await overRateLimit(env.AUTH_RATE_LIMITER, request, 'admin-staging')) return authError(429, 'too many requests');
-  const gate = await requireActor(request, env, deps, {
-    path: '/api/admin/staging', httpMethod: 'GET', rawBody: '', mutation: false,
-  }, 'admin');
+  const gate = await requireActor(request, env, deps, { mutation: false }, 'admin');
   if (gate instanceof Response) return gate;
   try {
     const drafts = await listStagedEdits(env.ADMIN_DB, Date.now(), gate.role === 'superadmin' ? undefined : gate.actor);
@@ -512,10 +402,7 @@ async function stagingGet(request: Request, env: AdminEnv, deps: AdminDeps): Pro
   if (!stagingConfigured(env)) return authError(503, 'admin not configured');
   if (await overRateLimit(env.AUTH_RATE_LIMITER, request, 'admin-staging')) return authError(429, 'too many requests');
   const url = new URL(request.url);
-  // The NIP-98 `u` tag must cover the query string — the id is part of what was signed.
-  const gate = await requireActor(request, env, deps, {
-    path: `/api/admin/staging/get${url.search}`, httpMethod: 'GET', rawBody: '', mutation: false,
-  }, 'admin');
+  const gate = await requireActor(request, env, deps, { mutation: false }, 'admin');
   if (gate instanceof Response) return gate;
   const id = url.searchParams.get('id') ?? '';
   if (!id) return authJson({ error: 'invalid id' }, 400);
@@ -535,9 +422,7 @@ async function stagingCreate(request: Request, env: AdminEnv, deps: AdminDeps): 
   if (crossSiteRequest(request, env.SITE_URL)) return authError(403, 'cross-site request rejected');
   if (await overRateLimit(env.AUTH_RATE_LIMITER, request, 'admin-staging')) return authError(429, 'too many requests');
   const rawBody = await request.text();
-  const gate = await requireActor(request, env, deps, {
-    path: '/api/admin/staging/create', httpMethod: 'POST', rawBody, mutation: true,
-  }, 'admin');
+  const gate = await requireActor(request, env, deps, { mutation: true }, 'admin');
   if (gate instanceof Response) return gate;
   let parsed: { kind?: unknown; slug?: unknown; content?: unknown };
   try {
@@ -569,9 +454,7 @@ async function stagingUpdate(request: Request, env: AdminEnv, deps: AdminDeps): 
   if (crossSiteRequest(request, env.SITE_URL)) return authError(403, 'cross-site request rejected');
   if (await overRateLimit(env.AUTH_RATE_LIMITER, request, 'admin-staging')) return authError(429, 'too many requests');
   const rawBody = await request.text();
-  const gate = await requireActor(request, env, deps, {
-    path: '/api/admin/staging/update', httpMethod: 'POST', rawBody, mutation: true,
-  }, 'admin');
+  const gate = await requireActor(request, env, deps, { mutation: true }, 'admin');
   if (gate instanceof Response) return gate;
   let parsed: { id?: unknown; slug?: unknown; content?: unknown; state?: unknown };
   try {
@@ -618,9 +501,7 @@ async function stagingAbandon(request: Request, env: AdminEnv, deps: AdminDeps):
   if (crossSiteRequest(request, env.SITE_URL)) return authError(403, 'cross-site request rejected');
   if (await overRateLimit(env.AUTH_RATE_LIMITER, request, 'admin-staging')) return authError(429, 'too many requests');
   const rawBody = await request.text();
-  const gate = await requireActor(request, env, deps, {
-    path: '/api/admin/staging/abandon', httpMethod: 'POST', rawBody, mutation: true,
-  }, 'admin');
+  const gate = await requireActor(request, env, deps, { mutation: true }, 'admin');
   if (gate instanceof Response) return gate;
   let parsed: { id?: unknown };
   try {
@@ -647,8 +528,6 @@ export async function routeAdmin(
 ): Promise<Response> {
   const path = new URL(request.url).pathname;
   const method = request.method.toUpperCase();
-  if (path === '/api/admin/login/nostr/challenge' && method === 'POST') return nostrChallenge(request, env);
-  if (path === '/api/admin/login/nostr/verify' && method === 'POST') return nostrVerify(request, env, deps);
   if (path === '/api/admin/elevate/bluesky' && method === 'POST') return elevateBluesky(request, env, deps);
   if (path === '/api/admin/whoami' && method === 'GET') return whoami(request, env, deps);
   if (path === '/api/admin/logout' && method === 'POST') return logout(request, env, deps);

@@ -44,7 +44,7 @@ const ROUTES = [
   '/check/',
   '/catalog/',
   '/policies/enforcement/',
-  '/catalog/nostr-tools/',
+  '/catalog/atproto-api/',
 ];
 
 async function waitForServer(url, tries = 80) {

@@ -13,7 +13,7 @@
 
 ## Vision
 
-A **connective intelligence system** in which intent, knowledge, and execution form a single organism that serves communities rather than platforms. Builders arrive with a problem and leave with something real that is **policy-clean, evidence-backed, and theirs** — built on open standards, runnable locally, and accountable to the people it serves. Freedom tech as non-domination: tools that augment human judgment instead of replacing or capturing it.
+A **connective intelligence system** in which intent, knowledge, and execution form a single organism that serves communities rather than platforms. Builders arrive with a problem and leave with something real that is **policy-clean, evidence-backed, and theirs** — built on open standards, runnable locally, and accountable to the people it serves. Non-domination: tools that augment human judgment instead of replacing or capturing it.
 
 ---
 
@@ -77,7 +77,7 @@ The hand-off artifacts that cross each boundary:
 2. **Human-in-the-loop (Rule 9).** No commit or push without explicit human go-ahead. Conclusions and consequential actions are surfaced for human review.
 3. **No fabrication.** Never invent sources, data, or capabilities. Silence over a false statement.
 4. **Local-first and sovereign by default.** No community/user query, document, or conversation is forced through a corporate server; graceful degradation to local. "An API key is a leash."
-5. **Open standards.** The shared runtime is **goose** (now Apache-2.0, governed by the Linux Foundation's Agentic AI Foundation) driven over **Zed's Agent Client Protocol (ACP, JSON-RPC 2.0 over stdio)**, with tools exposed over the **Model Context Protocol (MCP)**. Auth via **Nostr (NIP-07/NIP-46)** and **AT Protocol**. Prefer open, forkable components — if a steward drifts, the fire doesn't go out.
+5. **Open standards.** The shared runtime is **goose** (now Apache-2.0, governed by the Linux Foundation's Agentic AI Foundation) driven over **Zed's Agent Client Protocol (ACP, JSON-RPC 2.0 over stdio)**, with tools exposed over the **Model Context Protocol (MCP)**. Auth via **AT Protocol**. Prefer open, forkable components — if a steward drifts, the fire doesn't go out.
 6. **Supply-chain hygiene.** Syft SBOMs, OSV-Scanner, and Grype. **No Trivy** (excluded after the March 2026 `trivy-action` compromise, CVE-2026-33634). Pin GitHub Actions to full commit SHAs; security-gate CI.
 7. **Built for non-developers.** Everything stays usable by people who don't code.
 8. **Path-confined, deny-by-default tools.** Read-only operations run free; every write/shell/network action asks first. Telemetry, if any, is opt-in, local-only, and content-free.

@@ -16,7 +16,7 @@ tsx enforcement/cli.ts all --tree path/to/project
 # A single layer
 tsx enforcement/cli.ts layer2 --tree path/to/project
 # Validate one recipe
-tsx enforcement/cli.ts recipe src/content/docs/recipes/shakespeare-byok-configuration.mdx
+tsx enforcement/cli.ts recipe src/content/docs/recipes/<recipe>.mdx
 # Provider-exclusion scan of contributed skills (what site CI runs as enforce:skills)
 tsx enforcement/cli.ts skill --skills src/content/docs/skills
 ```

@@ -113,7 +113,7 @@ test('every signal-level default constraint survives reflect', () => {
 
 test('detectSignals ignores unknown protocols and surfaces known ones', () => {
   assert.deepEqual(detectSignals('a plain note', ['totally-made-up']), []);
-  assert.deepEqual(detectSignals('a plain note', ['nostr']), ['identity']);
+  assert.deepEqual(detectSignals('a plain note', ['atproto']), ['identity']);
 });
 
 test('pickQuestions never exceeds the default cap of three', () => {
@@ -127,7 +127,7 @@ test('reflectFromResponse normalises a well-formed Goose response', () => {
   const r = reflectFromResponse({
     constraints: ['anonymity-first', 'durable-data'],
     proposals: [
-      { action: 'add', name: 'ndk', why: 'Nostr connectivity' },
+      { action: 'add', name: '@atproto/api', why: 'AT Protocol connectivity' },
       { action: 'remove', name: 'pouchdb', why: 'replace with local-first storage' },
     ],
   });
@@ -135,7 +135,7 @@ test('reflectFromResponse normalises a well-formed Goose response', () => {
     schemaVersion: 1,
     constraints: ['anonymity-first', 'durable-data'],
     proposals: [
-      { action: 'add', name: 'ndk', why: 'Nostr connectivity' },
+      { action: 'add', name: '@atproto/api', why: 'AT Protocol connectivity' },
       { action: 'remove', name: 'pouchdb', why: 'replace with local-first storage' },
     ],
   });

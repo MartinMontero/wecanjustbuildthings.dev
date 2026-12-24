@@ -48,14 +48,6 @@ drift over time; treat them as starting points, not exact addresses.
   deployed domain.
 - No app registration beyond the key (AT Proto OAuth is client-metadata-based).
 
-### 🟣 Nostr (sign-in)
-
-- **Nothing to configure** — Nostr needs no secret (`docs/AUTH_PROVISIONING.md` §3). The
-  Worker issues a challenge and verifies a NIP-98 signature; the user's browser extension
-  (NIP-07: nos2x, Alby) signs (`src/components/AccountWidget.astro:10`, `worker/auth/nostr.ts`).
-- The only "task" is user-side: visitors need a NIP-07 extension — worth a one-line note
-  in the public docs.
-
 ### 🔵 Google (optional, explicitly permitted)
 
 - Analytics is **off by default** (privacy-first). To enable, set `PLAUSIBLE_DOMAIN`
@@ -67,14 +59,13 @@ drift over time; treat them as starting points, not exact addresses.
 
 ```sh
 curl https://wecanjustbuildthings.dev/api/health                 # {"ok":true}
-curl https://wecanjustbuildthings.dev/api/auth/nostr/status       # configured:true
 curl https://wecanjustbuildthings.dev/api/auth/bluesky/status     # configured:true once the key is set
 curl https://wecanjustbuildthings.dev/api/github/status           # configured:true once the OAuth app is set
 ```
 
 > `wecanjustbuildthings.dev` egress is **allowlisted** in the Claude Code on the web
 > environment (as of 2026-07-03), so these checks are runnable from web sessions too — not
-> just locally. Last confirmed 2026-07-03: `/api/health` → `{"ok":true}`; the three status
+> just locally. Last confirmed 2026-07-03: `/api/health` → `{"ok":true}`; the status
 > endpoints → `{"configured":true}`.
 
 ### Consolidated secret / env inventory

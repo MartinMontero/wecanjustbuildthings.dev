@@ -44,7 +44,7 @@ sizing, and a persistent mobile nav — verified across **en / es / ar (RTL)**.
 | `/build/models/` | 100 | 96 | 1.15 | 0 | | 100 | 96 | 1.21 | 0 |
 | `/build/cost/` | 100 | 100 | 1.52 | 0.024 | | 100 | 100 | 1.21 | 0.024 |
 | `/catalog/` | 100 | 100 | 1.37 | 0 | | 98 | 100 | 1.98 | 0 |
-| `/catalog/nostr-tools/` | 99 | 100 | 1.70 | 0 | | 99 | 100 | 1.81 | 0 |
+| catalog entry page | 99 | 100 | 1.70 | 0 | | 99 | 100 | 1.81 | 0 |
 | `/check/` | 100 | 100 | 1.51 | 0 | | 99 | 100 | 1.67 | 0 |
 
 All routes meet the targets in all three locales: **A11y ≥ 90, LCP ≤ 2.5s,

@@ -1,7 +1,7 @@
 ---
 workbench: wide
 title: الكتالوج
-description: "كتالوج حيّ وقابل للتصفية لأدوات تقنية الحرية المُتحقَّق منها — ابحث وصفِّ بحسب البروتوكول والنظام البيئي والفئة والتحقق، كل ذلك في متصفحك."
+description: "كتالوج حيّ وقابل للتصفية لأدوات مفتوحة المصدر مُتحقَّق منها — ابحث وصفِّ بحسب البروتوكول والنظام البيئي والفئة والتحقق، كل ذلك في متصفحك."
 sidebar:
   order: 0
   label: تصفّح الكتالوج
@@ -11,10 +11,11 @@ import { Aside } from '@astrojs/starlight/components';
 import CatalogExplorer from '../../../../components/CatalogExplorer.svelte';
 import CatalogList from '../../../../components/CatalogList.astro';
 
-أكثر من ألف لبنة بناء للأدوات التي يحتاجها مجتمعك — ذاتها التي يشحن بها فريق
-And Other Stuff تقنية الحرية، ولكلٍّ منها **ترخيص مُتحقَّق عند commit** وقد جرى فحصها
+أكثر من ألف لبنة بناء للأدوات التي يحتاجها مجتمعك — ذاتها التي يبني بها فريق
+And Other Stuff، ولكلٍّ منها **ترخيص مُتحقَّق عند commit** وقد جرى فحصها
 كي لا تخون في صمت الأشخاص الذين تبني لأجلهم — إضافة إلى **أكثر من 800 مجموعة بيانات عامة**
-مفهرسة من [awesome-public-datasets](https://github.com/awesomedata/awesome-public-datasets).
+معظمها مفهرس من [awesome-public-datasets](https://github.com/awesomedata/awesome-public-datasets)،
+إلى جانب [Mozilla Data Collective](/ar/catalog/mozilla-data-collective/) و[Common Voice](/ar/catalog/common-voice/).
 استخدم مرشّح **النوع** للتبديل بين الأدوات ومجموعات البيانات. صفِّ مباشرة في الأسفل،
 أو سلّم قائمة قصيرة مباشرة إلى [Build Studio](/ar/build/).
 
@@ -27,11 +28,11 @@ And Other Stuff تقنية الحرية، ولكلٍّ منها **ترخيص م�
 
 ## مختارات (تعمل دون JavaScript)
 
-### Nostr وLightning
-<CatalogList protocol="nostr" limit={12} />
-
 ### AT Protocol
 <CatalogList protocol="atproto" limit={12} />
+
+### Blacksky
+يشغّل Blacksky خدمات AT Protocol خاصة به لمجتمعه، ويطوّرها بشكل مفتوح: [rsky](/ar/catalog/rsky/)، [rsky-pds](/ar/catalog/rsky-pds/)، [blacksky.community](/ar/catalog/blacksky-community/)، [Acorn](/ar/catalog/blacksky-acorn/)، [Blacksky Algorithms](/ar/catalog/blacksky-algorithms/)، [Blacksky services directory](/ar/catalog/blacksky-services-directory/).
 
 ### الذكاء الاصطناعي والوكلاء
 <CatalogList category="AI & Agents" limit={12} />

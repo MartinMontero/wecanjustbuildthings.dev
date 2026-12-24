@@ -41,8 +41,8 @@ interface SeedRow {
 /** Category → navigation metadata (Part 3 Step 6 PIE mapping + protocol family). */
 function categoryMeta(category: string): { protocols: string[]; pie_anchor: string } {
   const c = category.toLowerCase();
-  if (c.includes('nostr') || c.includes('lightning') || c.includes('bitcoin')) {
-    return { protocols: ['nostr', 'lightning'], pie_anchor: '§4 Cooking → Recipes' };
+  if (c.includes('lightning') || c.includes('bitcoin')) {
+    return { protocols: ['lightning'], pie_anchor: '§4 Cooking → Recipes' };
   }
   if (c.includes('security') || c.includes('privacy')) {
     return { protocols: ['general'], pie_anchor: '§4 Cooking → Catalysts / Pressure' };
@@ -93,9 +93,8 @@ function isValidSpdx(raw: string | undefined, ids: Set<string>): boolean {
 function inferProtocols(name: string, category: string, desc: string | undefined): string[] {
   const hay = `${name} ${category} ${desc ?? ''}`.toLowerCase();
   const set = new Set<string>();
-  if (/nostr|\bnip-?\d|nostrify|\bndk\b|nip-?\d{2}/.test(hay)) set.add('nostr');
   if (/atproto|at protocol|bluesky|@atproto|\bbsky\b|lexicon/.test(hay)) set.add('atproto');
-  if (/lightning|lnurl|\blnd\b|\bldk\b|bolt11|breez|nostr wallet connect|\bnwc\b|\bcln\b/.test(hay)) set.add('lightning');
+  if (/lightning|lnurl|\blnd\b|\bldk\b|bolt11|breez|\bcln\b/.test(hay)) set.add('lightning');
   if (/cashu|\becash\b/.test(hay)) set.add('cashu');
   if (set.size === 0) set.add('general');
   return [...set];
@@ -224,7 +223,7 @@ function loadRows(): SeedRow[] {
   const csv = 'data/aos-dependency-audit.csv';
   if (!onlyAgentic && existsSync(csv)) rows.push(...parseAuditCsv(readFileSync(csv, 'utf8')));
   if (!onlyAos) rows.push(...loadAgentic());
-  // Always fold in the curated seed (key Nostr / AT Protocol tools the audit may
+  // Always fold in the curated seed (key AT Protocol tools the audit may
   // not list), deduped so it augments rather than duplicates audit entries.
   if (!onlyAgentic && !onlyAos) {
     rows.push(...loadSeed());
@@ -580,7 +579,7 @@ This entry was screened against the [exclusion policy](/policies/)${originAdviso
 }
 
 /** Hand-authored catalog files the generator must never overwrite. */
-const PROTECTED_SLUGS = ['index', 'shakespeare'];
+const PROTECTED_SLUGS = ['index', 'mozilla-data-collective', 'common-voice'];
 
 async function main(): Promise<void> {
   const spdxIds = await loadSpdxIds();

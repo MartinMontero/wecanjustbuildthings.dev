@@ -19,29 +19,23 @@
  *
  * FAILS CLOSED. There is no self-registration, no environment override, and no
  * dev/test bypass. An identity absent from file ∪ roster is rejected — including
- * a request carrying a perfectly valid signature — and removal (commit + deploy,
+ * an identity with a perfectly valid Bluesky sign-in — and removal (commit + deploy,
  * or a roster remove) revokes any live session on its next request (per-request
  * role re-derivation in worker/admin/router.ts). An absent or unreachable DB
  * treats the ROSTER as empty: file principals keep working, roster admins are
  * denied — never degraded-open.
  *
  * Downstream deployers (this is AGPL software — run your own instance):
- * constitute your own admin set by editing the two arrays below in your fork.
- *   - nostr: 64-char lowercase HEX pubkeys (NOT npub…). Convert an npub with any
- *     NIP-19 decoder (e.g. `nostr-tools/nip19` decode) or your signer's settings.
- *   - bluesky: full DIDs (did:plc:… / did:web:…), NOT handles — handles are
- *     mutable pointers someone else can later hold; DIDs are stable.
- * Review additions like code (they are code): one identity per line, a comment
- * saying who it is, and review before merge.
+ * constitute your own admin set by editing the `bluesky` array below in your fork.
+ * Each entry is a full AT-Proto DID (did:plc:… / did:web:…), NOT a handle —
+ * handles are mutable pointers someone else can later hold; DIDs are stable.
+ * Find yours by signing in with Bluesky and resolving your handle (e.g.
+ * com.atproto.identity.resolveHandle). Review additions like code (they are
+ * code): one identity per line, a comment saying who it is, and review before
+ * merge.
  */
 
 export type AdminRole = 'superadmin' | 'admin';
-
-export interface AdminNostrEntry {
-  /** 64-hex Nostr pubkey (lowercase). */
-  readonly pubkey: string;
-  readonly role: AdminRole;
-}
 
 export interface AdminBlueskyEntry {
   /** AT-Proto DID (did:plc:… / did:web:…). */
@@ -50,20 +44,16 @@ export interface AdminBlueskyEntry {
 }
 
 export interface AdminAllowlist {
-  readonly nostr: readonly AdminNostrEntry[];
   readonly bluesky: readonly AdminBlueskyEntry[];
 }
+
+/** The only admin provider: principals are AT-Proto DIDs. */
+export type AdminProvider = 'bluesky';
 
 /** The committed allowlist — the constituted admin set of THIS deployment
  *  (wecanjustbuildthings.dev). Every entry is owner-declared and multi-source
  *  verified before landing; changes enter only through reviewed commits. */
 export const ADMIN_ALLOWLIST: AdminAllowlist = {
-  nostr: [
-    // Martin Montero (site operator). npub1kdve3xh5l4xnuwx87zff9pyrq044kx9pd6lsxwdfgpy0xklhv5qs96rgqv
-    // Verified three ways: in-repo nip19 decode (round-tripped), independent decode,
-    // and the NIP-98-proven subject of his live sign-in in the production auth store.
-    { pubkey: 'b359989af4fd4d3e38c7f09292848303eb5b18a16ebf0339a94048f35bf76501', role: 'superadmin' },
-  ],
   bluesky: [
     // Martin Montero (site operator). Handle monteroxr.bsky.social — the DID (not the
     // mutable handle) is stored, taken from his completed AT-Proto OAuth session in
@@ -72,25 +62,13 @@ export const ADMIN_ALLOWLIST: AdminAllowlist = {
   ],
 };
 
-const HEX_PUBKEY = /^[0-9a-f]{64}$/;
 const DID = /^did:(plc|web):[a-zA-Z0-9._:%-]+$/;
 const ROLES: readonly AdminRole[] = ['superadmin', 'admin'];
 
 /** True only for a well-formed entry (malformed entries can never match — a typo
  *  in the allowlist must never accidentally grant access). */
-export function isWellFormedNostrEntry(entry: AdminNostrEntry): boolean {
-  return HEX_PUBKEY.test(entry.pubkey) && ROLES.includes(entry.role);
-}
 export function isWellFormedBlueskyEntry(entry: AdminBlueskyEntry): boolean {
   return DID.test(entry.did) && ROLES.includes(entry.role);
-}
-
-/** True only for a well-formed pubkey present in the list. Matching is
- *  case-insensitive on hex. */
-export function isAllowedNostrPubkey(list: AdminAllowlist, pubkey: string): boolean {
-  if (typeof pubkey !== 'string' || !HEX_PUBKEY.test(pubkey.toLowerCase())) return false;
-  const needle = pubkey.toLowerCase();
-  return list.nostr.some((entry) => isWellFormedNostrEntry(entry) && entry.pubkey === needle);
 }
 
 /** True only for a well-formed DID present in the list (exact match — DIDs are
@@ -104,30 +82,27 @@ export function isAllowedBlueskyDid(list: AdminAllowlist, did: string): boolean 
  *  this is informational (whoami/audit); Phases 5–6 gate capabilities on it. */
 export function adminRoleFor(
   list: AdminAllowlist,
-  provider: 'nostr' | 'bluesky',
+  provider: AdminProvider,
   subject: string,
 ): AdminRole | null {
-  if (provider === 'nostr') {
-    if (!isAllowedNostrPubkey(list, subject)) return null;
-    return list.nostr.find((e) => e.pubkey === subject.toLowerCase())?.role ?? null;
-  }
+  if (provider !== 'bluesky') return null; // unrecognised provider never matches
   if (!isAllowedBlueskyDid(list, subject)) return null;
   return list.bluesky.find((e) => e.did === subject)?.role ?? null;
 }
 
 /** Strip ALL Unicode format characters (category Cf — bidi overrides like U+202A,
  *  zero-width joiners, word joiners… the invisibles a copy-paste smuggles around
- *  an identifier), then Unicode-trim; hex pubkeys are lowercased, DIDs are exact
- *  after the strip. THE single normalizer for admin-principal input — the roster
- *  management API reuses it verbatim; never write a second implementation. */
-export function normalizeSubject(provider: 'nostr' | 'bluesky', subject: string): string {
-  const stripped = subject.replace(/\p{Cf}/gu, '').trim();
-  return provider === 'nostr' ? stripped.toLowerCase() : stripped;
+ *  an identifier), then Unicode-trim; DIDs are exact after the strip. THE single
+ *  normalizer for admin-principal input — the roster management API reuses it
+ *  verbatim; never write a second implementation. */
+export function normalizeSubject(_provider: AdminProvider, subject: string): string {
+  return subject.replace(/\p{Cf}/gu, '').trim();
 }
 
 /** True only for a NORMALIZED subject (see normalizeSubject) that satisfies the
- *  same rules the file matchers above enforce — HEX_PUBKEY / DID, one validator
- *  shared by the file tier and the roster management API, never two. */
-export function isValidSubject(provider: 'nostr' | 'bluesky', subject: string): boolean {
-  return provider === 'nostr' ? HEX_PUBKEY.test(subject) : DID.test(subject);
+ *  same rule the file matcher above enforces — DID, one validator shared by the
+ *  file tier and the roster management API, never two. An unrecognised provider
+ *  is never valid. */
+export function isValidSubject(provider: AdminProvider, subject: string): boolean {
+  return provider === 'bluesky' && DID.test(subject);
 }

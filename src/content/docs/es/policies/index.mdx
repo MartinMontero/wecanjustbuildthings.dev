@@ -49,10 +49,9 @@ distinción es lo que comprueban respectivamente la Capa 1 (propiedad), la Capa 
 
 La exclusión anterior es **absoluta: nada se gana una exención de ella.** Pero
 algunas herramientas son en sí mismas *configurables* para alcanzar un proveedor
-excluido en tiempo de ejecución. El ejemplo canónico es **Shakespeare**, el
-constructor de aplicaciones Nostr basado en navegador: su selector de "trae tu
-propia clave" *puede* apuntarse tanto a OpenAI o xAI como a Anthropic, DeepSeek,
-Kimi, OpenRouter o un Ollama local.
+excluido en tiempo de ejecución: por ejemplo, una herramienta cuyo selector de
+modelos del tipo "trae tu propia clave" *puede* apuntarse tanto a OpenAI o xAI
+como a un proveedor permitido.
 
 Una herramienta así se admite en el catálogo **únicamente** bajo una **receta de
 bloqueo de proveedor** (`recipe_type: configuration`): una configuración
@@ -62,12 +61,11 @@ llega a un endpoint excluido.
 
 Esto **no** es una laguna legal ni una excepción de "herramienta de confianza". Es
 lo contrario: un requisito **más estricto** que existe precisamente porque la
-herramienta *podría* de otro modo colarse más allá de la Capa 3. **A Shakespeare
-se le prohíbe estrictamente usar cualquier dependencia o proveedor propiedad de
-Meta, OpenAI o xAI**: la receta es el mecanismo vinculante y aplicado que lo
-garantiza. Consulta la
-[receta de bloqueo de Shakespeare](/es/recipes/shakespeare-byok-configuration/) y
-el [contrato de la receta](/es/policies/enforcement/#locking-down-configurable-tools-recipes).
+herramienta *podría* de otro modo colarse más allá de la Capa 3. **A una
+herramienta admitida de esta forma se le prohíbe estrictamente usar cualquier
+dependencia o proveedor propiedad de Meta, OpenAI o xAI**: la receta es el
+mecanismo vinculante y aplicado que lo garantiza. Consulta
+[Recetas](/es/recipes/) y el [contrato de la receta](/es/policies/enforcement/#locking-down-configurable-tools-recipes).
 
 ## Advertencias de origen (construido por Meta, con licencia permisiva)
 

@@ -1,8 +1,10 @@
 /**
  * Phase 2 admin-auth contract. Same harness discipline as the other worker tests:
- * plain in-memory fakes + node:test, real schnorr signatures, and the REAL
- * AdminCoordinator class behind a hand-fake DurableObjectNamespace — no miniflare,
- * no new dependencies.
+ * plain in-memory fakes + node:test, and the REAL AdminCoordinator class behind a
+ * hand-fake DurableObjectNamespace — no miniflare, no new dependencies.
+ *
+ * Admin access is Bluesky sign-in, then elevation: a user session whose proven
+ * DID is allowlisted is swapped for a separate admin cookie session.
  *
  * The allowlist used here is injected through routeAdmin's compile-time deps seam.
  * Fails-closed is proven against an EMPTY FIXTURE (EMPTY_ALLOWLIST below) so the
@@ -11,18 +13,16 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { generateSecretKey, getPublicKey, finalizeEvent } from 'nostr-tools/pure';
 import { routeAdmin } from '../admin/router.ts';
 import { AdminCoordinator } from '../admin/coordinator.ts';
 import {
-  ADMIN_ALLOWLIST, isAllowedNostrPubkey, isAllowedBlueskyDid, adminRoleFor,
-  isWellFormedNostrEntry, isWellFormedBlueskyEntry, type AdminAllowlist,
+  ADMIN_ALLOWLIST, isAllowedBlueskyDid, adminRoleFor, isWellFormedBlueskyEntry, isValidSubject,
+  type AdminAllowlist,
 } from '../admin/allowlist.ts';
 import {
   ADMIN_SESSION_COOKIE, ADMIN_IDLE_SECONDS, ADMIN_ABSOLUTE_SECONDS,
   putAdminSession, resolveAdminSessionId, adminSessionCookie, newAdminSessionId,
 } from '../admin/session.ts';
-import { sha256Hex } from '../auth/nostr.ts';
 import { SESSION_COOKIE, createSession } from '../auth/session.ts';
 import { getOrCreateUserByIdentity } from '../auth/db.ts';
 import type {
@@ -141,116 +141,100 @@ function fakeEnv(overrides: Partial<AdminEnv> = {}): AdminEnv & { ADMIN_SESSIONS
 }
 
 const req = (path: string, init?: RequestInit) => new Request(`${ORIGIN}${path}`, init);
-const nowS = () => Math.floor(Date.now() / 1000);
-
-/** Real-schnorr NIP-98 token (same shape as the auth-nostr tests). */
-function tokenFor(
-  sk: Uint8Array,
-  o: { kind?: number; url: string; method?: string; payload?: string; createdAt?: number },
-): string {
-  const tags: string[][] = [['u', o.url], ['method', o.method ?? 'POST']];
-  if (o.payload !== undefined) tags.push(['payload', o.payload]);
-  const event = finalizeEvent({ kind: o.kind ?? 27235, created_at: o.createdAt ?? nowS(), content: '', tags }, sk);
-  return 'Nostr ' + Buffer.from(JSON.stringify(event), 'utf8').toString('base64');
-}
-
-/** Full challenge → sign → verify round-trip against the admin router. */
-async function nostrLogin(env: AdminEnv, sk: Uint8Array, deps?: Parameters<typeof routeAdmin>[2]) {
-  const cRes = await routeAdmin(req('/api/admin/login/nostr/challenge', { method: 'POST' }), env, deps);
-  assert.equal(cRes.status, 200);
-  const { challenge } = (await cRes.json()) as { challenge: string };
-  const body = JSON.stringify({ challenge });
-  const token = tokenFor(sk, { url: `${ORIGIN}/api/admin/login/nostr/verify`, payload: await sha256Hex(body) });
-  return routeAdmin(req('/api/admin/login/nostr/verify', {
-    method: 'POST', body, headers: { authorization: token, 'content-type': 'application/json' },
-  }), env, deps);
-}
 
 const cookieOf = (res: Response) => res.headers.get('set-cookie') ?? '';
 const sessionIdOf = (res: Response) => /__Host-wcjbt_admin=([0-9a-f]{64})/.exec(cookieOf(res))?.[1] ?? '';
 const withAdminCookie = (path: string, id: string, init?: RequestInit) =>
   req(path, { ...init, headers: { ...(init?.headers as Record<string, string> ?? {}), cookie: `${ADMIN_SESSION_COOKIE}=${id}` } });
 
+/** An ordinary (non-admin) site session for a user whose proven identity is `did`. */
+async function blueskyUserSession(env: ReturnType<typeof fakeEnv>, did: string) {
+  const user = await getOrCreateUserByIdentity(env.DB!, 'bluesky', did, 'Admin Person');
+  return createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, user, { provider: 'bluesky', subject: did });
+}
+
+/** Sign in with Bluesky (user session), then elevate it against the admin router. */
+async function elevate(env: ReturnType<typeof fakeEnv>, did: string, deps?: Parameters<typeof routeAdmin>[2]) {
+  const sid = await blueskyUserSession(env, did);
+  return routeAdmin(req('/api/admin/elevate/bluesky', {
+    method: 'POST', headers: { cookie: `${SESSION_COOKIE}=${sid}` },
+  }), env, deps);
+}
+
+const DID = 'did:plc:subjectfixture';
+
 // ---- fails-closed, proven against an EMPTY FIXTURE ----
 // The fixture — not the committed list — carries the fails-closed proof, so these
 // tests stay valid regardless of which identities the operator has constituted.
 
-const EMPTY_ALLOWLIST: AdminAllowlist = { nostr: [], bluesky: [] };
+const EMPTY_ALLOWLIST: AdminAllowlist = { bluesky: [] };
 
-test('an EMPTY allowlist rejects a perfectly VALID signature (fail closed, generic 401)', async () => {
+test('an EMPTY allowlist rejects a perfectly VALID Bluesky session (fail closed, generic 401)', async () => {
   const env = fakeEnv();
-  const res = await nostrLogin(env, generateSecretKey(), { allowlist: EMPTY_ALLOWLIST });
+  const res = await elevate(env, 'did:plc:validbutunlisted', { allowlist: EMPTY_ALLOWLIST });
   assert.equal(res.status, 401);
   assert.deepEqual(await res.json(), { error: 'authentication failed' }); // no oracle
   assert.equal(cookieOf(res), ''); // and no cookie
 });
 
-test('routeAdmin DEFAULTS to the committed allowlist: an uncommitted key is rejected', async () => {
-  // No deps passed → the committed ADMIN_ALLOWLIST is in force. A fresh random key
-  // is (probabilistically) never a member, so this pins the default wiring without
-  // depending on whether the operator has constituted identities yet.
+test('routeAdmin DEFAULTS to the committed allowlist: an uncommitted DID is rejected', async () => {
+  // No deps passed → the committed ADMIN_ALLOWLIST is in force. A fixture DID is
+  // never a member, so this pins the default wiring without depending on which
+  // identities the operator has constituted.
   const env = fakeEnv();
-  const res = await nostrLogin(env, generateSecretKey());
+  const res = await elevate(env, 'did:plc:nevercommitted0000');
   assert.equal(res.status, 401);
 });
 
-test('every COMMITTED allowlist entry is well-formed with a valid role', () => {
-  for (const entry of ADMIN_ALLOWLIST.nostr) {
-    assert.ok(isWellFormedNostrEntry(entry), `malformed nostr entry: ${entry.pubkey}`);
-  }
+test('every COMMITTED allowlist entry is well-formed with a valid role, and DIDs are the only tier', () => {
+  assert.deepEqual(Object.keys(ADMIN_ALLOWLIST), ['bluesky']);
   for (const entry of ADMIN_ALLOWLIST.bluesky) {
     assert.ok(isWellFormedBlueskyEntry(entry), `malformed bluesky entry: ${entry.did}`);
   }
 });
 
-test('a NON-allowlisted pubkey is rejected exactly like a bad signature', async () => {
+test('a NON-allowlisted DID is rejected exactly like a failed proof', async () => {
   const env = fakeEnv();
-  const admin = generateSecretKey();
-  const intruder = generateSecretKey();
-  const deps = { allowlist: { nostr: [{ pubkey: getPublicKey(admin), role: 'admin' }], bluesky: [] } };
-  const res = await nostrLogin(env, intruder, deps);
+  const deps = { allowlist: { bluesky: [{ did: 'did:plc:theadmin', role: 'admin' as const }] } };
+  const res = await elevate(env, 'did:plc:intruder', deps);
   assert.equal(res.status, 401);
   assert.deepEqual(await res.json(), { error: 'authentication failed' });
 });
 
 test('allowlist matchers reject malformed subjects and malformed ENTRIES', () => {
   const list: AdminAllowlist = {
-    nostr: [{ pubkey: 'ABC', role: 'admin' }, { pubkey: 'f'.repeat(64), role: 'admin' }],
     bluesky: [{ did: 'not-a-did', role: 'admin' }, { did: 'did:plc:ok123', role: 'admin' }],
   };
-  assert.equal(isAllowedNostrPubkey(list, 'F'.repeat(64)), true); // hex case-insensitive
-  assert.equal(isAllowedNostrPubkey(list, 'abc'), false);         // malformed subject
-  assert.equal(isAllowedNostrPubkey({ nostr: [{ pubkey: 'ABC', role: 'admin' }], bluesky: [] }, 'abc'), false); // malformed entry never matches
   assert.equal(isAllowedBlueskyDid(list, 'did:plc:ok123'), true);
-  assert.equal(isAllowedBlueskyDid(list, 'not-a-did'), false);
+  assert.equal(isAllowedBlueskyDid(list, 'not-a-did'), false); // malformed entry never matches
+  assert.equal(isAllowedBlueskyDid(list, 'alice.bsky.social'), false); // handles are never subjects
+  assert.equal(isAllowedBlueskyDid(list, 'did:key:z6Mk'), false);
 });
 
 test('adminRoleFor returns the recorded role for members, null otherwise (role is genesis DATA)', () => {
-  const pk = 'a'.repeat(64);
   const list: AdminAllowlist = {
-    nostr: [{ pubkey: pk, role: 'superadmin' }],
-    bluesky: [{ did: 'did:plc:member1', role: 'admin' }],
+    bluesky: [{ did: 'did:plc:member1', role: 'admin' }, { did: 'did:web:owner.example', role: 'superadmin' }],
   };
-  assert.equal(adminRoleFor(list, 'nostr', pk), 'superadmin');
-  assert.equal(adminRoleFor(list, 'nostr', pk.toUpperCase()), 'superadmin'); // hex case-insensitive
   assert.equal(adminRoleFor(list, 'bluesky', 'did:plc:member1'), 'admin');
-  assert.equal(adminRoleFor(list, 'nostr', 'b'.repeat(64)), null);
+  assert.equal(adminRoleFor(list, 'bluesky', 'did:web:owner.example'), 'superadmin');
   assert.equal(adminRoleFor(list, 'bluesky', 'did:plc:stranger'), null);
+  // An unrecognised provider never matches, even for a member subject.
+  assert.equal(adminRoleFor(list, 'github' as never, 'did:plc:member1'), null);
+  assert.equal(isValidSubject('github' as never, 'did:plc:member1'), false);
 });
 
-// ---- Nostr login happy path + session cookie contract ----
+// ---- elevation happy path + session cookie contract ----
 
-test('allowlisted NIP-98 login mints a Strict __Host- admin session + csrf', async () => {
+test('an allowlisted DID elevates its user session into a Strict __Host- admin session + csrf', async () => {
   const env = fakeEnv();
-  const sk = generateSecretKey();
-  const pk = getPublicKey(sk);
-  const deps = { allowlist: { nostr: [{ pubkey: pk, role: 'admin' }], bluesky: [] } };
-  const res = await nostrLogin(env, sk, deps);
+  const did = 'did:plc:adminxyz';
+  const deps = { allowlist: { bluesky: [{ did, role: 'admin' as const }] } };
+  const res = await elevate(env, did, deps);
   assert.equal(res.status, 200);
   const body = (await res.json()) as { identity: string; method: string; role: string; csrf: string };
-  assert.equal(body.identity, pk);
-  assert.equal(body.method, 'nostr');
-  assert.equal(body.role, 'admin'); // role rides the login response for panel routing
+  assert.equal(body.identity, did);
+  assert.equal(body.method, 'bluesky');
+  assert.equal(body.role, 'admin'); // role rides the elevation response for panel routing
   assert.match(body.csrf, /^[0-9a-f]{64}$/);
   const cookie = cookieOf(res);
   assert.ok(cookie.startsWith(`${ADMIN_SESSION_COOKIE}=`));
@@ -263,18 +247,18 @@ test('allowlisted NIP-98 login mints a Strict __Host- admin session + csrf', asy
   const who = await routeAdmin(withAdminCookie('/api/admin/whoami', sessionIdOf(res)), env, deps);
   assert.equal(who.status, 200);
   const whoBody = (await who.json()) as { identity: string; method: string; role: string; csrf?: string };
-  assert.equal(whoBody.identity, pk);
-  assert.equal(whoBody.method, 'nostr');
+  assert.equal(whoBody.identity, did);
+  assert.equal(whoBody.method, 'bluesky');
   assert.equal(whoBody.role, 'admin');
   assert.equal(whoBody.csrf, body.csrf);
 });
 
-test('mid-session REVOCATION (Nostr): de-listing an identity kills its live cookie session on the next request', async () => {
+test('mid-session REVOCATION: de-listing a DID kills its elevated cookie session next request', async () => {
   const env = fakeEnv();
-  const sk = generateSecretKey();
-  const pk = getPublicKey(sk);
-  const allowed = { allowlist: { nostr: [{ pubkey: pk, role: 'admin' }], bluesky: [] } };
-  const id = sessionIdOf(await nostrLogin(env, sk, allowed));
+  const did = 'did:plc:revokeme';
+  const allowed = { allowlist: { bluesky: [{ did: did, role: 'admin' as const }] } };
+  const id = sessionIdOf(await elevate(env, did, allowed));
+  assert.equal((await routeAdmin(withAdminCookie('/api/admin/whoami', id), env, allowed)).status, 200);
   // While the session is still well within its idle+absolute bounds, the identity
   // is removed from the allowlist (simulating a revocation commit+deploy).
   const revoked = { allowlist: EMPTY_ALLOWLIST };
@@ -284,51 +268,34 @@ test('mid-session REVOCATION (Nostr): de-listing an identity kills its live cook
   assert.equal((await routeAdmin(withAdminCookie('/api/admin/whoami', id), env, allowed)).status, 401);
 });
 
-test('mid-session REVOCATION (Bluesky): de-listing a DID kills its elevated cookie session next request', async () => {
-  const env = fakeEnv();
-  const did = 'did:plc:revokeme';
-  const allowed = { allowlist: { nostr: [], bluesky: [{ did: did, role: 'admin' }] } };
-  const sid = await blueskyUserSession(env, did);
-  const elevated = await routeAdmin(req('/api/admin/elevate/bluesky', {
-    method: 'POST', headers: { cookie: `${SESSION_COOKIE}=${sid}` },
-  }), env, allowed);
-  const id = sessionIdOf(elevated);
-  assert.equal((await routeAdmin(withAdminCookie('/api/admin/whoami', id), env, allowed)).status, 200);
-  const revoked = { allowlist: EMPTY_ALLOWLIST };
-  assert.equal((await routeAdmin(withAdminCookie('/api/admin/whoami', id), env, revoked)).status, 401);
-  assert.equal((await routeAdmin(withAdminCookie('/api/admin/whoami', id), env, allowed)).status, 401); // destroyed
-});
-
-test('a replayed login (same challenge + token) fails: challenges are single-use', async () => {
-  const env = fakeEnv();
-  const sk = generateSecretKey();
-  const deps = { allowlist: { nostr: [{ pubkey: getPublicKey(sk), role: 'admin' }], bluesky: [] } };
-  const cRes = await routeAdmin(req('/api/admin/login/nostr/challenge', { method: 'POST' }), env, deps);
-  const { challenge } = (await cRes.json()) as { challenge: string };
-  const body = JSON.stringify({ challenge });
-  const token = tokenFor(sk, { url: `${ORIGIN}/api/admin/login/nostr/verify`, payload: await sha256Hex(body) });
-  const send = () => routeAdmin(req('/api/admin/login/nostr/verify', {
-    method: 'POST', body, headers: { authorization: token },
-  }), env, deps);
-  assert.equal((await send()).status, 200);
-  assert.equal((await send()).status, 401); // burned
-});
-
 // ---- sessions: missing/invalid/expired + the TTL model ----
 
-test('whoami rejects: no credentials, unknown cookie, malformed record', async () => {
+test('whoami rejects: no credentials, unknown cookie, malformed record, Authorization header alone', async () => {
   const env = fakeEnv();
-  assert.equal((await routeAdmin(req('/api/admin/whoami'), env)).status, 401);
-  assert.equal((await routeAdmin(withAdminCookie('/api/admin/whoami', 'a'.repeat(64)), env)).status, 401);
+  const deps = { allowlist: { bluesky: [{ did: DID, role: 'admin' as const }] } };
+  assert.equal((await routeAdmin(req('/api/admin/whoami'), env, deps)).status, 401);
+  assert.equal((await routeAdmin(withAdminCookie('/api/admin/whoami', 'a'.repeat(64)), env, deps)).status, 401);
   await env.ADMIN_SESSIONS.put('adm:corrupt', 'not json{');
-  assert.equal((await routeAdmin(withAdminCookie('/api/admin/whoami', 'corrupt'), env)).status, 401);
+  assert.equal((await routeAdmin(withAdminCookie('/api/admin/whoami', 'corrupt'), env, deps)).status, 401);
+  // The admin cookie session is the only credential: a bearer header authenticates nothing.
+  const bearer = await routeAdmin(req('/api/admin/whoami', { headers: { authorization: `Bearer ${DID}` } }), env, deps);
+  assert.equal(bearer.status, 401);
+  assert.deepEqual(await bearer.json(), { error: 'authentication failed' });
+});
+
+test('a stored admin session with an unrecognised method is rejected', async () => {
+  const kv = fakeKV();
+  const id = newAdminSessionId();
+  const now = Date.now();
+  await kv.put(`adm:${id}`, JSON.stringify({ subject: DID, method: 'github', createdAt: now, lastSeen: now }));
+  assert.equal(await resolveAdminSessionId(kv, id, now), null);
 });
 
 test('IDLE bound: a session unused for 15 min is rejected and deleted', async () => {
   const kv = fakeKV();
   const id = newAdminSessionId();
   const t0 = Date.now();
-  await putAdminSession(kv, id, 'f'.repeat(64), 'nostr', t0);
+  await putAdminSession(kv, id, DID, 'bluesky', t0);
   const late = t0 + (ADMIN_IDLE_SECONDS * 1000 + 1);
   assert.equal(await resolveAdminSessionId(kv, id, late), null);
   assert.equal(await kv.get(`adm:${id}`), null); // proactively deleted
@@ -338,7 +305,7 @@ test('ABSOLUTE bound does NOT slide: constant activity still dies at 8 h', async
   const kv = fakeKV();
   const id = newAdminSessionId();
   const t0 = Date.now();
-  await putAdminSession(kv, id, 'f'.repeat(64), 'nostr', t0);
+  await putAdminSession(kv, id, DID, 'bluesky', t0);
   // Touch the session every 10 minutes for 8 hours — always inside the idle bound.
   for (let m = 10; m <= 8 * 60 - 10; m += 10) {
     assert.ok(await resolveAdminSessionId(kv, id, t0 + m * 60_000), `alive at +${m}min`);
@@ -351,7 +318,7 @@ test('NO-SLIDE property: every refresh rewrite pins the ABSOLUTE expiration epoc
   const kv = fakeKV();
   const id = newAdminSessionId();
   const t0 = Date.now();
-  await putAdminSession(kv, id, 'f'.repeat(64), 'nostr', t0);
+  await putAdminSession(kv, id, DID, 'bluesky', t0);
   const absolute = Math.floor(t0 / 1000) + ADMIN_ABSOLUTE_SECONDS;
   await resolveAdminSessionId(kv, id, t0 + 5 * 60_000);  // refresh #1 (lastSeen 5 min stale)
   await resolveAdminSessionId(kv, id, t0 + 12 * 60_000); // refresh #2 (7 min after #1)
@@ -367,7 +334,7 @@ test('COALESCED writes: a second touch within 60 s does not rewrite the record',
   const kv = fakeKV();
   const id = newAdminSessionId();
   const t0 = Date.now();
-  await putAdminSession(kv, id, 'f'.repeat(64), 'nostr', t0);
+  await putAdminSession(kv, id, DID, 'bluesky', t0);
   await resolveAdminSessionId(kv, id, t0 + 5 * 60_000);      // stale ≥60s → rewrite
   const after = kv.puts.filter((p) => p.key === `adm:${id}`).length;
   await resolveAdminSessionId(kv, id, t0 + 5 * 60_000 + 30_000); // 30s later → coalesced
@@ -379,7 +346,7 @@ test('the final <60 s before the absolute bound skips the rewrite (KV min window
   const id = newAdminSessionId();
   const now = Date.now();
   const createdAt = now - (ADMIN_ABSOLUTE_SECONDS * 1000 - 30_000); // 30s of absolute life left
-  const record = { subject: 'f'.repeat(64), method: 'nostr', createdAt, lastSeen: now - 2 * 60_000 };
+  const record = { subject: DID, method: 'bluesky', createdAt, lastSeen: now - 2 * 60_000 };
   await kv.put(`adm:${id}`, JSON.stringify(record));
   const before = kv.puts.length;
   const resolved = await resolveAdminSessionId(kv, id, now);
@@ -391,9 +358,8 @@ test('the final <60 s before the absolute bound skips the rewrite (KV min window
 
 test('logout demands the coordinator-held CSRF token and a same-site request', async () => {
   const env = fakeEnv();
-  const sk = generateSecretKey();
-  const deps = { allowlist: { nostr: [{ pubkey: getPublicKey(sk), role: 'admin' }], bluesky: [] } };
-  const login = await nostrLogin(env, sk, deps);
+  const deps = { allowlist: { bluesky: [{ did: DID, role: 'admin' as const }] } };
+  const login = await elevate(env, DID, deps);
   const id = sessionIdOf(login);
   const { csrf } = (await login.json()) as { csrf: string };
 
@@ -421,102 +387,81 @@ test('logout demands the coordinator-held CSRF token and a same-site request', a
 
 // ---- rate limiting (pre-auth, native limiter buckets) ----
 
-test('admin-login and admin-elevate buckets return 429 when the limiter trips', async () => {
+test('the admin-elevate bucket returns 429 when the limiter trips', async () => {
   const env = fakeEnv({ AUTH_RATE_LIMITER: denyAllLimiter });
-  assert.equal((await routeAdmin(req('/api/admin/login/nostr/challenge', { method: 'POST' }), env)).status, 429);
-  assert.equal((await routeAdmin(req('/api/admin/login/nostr/verify', { method: 'POST', body: '{}' }), env)).status, 429);
   assert.equal((await routeAdmin(req('/api/admin/elevate/bluesky', { method: 'POST' }), env)).status, 429);
 });
 
-// ---- per-request NIP-98 (API clients) ----
+// ---- Bluesky reuse-then-elevate: rejections ----
 
-test('per-request NIP-98 whoami: allowlisted GET signature works once, replay dies', async () => {
+test('elevation rejects: no user session, non-allowlisted DID, user with no Bluesky identity, cross-site', async () => {
   const env = fakeEnv();
-  const sk = generateSecretKey();
-  const pk = getPublicKey(sk);
-  const deps = { allowlist: { nostr: [{ pubkey: pk, role: 'admin' }], bluesky: [] } };
-  const token = tokenFor(sk, { url: `${ORIGIN}/api/admin/whoami`, method: 'GET' }); // bodyless: no payload tag
-  const call = () => routeAdmin(req('/api/admin/whoami', { headers: { authorization: token } }), env, deps);
-  const first = await call();
-  assert.equal(first.status, 200);
-  assert.deepEqual(await first.json(), { identity: pk, method: 'nostr', role: 'admin' });
-  assert.equal((await call()).status, 401); // single-use event id → replay rejected
-});
-
-test('per-request NIP-98 negatives: bad sig, wrong url, wrong method, stale, future, empty allowlist', async () => {
-  const env = fakeEnv();
-  const sk = generateSecretKey();
-  const pk = getPublicKey(sk);
-  const deps = { allowlist: { nostr: [{ pubkey: pk, role: 'admin' }], bluesky: [] } };
-  const url = `${ORIGIN}/api/admin/whoami`;
-  const call = (authorization: string, d = deps) =>
-    routeAdmin(req('/api/admin/whoami', { headers: { authorization } }), env, d);
-
-  // tampered signature
-  const raw = tokenFor(sk, { url, method: 'GET' }).replace('Nostr ', '');
-  const ev = JSON.parse(Buffer.from(raw, 'base64').toString('utf8'));
-  ev.sig = (ev.sig[0] === 'a' ? 'b' : 'a') + ev.sig.slice(1);
-  assert.equal((await call('Nostr ' + Buffer.from(JSON.stringify(ev)).toString('base64'))).status, 401);
-  // wrong url / wrong method tag
-  assert.equal((await call(tokenFor(sk, { url: `${ORIGIN}/api/admin/other`, method: 'GET' }))).status, 401);
-  assert.equal((await call(tokenFor(sk, { url, method: 'POST' }))).status, 401);
-  // outside the ±60s window, both directions
-  assert.equal((await call(tokenFor(sk, { url, method: 'GET', createdAt: nowS() - 120 }))).status, 401);
-  assert.equal((await call(tokenFor(sk, { url, method: 'GET', createdAt: nowS() + 120 }))).status, 401);
-  // valid signature, EMPTY (committed) allowlist → still rejected
-  assert.equal((await routeAdmin(req('/api/admin/whoami', {
-    headers: { authorization: tokenFor(sk, { url, method: 'GET' }) },
-  }), env)).status, 401);
-});
-
-// ---- Bluesky reuse-then-elevate ----
-
-async function blueskyUserSession(env: ReturnType<typeof fakeEnv>, did: string) {
-  const user = await getOrCreateUserByIdentity(env.DB!, 'bluesky', did, 'Admin Person');
-  return createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, user);
-}
-
-test('an allowlisted DID elevates its user session into an admin session', async () => {
-  const env = fakeEnv();
-  const did = 'did:plc:adminxyz';
-  const deps = { allowlist: { nostr: [], bluesky: [{ did: did, role: 'admin' }] } };
-  const sid = await blueskyUserSession(env, did);
-  const res = await routeAdmin(req('/api/admin/elevate/bluesky', {
-    method: 'POST', headers: { cookie: `${SESSION_COOKIE}=${sid}` },
-  }), env, deps);
-  assert.equal(res.status, 200);
-  const body = (await res.json()) as { identity: string; method: string; role: string; csrf: string };
-  assert.equal(body.identity, did);
-  assert.equal(body.method, 'bluesky');
-  assert.equal(body.role, 'admin');
-  assert.ok(cookieOf(res).includes('SameSite=Strict'));
-  // whoami on the new admin session reports the DID
-  const who = await routeAdmin(withAdminCookie('/api/admin/whoami', sessionIdOf(res)), env, deps);
-  assert.deepEqual(((await who.json()) as { identity: string }).identity, did);
-});
-
-test('elevation rejects: no user session, non-allowlisted DID, nostr-only user, cross-site', async () => {
-  const env = fakeEnv();
-  const deps = { allowlist: { nostr: [], bluesky: [{ did: 'did:plc:someoneelse', role: 'admin' }] } };
+  const deps = { allowlist: { bluesky: [{ did: 'did:plc:someoneelse', role: 'admin' as const }] } };
   // no session cookie
   assert.equal((await routeAdmin(req('/api/admin/elevate/bluesky', { method: 'POST' }), env, deps)).status, 401);
   // session exists but the DID is not allowlisted → same generic 401
-  const sid = await blueskyUserSession(env, 'did:plc:notadmin');
-  const res = await routeAdmin(req('/api/admin/elevate/bluesky', {
-    method: 'POST', headers: { cookie: `${SESSION_COOKIE}=${sid}` },
-  }), env, deps);
+  const res = await elevate(env, 'did:plc:notadmin', deps);
   assert.equal(res.status, 401);
   assert.deepEqual(await res.json(), { error: 'authentication failed' });
-  // a nostr-only user has no bluesky identity to elevate
-  const user = await getOrCreateUserByIdentity(env.DB!, 'nostr', 'e'.repeat(64), null);
-  const nostrSid = await createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, user);
+  // a user with no identity row at all has nothing to elevate
+  const orphanSid = await createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, { id: 'no-identity', createdAt: 1, displayName: null }, { provider: 'bluesky', subject: 'did:plc:noidentity' });
   assert.equal((await routeAdmin(req('/api/admin/elevate/bluesky', {
-    method: 'POST', headers: { cookie: `${SESSION_COOKIE}=${nostrSid}` },
+    method: 'POST', headers: { cookie: `${SESSION_COOKIE}=${orphanSid}` },
   }), env, deps)).status, 401);
   // cross-site POST is rejected regardless of session state
   assert.equal((await routeAdmin(req('/api/admin/elevate/bluesky', {
     method: 'POST', headers: { 'sec-fetch-site': 'cross-site' },
   }), env, deps)).status, 403);
+});
+
+test('rows with an unrecognised provider never resolve to an admin', async () => {
+  const env = fakeEnv();
+  const did = 'did:plc:allowlistedsubject';
+  const deps = { allowlist: { bluesky: [{ did, role: 'superadmin' as const }] } };
+  // A user whose ONLY identity row carries a provider value the code does not
+  // recognise — even with a subject string identical to an allowlisted DID.
+  await env.DB!.batch([
+    env.DB!.prepare('INSERT INTO users (id, created_at, display_name) VALUES (?, ?, ?)').bind('stray-user', 1, null),
+    env.DB!.prepare('INSERT INTO identities (provider, subject, user_id, created_at) VALUES (?, ?, ?, ?)').bind('other', did, 'stray-user', 1),
+  ]);
+  const sid = await createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, { id: 'stray-user', createdAt: 1, displayName: null }, { provider: 'bluesky', subject: did });
+  const res = await routeAdmin(req('/api/admin/elevate/bluesky', {
+    method: 'POST', headers: { cookie: `${SESSION_COOKIE}=${sid}` },
+  }), env, deps);
+  assert.equal(res.status, 401);
+  assert.deepEqual(await res.json(), { error: 'authentication failed' });
+  assert.equal(cookieOf(res), '');
+});
+
+test('elevation rejects a legacy session even for an allowlisted DID the user really holds', async () => {
+  const env = fakeEnv();
+  const did = 'did:plc:legacyadmin';
+  const deps = { allowlist: { bluesky: [{ did, role: 'superadmin' as const }] } };
+  const user = await getOrCreateUserByIdentity(env.DB!, 'bluesky', did, 'Legacy Admin');
+  // A session record in the pre-binding shape: no proving provider or subject.
+  await env.SESSIONS!.put('sess:legacyadmin', JSON.stringify({ userId: user.id, createdAt: 1, userCreatedAt: 1, displayName: 'Legacy Admin' }));
+  const res = await routeAdmin(req('/api/admin/elevate/bluesky', {
+    method: 'POST', headers: { cookie: `${SESSION_COOKIE}=legacyadmin` },
+  }), env, deps);
+  assert.equal(res.status, 401);
+  assert.deepEqual(await res.json(), { error: 'authentication failed' });
+  assert.equal(cookieOf(res), '');
+  // A fresh Bluesky session for the same user elevates.
+  const ok = await elevate(env, did, deps);
+  assert.equal(ok.status, 200);
+});
+
+test('elevation rejects a Bluesky session that proved a different DID than the user\'s identity', async () => {
+  const env = fakeEnv();
+  const did = 'did:plc:realadmin';
+  const deps = { allowlist: { bluesky: [{ did, role: 'superadmin' as const }] } };
+  const user = await getOrCreateUserByIdentity(env.DB!, 'bluesky', did, null);
+  const sid = await createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, user, { provider: 'bluesky', subject: 'did:plc:someoneelse' });
+  const res = await routeAdmin(req('/api/admin/elevate/bluesky', {
+    method: 'POST', headers: { cookie: `${SESSION_COOKIE}=${sid}` },
+  }), env, deps);
+  assert.equal(res.status, 401);
+  assert.equal(cookieOf(res), '');
 });
 
 // ---- fail-closed configuration + deny-by-default routing ----
@@ -525,12 +470,16 @@ test('missing admin bindings fail closed with 503 on every auth route', async ()
   for (const missing of [{ ADMIN_SESSIONS: undefined }, { ADMIN_COORD: undefined }] as Partial<AdminEnv>[]) {
     const env = fakeEnv(missing);
     for (const [path, method] of [
-      ['/api/admin/login/nostr/challenge', 'POST'], ['/api/admin/login/nostr/verify', 'POST'],
       ['/api/admin/elevate/bluesky', 'POST'], ['/api/admin/whoami', 'GET'], ['/api/admin/logout', 'POST'],
     ] as const) {
       const res = await routeAdmin(req(path, { method }), env);
       assert.equal(res.status, 503, `${method} ${path} with missing binding`);
     }
+  }
+  // Elevation additionally needs the user-session store and the identity DB.
+  for (const missing of [{ SESSIONS: undefined }, { DB: undefined }] as Partial<AdminEnv>[]) {
+    const res = await routeAdmin(req('/api/admin/elevate/bluesky', { method: 'POST' }), fakeEnv(missing));
+    assert.equal(res.status, 503);
   }
 });
 
@@ -539,6 +488,7 @@ test('unknown admin paths and wrong methods stay deny-by-default 404', async () 
   assert.equal((await routeAdmin(req('/api/admin/anything/else'), env)).status, 404);
   assert.equal((await routeAdmin(req('/api/admin/whoami', { method: 'POST' }), env)).status, 404);
   assert.equal((await routeAdmin(req('/api/admin/logout', { method: 'GET' }), env)).status, 404);
+  assert.equal((await routeAdmin(req('/api/admin/elevate/bluesky', { method: 'GET' }), env)).status, 404);
 });
 
 // ---- the coordinator itself ----

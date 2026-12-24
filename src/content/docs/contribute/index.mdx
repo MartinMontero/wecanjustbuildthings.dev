@@ -64,11 +64,11 @@ next organizer who needs it.
 <Aside type="caution" title="The engine is not advisory">
 If your contribution introduces a dependency on Meta, OpenAI, or xAI — directly
 or transitively — the PR fails and cannot merge. That's a feature. Use a
-[provider-agnostic recipe](/recipes/shakespeare-byok-configuration/) if the tool
+[provider-agnostic recipe](/recipes/) if the tool
 legitimately supports a permitted provider.
 </Aside>
 
-## Build with the skills and archetype
+## Build with the skills
 
 The repository also ships reusable assets for building *with* an agent:
 
@@ -77,11 +77,6 @@ The repository also ships reusable assets for building *with* an agent:
     title="Agent skills"
     href="https://github.com/martinmontero/wecanjustbuildthings.dev/tree/main/skills"
     description="catalog-entry-author, license-watcher, maintenance-checker — as Claude Code skills and Goose recipes. Each runs the enforcement engine before committing."
-  />
-  <LinkCard
-    title="Spec Kit archetype"
-    href="https://github.com/martinmontero/wecanjustbuildthings.dev/tree/main/templates/spec-kit/nostr-web-client"
-    description="A scaffold for a Nostr + AT Protocol web client whose constitution forbids excluded dependencies."
   />
 </CardGrid>
 

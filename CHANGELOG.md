@@ -3,6 +3,12 @@
 All notable changes to wecanjustbuildthings.dev, MVP → v1 (2026-09-07).
 Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 
+## 2026-12-24
+
+### Changed
+- Catalog and guides refocused on general open source and AT Protocol; sign-in
+  is Bluesky only.
+
 ## [Unreleased]
 
 ### Security
@@ -134,11 +140,11 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   `TODO: confirm`. (M4 #68)
 - **i18n security gate:** 2 distinct approvals on security-sensitive pages,
   trusted-base checkout (M0 #56–60); locales en/es/ar across the product
-  surface, including the Arabic B10 sign-in line.
+  surface.
 - **Arabic display face:** Readex Pro subset (32.6 KB, OFL) on `:lang(ar)`
   headings; self-hosted like all fonts. (M6 #70)
-- **Console:** token-compliant standalone admin console; Nostr (NIP-07/46)
-  and Bluesky sign-in; superadmin roster management. (M6 #70, earlier auth)
+- **Console:** token-compliant standalone admin console; Bluesky sign-in;
+  superadmin roster management. (M6 #70, earlier auth)
 - **Verification layer:** VERIFICATION.md (measured ceilings + loop evidence),
   SHIP.md, this changelog, checkpoint test for the font/ledger invariants.
   (M6 #70, M8 this PR)

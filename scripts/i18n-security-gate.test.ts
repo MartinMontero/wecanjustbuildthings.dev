@@ -6,8 +6,8 @@ import { englishSourceOf, hasSecuritySensitiveFlag, distinctApprovals, flaggedSo
 
 test('englishSourceOf maps locale variants to the English source and passes sources through', () => {
   assert.equal(
-    englishSourceOf('src/content/docs/es/guides/encrypted-group-messaging-marmot.mdx'),
-    'src/content/docs/guides/encrypted-group-messaging-marmot.mdx',
+    englishSourceOf('src/content/docs/es/guides/connect-github.mdx'),
+    'src/content/docs/guides/connect-github.mdx',
   );
   assert.equal(
     englishSourceOf('src/content/docs/ar/check.mdx'),

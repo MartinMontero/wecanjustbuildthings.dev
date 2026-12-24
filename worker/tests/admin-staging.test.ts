@@ -1,8 +1,9 @@
 /**
  * Phase-3 staged-edits contract (/api/admin/staging*). Same harness discipline
- * as the other admin tests — plain in-memory fakes + node:test, real schnorr
- * signatures, the REAL AdminCoordinator behind a hand-fake namespace, and the
- * compile-time deps seam for non-empty file fixtures. Journeys pinned by name
+ * as the other admin tests — plain in-memory fakes + node:test, Bluesky
+ * sign-in then elevation, the REAL AdminCoordinator behind a hand-fake
+ * namespace, and the compile-time deps seam for non-empty file fixtures.
+ * Journeys pinned by name
  * (LOOP.md):
  *   J1 — cookie happy path: create → list → get → update → ready.
  *   J2 — fails closed: no auth 401; non-member 401; ADMIN_DB missing 503 /
@@ -15,19 +16,20 @@
  *        404; expired rows invisible; closed drafts reject mutation 409.
  *   J5 — audit: each mutation appends EXACTLY one admin_action_audit row,
  *        atomically; admin_action_audit is insert-only (pinned statically).
- *   J6 — per-request NIP-98: signed create works; exact replay is burned.
+ *   J6 — the admin cookie session is the only credential: an Authorization
+ *        header alone authenticates nothing.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { generateSecretKey, getPublicKey, finalizeEvent } from 'nostr-tools/pure';
 import { routeAdmin } from '../admin/router.ts';
 import { AdminCoordinator } from '../admin/coordinator.ts';
 import type { AdminAllowlist } from '../admin/allowlist.ts';
 import { MAX_CONTENT_BYTES } from '../admin/staging.ts';
 import { ADMIN_SESSION_COOKIE } from '../admin/session.ts';
-import { sha256Hex } from '../auth/nostr.ts';
+import { SESSION_COOKIE, createSession } from '../auth/session.ts';
+import { getOrCreateUserByIdentity } from '../auth/db.ts';
 import type {
   KVNamespace, D1Database, D1PreparedStatement, D1Result,
   DurableObjectNamespace, DurableObjectState, RateLimit,
@@ -137,6 +139,53 @@ function throwingD1(): D1Database {
   return { prepare: () => stmt, async batch() { throw new Error('D1 unreachable'); } };
 }
 
+/** Minimal identity-model D1 (the auth store, `DB`) — just what Bluesky sign-in
+ *  and elevation read and write. */
+function fakeAuthD1(): D1Database {
+  const users = new Map<string, { id: string; created_at: number; display_name: string | null }>();
+  const identities = new Map<string, { user_id: string }>(); // key: provider|subject
+  const apply = (sql: string, a: unknown[]) => {
+    if (sql.includes('DELETE FROM users')) { users.delete(a[0] as string); return; }
+    if (sql.includes('INTO users')) {
+      const id = a[0] as string;
+      if (sql.includes('OR IGNORE') && users.has(id)) return;
+      users.set(id, { id, created_at: a[1] as number, display_name: (a[2] ?? null) as string | null });
+      return;
+    }
+    if (sql.includes('INTO identities')) {
+      const key = `${a[0]}|${a[1]}`;
+      if (sql.includes('OR IGNORE') && identities.has(key)) return;
+      identities.set(key, { user_id: a[2] as string });
+    }
+  };
+  const make = (sql: string): D1PreparedStatement => {
+    let args: unknown[] = [];
+    const stmt: D1PreparedStatement = {
+      bind(...a) { args = a; return stmt; },
+      async first<T>() {
+        if (sql.includes('SELECT subject FROM identities')) {
+          for (const [key, v] of identities) {
+            const [provider, ...rest] = key.split('|');
+            if (v.user_id === args[0] && provider === args[1]) return ({ subject: rest.join('|') } as T);
+          }
+          return null;
+        }
+        if (sql.includes('JOIN users')) {
+          const idn = identities.get(`${args[0]}|${args[1]}`);
+          return (((idn && users.get(idn.user_id)) ?? null) as T | null);
+        }
+        if (sql.includes('FROM users WHERE id')) return ((users.get(args[0] as string) ?? null) as T | null);
+        if (sql.includes('FROM identities WHERE provider')) { const r = identities.get(`${args[0]}|${args[1]}`); return ((r ?? null) as T | null); }
+        return null; // admin_roster lookups: empty roster
+      },
+      async run(): Promise<D1Result> { apply(sql, args); return { results: [], success: true }; },
+      async all<T>(): Promise<D1Result<T>> { return { results: [], success: true }; },
+    };
+    return stmt;
+  };
+  return { prepare: make, async batch(stmts) { for (const s of stmts) await s.run(); return []; } };
+}
+
 function fakeCoordNamespace(): DurableObjectNamespace {
   const instances = new Map<string, AdminCoordinator>();
   const instanceFor = (name: string) => {
@@ -171,6 +220,8 @@ function fakeEnv(overrides: Partial<AdminEnv> = {}): Env {
     ADMIN_SESSIONS: fakeKV(),
     ADMIN_COORD: fakeCoordNamespace(),
     ADMIN_DB: fakeStagingD1(),
+    SESSIONS: fakeKV(),
+    DB: fakeAuthD1(),
     SITE_URL: ORIGIN,
     AUTH_RATE_LIMITER: allowAllLimiter,
     ...overrides,
@@ -178,26 +229,12 @@ function fakeEnv(overrides: Partial<AdminEnv> = {}): Env {
 }
 
 const req = (path: string, init?: RequestInit) => new Request(`${ORIGIN}${path}`, init);
-const nowS = () => Math.floor(Date.now() / 1000);
-
-function tokenFor(
-  sk: Uint8Array,
-  o: { url: string; method?: string; payload?: string; createdAt?: number },
-): string {
-  const tags: string[][] = [['u', o.url], ['method', o.method ?? 'POST']];
-  if (o.payload !== undefined) tags.push(['payload', o.payload]);
-  const event = finalizeEvent({ kind: 27235, created_at: o.createdAt ?? nowS(), content: '', tags }, sk);
-  return 'Nostr ' + Buffer.from(JSON.stringify(event), 'utf8').toString('base64');
-}
-
-async function nostrLogin(env: AdminEnv, sk: Uint8Array, deps: Parameters<typeof routeAdmin>[2]) {
-  const cRes = await routeAdmin(req('/api/admin/login/nostr/challenge', { method: 'POST' }), env, deps);
-  assert.equal(cRes.status, 200);
-  const { challenge } = (await cRes.json()) as { challenge: string };
-  const body = JSON.stringify({ challenge });
-  const token = tokenFor(sk, { url: `${ORIGIN}/api/admin/login/nostr/verify`, payload: await sha256Hex(body) });
-  return routeAdmin(req('/api/admin/login/nostr/verify', {
-    method: 'POST', body, headers: { authorization: token, 'content-type': 'application/json' },
+/** Sign in with Bluesky (an ordinary user session for `did`), then elevate it. */
+async function elevate(env: AdminEnv, did: string, deps: Parameters<typeof routeAdmin>[2]) {
+  const user = await getOrCreateUserByIdentity(env.DB!, 'bluesky', did, null);
+  const sid = await createSession({ SESSIONS: env.SESSIONS!, DB: env.DB! }, user, { provider: 'bluesky', subject: did });
+  return routeAdmin(req('/api/admin/elevate/bluesky', {
+    method: 'POST', headers: { cookie: `${SESSION_COOKIE}=${sid}` },
   }), env, deps);
 }
 
@@ -205,12 +242,12 @@ const sessionIdOf = (res: Response) => /__Host-wcjbt_admin=([0-9a-f]{64})/.exec(
 const withAdminCookie = (path: string, id: string, init?: RequestInit) =>
   req(path, { ...init, headers: { ...(init?.headers as Record<string, string> ?? {}), cookie: `${ADMIN_SESSION_COOKIE}=${id}` } });
 
-interface Session { id: string; csrf: string; sk: Uint8Array; pk: string }
-async function loginAs(env: AdminEnv, sk: Uint8Array, deps: Parameters<typeof routeAdmin>[2]): Promise<Session> {
-  const res = await nostrLogin(env, sk, deps);
+interface Session { id: string; csrf: string; did: string }
+async function loginAs(env: AdminEnv, did: string, deps: Parameters<typeof routeAdmin>[2]): Promise<Session> {
+  const res = await elevate(env, did, deps);
   assert.equal(res.status, 200);
   const { csrf } = (await res.json()) as { csrf: string };
-  return { id: sessionIdOf(res), csrf, sk, pk: getPublicKey(sk) };
+  return { id: sessionIdOf(res), csrf, did };
 }
 
 const mutate = (path: string, s: Session, body: unknown, env: AdminEnv, deps: Parameters<typeof routeAdmin>[2]) =>
@@ -223,18 +260,17 @@ const getVia = (id: string, s: Session, env: AdminEnv, deps: Parameters<typeof r
   routeAdmin(withAdminCookie(`/api/admin/staging/get?id=${encodeURIComponent(id)}`, s.id), env, deps);
 
 /** File fixture: one superadmin + two file admins (A authors, B is the other author). */
-const SK_SUPER = generateSecretKey();
-const SK_A = generateSecretKey();
-const SK_B = generateSecretKey();
-const SK_OUTSIDER = generateSecretKey();
+const DID_SUPER = 'did:plc:stagingsuper';
+const DID_A = 'did:plc:stagingauthora';
+const DID_B = 'did:plc:stagingauthorb';
+const DID_OUTSIDER = 'did:plc:stagingoutsider';
 const DEPS = {
   allowlist: {
-    nostr: [
-      { pubkey: getPublicKey(SK_SUPER), role: 'superadmin' },
-      { pubkey: getPublicKey(SK_A), role: 'admin' },
-      { pubkey: getPublicKey(SK_B), role: 'admin' },
+    bluesky: [
+      { did: DID_SUPER, role: 'superadmin' },
+      { did: DID_A, role: 'admin' },
+      { did: DID_B, role: 'admin' },
     ],
-    bluesky: [],
   } as AdminAllowlist,
 };
 
@@ -252,7 +288,7 @@ async function createDraft(s: Session, env: Env, body: unknown = DRAFT): Promise
 
 test('J1 cookie happy path: create → list → get → update → ready', async () => {
   const env = fakeEnv();
-  const a = await loginAs(env, SK_A, DEPS);
+  const a = await loginAs(env, DID_A, DEPS);
   const id = await createDraft(a, env);
 
   const list = await listVia(a, env, DEPS);
@@ -268,7 +304,7 @@ test('J1 cookie happy path: create → list → get → update → ready', async
   assert.equal(got.status, 200);
   const { draft } = (await got.json()) as { draft: Record<string, unknown> };
   assert.equal(draft.content, DRAFT.content);
-  assert.equal(draft.author, `nostr:${a.pk}`);
+  assert.equal(draft.author, `bluesky:${a.did}`);
 
   const upd = await mutate('/api/admin/staging/update', a, { id, content: '# v2', state: 'ready' }, env, DEPS);
   assert.equal(upd.status, 200);
@@ -282,11 +318,10 @@ test('J1 cookie happy path: create → list → get → update → ready', async
 test('J2 unauthenticated and non-member requests are the same generic 401', async () => {
   const env = fakeEnv();
   assert.equal((await routeAdmin(req('/api/admin/staging'), env, DEPS)).status, 401);
-  // valid signature, key not in the allowlist → same 401 (fails closed, no oracle)
-  const body = JSON.stringify(DRAFT);
-  const token = tokenFor(SK_OUTSIDER, { url: `${ORIGIN}/api/admin/staging/create`, payload: await sha256Hex(body) });
-  const res = await routeAdmin(req('/api/admin/staging/create', { method: 'POST', body, headers: { authorization: token } }), env, DEPS);
+  // valid Bluesky session, DID not in the allowlist → same 401 (fails closed, no oracle)
+  const res = await elevate(env, DID_OUTSIDER, DEPS);
   assert.equal(res.status, 401);
+  assert.deepEqual(await res.json(), { error: 'authentication failed' });
 });
 
 test('J2 missing ADMIN_DB is an explicit 503, before any auth work', async () => {
@@ -296,7 +331,7 @@ test('J2 missing ADMIN_DB is an explicit 503, before any auth work', async () =>
 
 test('J2 unreachable ADMIN_DB surfaces 503 on read AND write (never an empty 200)', async () => {
   const env = fakeEnv();
-  const a = await loginAs(env, SK_A, DEPS);
+  const a = await loginAs(env, DID_A, DEPS);
   (env as { ADMIN_DB: D1Database }).ADMIN_DB = throwingD1();
   assert.equal((await listVia(a, env, DEPS)).status, 503);
   assert.equal((await mutate('/api/admin/staging/create', a, DRAFT, env, DEPS)).status, 503);
@@ -304,7 +339,7 @@ test('J2 unreachable ADMIN_DB surfaces 503 on read AND write (never an empty 200
 
 test('J2 mutations without (or with a wrong) CSRF token are 403', async () => {
   const env = fakeEnv();
-  const a = await loginAs(env, SK_A, DEPS);
+  const a = await loginAs(env, DID_A, DEPS);
   const noToken = await routeAdmin(withAdminCookie('/api/admin/staging/create', a.id, {
     method: 'POST', body: JSON.stringify(DRAFT),
   }), env, DEPS);
@@ -317,7 +352,7 @@ test('J2 mutations without (or with a wrong) CSRF token are 403', async () => {
 
 test('J2 cross-site mutations are rejected before auth', async () => {
   const env = fakeEnv();
-  const a = await loginAs(env, SK_A, DEPS);
+  const a = await loginAs(env, DID_A, DEPS);
   const res = await routeAdmin(withAdminCookie('/api/admin/staging/create', a.id, {
     method: 'POST', body: JSON.stringify(DRAFT), headers: { 'x-admin-csrf': a.csrf, origin: 'https://evil.example' },
   }), env, DEPS);
@@ -340,8 +375,8 @@ test('J2 wrong methods fail closed with 404', async () => {
 
 test('J3 an admin cannot see or touch another author\'s draft — 404, no existence oracle', async () => {
   const env = fakeEnv();
-  const a = await loginAs(env, SK_A, DEPS);
-  const b = await loginAs(env, SK_B, DEPS);
+  const a = await loginAs(env, DID_A, DEPS);
+  const b = await loginAs(env, DID_B, DEPS);
   const idA = await createDraft(a, env);
   assert.equal((await getVia(idA, b, env, DEPS)).status, 404);
   assert.equal((await mutate('/api/admin/staging/update', b, { id: idA, content: '# hijack' }, env, DEPS)).status, 404);
@@ -353,9 +388,9 @@ test('J3 an admin cannot see or touch another author\'s draft — 404, no existe
 
 test('J3 a superadmin lists/reads/abandons any draft but can never update another author\'s words', async () => {
   const env = fakeEnv();
-  const a = await loginAs(env, SK_A, DEPS);
-  const b = await loginAs(env, SK_B, DEPS);
-  const sup = await loginAs(env, SK_SUPER, DEPS);
+  const a = await loginAs(env, DID_A, DEPS);
+  const b = await loginAs(env, DID_B, DEPS);
+  const sup = await loginAs(env, DID_SUPER, DEPS);
   const idA = await createDraft(a, env);
   const idB = await createDraft(b, env, { ...DRAFT, slug: 'other-method' });
 
@@ -373,7 +408,7 @@ test('J3 a superadmin lists/reads/abandons any draft but can never update anothe
 
 test('J4 create validation: kind, slug, content, and JSON shape all gate with 400', async () => {
   const env = fakeEnv();
-  const a = await loginAs(env, SK_A, DEPS);
+  const a = await loginAs(env, DID_A, DEPS);
   const cases: Array<Record<string, unknown>> = [
     { ...DRAFT, kind: 'malware' },
     { ...DRAFT, slug: 'UPPER' },
@@ -395,7 +430,7 @@ test('J4 create validation: kind, slug, content, and JSON shape all gate with 40
 
 test('J4 update lifecycle: unknown id 404; abandon-via-update 400; closed drafts 409', async () => {
   const env = fakeEnv();
-  const a = await loginAs(env, SK_A, DEPS);
+  const a = await loginAs(env, DID_A, DEPS);
   const id = await createDraft(a, env);
   assert.equal((await mutate('/api/admin/staging/update', a, { id: 'nope', content: '# x' }, env, DEPS)).status, 404);
   assert.equal((await mutate('/api/admin/staging/update', a, { id, state: 'abandoned' }, env, DEPS)).status, 400);
@@ -406,7 +441,7 @@ test('J4 update lifecycle: unknown id 404; abandon-via-update 400; closed drafts
 
 test('J4 expired drafts are invisible to list AND get', async () => {
   const env = fakeEnv();
-  const a = await loginAs(env, SK_A, DEPS);
+  const a = await loginAs(env, DID_A, DEPS);
   const id = await createDraft(a, env);
   env.ADMIN_DB.drafts.get(id)!.expires_at = Date.now() - 1;
   const list = (await (await listVia(a, env, DEPS)).json()) as { drafts: unknown[] };
@@ -418,11 +453,11 @@ test('J4 expired drafts are invisible to list AND get', async () => {
 
 test('J5 every mutation appends exactly one admin_action_audit row with actor, action, target', async () => {
   const env = fakeEnv();
-  const a = await loginAs(env, SK_A, DEPS);
+  const a = await loginAs(env, DID_A, DEPS);
   const id = await createDraft(a, env);
   await mutate('/api/admin/staging/update', a, { id, state: 'ready' }, env, DEPS);
   await mutate('/api/admin/staging/abandon', a, { id }, env, DEPS);
-  const actor = `nostr:${a.pk}`;
+  const actor = `bluesky:${a.did}`;
   assert.deepEqual(
     env.ADMIN_DB.audit.map(({ actor: act, action, target, detail }) => ({ actor: act, action, target, detail })),
     [
@@ -444,25 +479,18 @@ test('J5 admin_action_audit is INSERT-only in code: no UPDATE or DELETE against 
   assert.match(staging, /INSERT INTO admin_action_audit/, 'the action audit is written by INSERT alone');
 });
 
-// ---- J6: per-request NIP-98 ----
+// ---- J6: the admin cookie session is the only credential ----
 
-test('J6 a nostr admin can create via per-request NIP-98; an exact replay is burned', async () => {
+test('J6 an Authorization header alone never authenticates a staging route', async () => {
   const env = fakeEnv();
   const body = JSON.stringify(DRAFT);
-  const token = tokenFor(SK_A, { url: `${ORIGIN}/api/admin/staging/create`, payload: await sha256Hex(body) });
-  const call = () => routeAdmin(req('/api/admin/staging/create', {
-    method: 'POST', body, headers: { authorization: token, 'content-type': 'application/json' },
-  }), env, DEPS);
-  assert.equal((await call()).status, 200);
-  assert.equal((await call()).status, 401, 'the event id is single-use');
-});
-
-test('J6 NIP-98 list: the signed URL must cover the exact route', async () => {
-  const env = fakeEnv();
-  const token = tokenFor(SK_A, { url: `${ORIGIN}/api/admin/staging`, method: 'GET' });
-  const res = await routeAdmin(req('/api/admin/staging', { headers: { authorization: token } }), env, DEPS);
-  assert.equal(res.status, 200);
-  // same signature presented against a different admin route → 401 (u-tag mismatch)
-  const wrong = await routeAdmin(req('/api/admin/whoami', { headers: { authorization: token } }), env, DEPS);
-  assert.equal(wrong.status, 401);
+  for (const authorization of [`Bearer ${DID_A}`, DID_A]) {
+    const create = await routeAdmin(req('/api/admin/staging/create', {
+      method: 'POST', body, headers: { authorization, 'content-type': 'application/json' },
+    }), env, DEPS);
+    assert.equal(create.status, 401);
+    assert.equal((await routeAdmin(req('/api/admin/staging', { headers: { authorization } }), env, DEPS)).status, 401);
+  }
+  assert.equal(env.ADMIN_DB.drafts.size, 0);
+  assert.equal(env.ADMIN_DB.audit.length, 0);
 });

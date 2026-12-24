@@ -6,11 +6,11 @@
  * PER ADMIN IDENTITY.
  *
  * Hard sequencing rule (design decision 4): a coordinator instance is only ever
- * obtained AFTER an admin identity is cryptographically verified AND allowlisted,
+ * obtained AFTER an admin identity is verified AND allowlisted,
  * keyed on the proven identity (idFromName(`${method}:${subject}`)) — never from an
  * unauthenticated, attacker-chosen name (unbounded DO creation is a cost/abuse
  * vector). Pre-auth throttling of the login/elevation routes is the native
- * AUTH_RATE_LIMITER's job (admin-login / admin-elevate buckets keyed on IP).
+ * AUTH_RATE_LIMITER's job (admin-elevate bucket keyed on IP).
  *
  * Duties in this slice (the spec's "CSRF nonce + rate-limit counter"):
  *   POST /open  {sessionId}         → post-auth login-velocity gate for this
@@ -31,7 +31,7 @@ import type { DurableObjectState } from '../auth/cf.ts';
 import type { AdminEnv } from './types.ts';
 
 /** Post-verification velocity cap: interactive admin logins are rare, so a dozen an
- *  hour absorbs flaky signer retries while a farmed (stolen-key) login loop stalls. */
+ *  hour absorbs retries while a farmed (stolen-session) login loop stalls. */
 const MAX_LOGINS_PER_HOUR = 12;
 const LOGIN_WINDOW_MS = 60 * 60 * 1000;
 

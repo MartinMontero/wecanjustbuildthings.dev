@@ -16,8 +16,8 @@ unreachable, mark the entry `under_review` and say why. Do not invent SHAs.**
 
 ## Inputs you need
 
-- `name` — the dependency name (e.g. `nostr-tools`, `@atproto/api`,
-  `github.com/nbd-wtf/go-nostr`).
+- `name` — the dependency name (e.g. `@atproto/api`, `zod`,
+  `github.com/bluesky-social/indigo`).
 - `ecosystem` — one of `js, rust, py, go, elixir, dart, ruby, kotlin, other`.
 - `category`, `protocols`, and a one-paragraph `what_it_does` (plain language).
 

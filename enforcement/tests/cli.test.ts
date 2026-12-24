@@ -23,7 +23,7 @@ function runCli(args: string[], reportDir: string) {
 test('layer1 --tree on a clean manifest tree exits 0 (didWork set on the tree branch)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'enf-cli-'));
   try {
-    writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'sample', dependencies: { 'nostr-tools': '^2.0.0' } }));
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'sample', dependencies: { zod: '^3.0.0' } }));
     const r = runCli(['layer1', '--tree', dir], join(dir, 'reports'));
     assert.equal(r.status, 0, `expected exit 0\nstdout:\n${r.stdout}\nstderr:\n${r.stderr}`);
     assert.match(r.stdout, /manifests clean/);

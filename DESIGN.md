@@ -162,7 +162,7 @@ pass (§5) must not regress LCP on `/catalog/` (island is the LCP element).
 No IA changes (routes, sidebar order, URL scheme all stay). No new features
 beyond the approved BACKLOG.md. No body-font purchase/addition for Latin. No
 dark/light re-theming (both themes already tokenized). No console i18n. No
-touching hand-authored catalog entries (shakespeare, catalog overview) or any
+touching hand-authored catalog entries (catalog overview) or any
 entry's verification data. `operational_advisory`, the enforcement engine, and
 POLICIES.md untouched throughout.
 

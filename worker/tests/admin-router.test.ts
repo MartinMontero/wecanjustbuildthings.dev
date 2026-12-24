@@ -43,3 +43,19 @@ test('routeAdmin fails closed on an empty env: 503 for known routes, 404 for the
     assert.equal(res.status, 404, `expected 404 for ${p}`);
   }
 });
+
+test('unknown auth provider paths under /api/admin/ fail closed like any unknown admin path', async () => {
+  for (const p of ['/api/admin/login/other/challenge', '/api/admin/login/other/verify']) {
+    // Empty env: KNOWN routes answer 503 (see above), so a 404 proves the path is unrouted.
+    const direct = await routeAdmin(req(p, { method: 'POST', body: '{}' }), {} as never);
+    const unknown = await routeAdmin(req('/api/admin/anything/else', { method: 'POST', body: '{}' }), {} as never);
+    assert.equal(direct.status, 404, `expected 404 for ${p}`);
+    assert.deepEqual(await direct.json(), await unknown.json());
+    // Through the Worker entry: owned by the admin router, never ASSETS, no cookie.
+    const { env, assetCalls } = fakeEnv();
+    const res = await worker.fetch(req(p, { method: 'POST', body: '{}' }), env);
+    assert.equal(res.status, 404);
+    assert.equal(assetCalls(), 0);
+    assert.equal(res.headers.get('set-cookie'), null);
+  }
+});

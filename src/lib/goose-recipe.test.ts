@@ -144,14 +144,14 @@ test('recipeToYaml preserves an indented, bulleted prompt (the real agent-prompt
     '',
     'RULES (binding):',
     '- Read the constitution first.',
-    '    - ★ ndk (js)',
+    '    - ★ @atproto/api (js)',
     '    - svelte (js)',
     '- No Meta/OpenAI/xAI — directly or transitively.',
   ].join('\n');
   const r = buildGooseRecipe(baseInput({ prompt }), allow);
   const lines = String((parseYaml(recipeToYaml(r)) as Record<string, any>).prompt).split('\n');
   assert.ok(lines.includes('- Read the constitution first.'), 'column-0 list item preserved');
-  assert.ok(lines.includes('    - ★ ndk (js)'), 'deeper 4-space bullet preserved exactly');
+  assert.ok(lines.includes('    - ★ @atproto/api (js)'), 'deeper 4-space bullet preserved exactly');
   assert.ok(lines.includes('    - svelte (js)'), 'second 4-space bullet preserved');
   assert.ok(lines.includes('- No Meta/OpenAI/xAI — directly or transitively.'), 'back to column 0 preserved');
 });

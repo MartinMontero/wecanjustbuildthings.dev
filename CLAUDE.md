@@ -4,7 +4,7 @@ Astro Starlight site on Cloudflare that guides non-developers through
 agentic software development. Four components share ONE client-side build-session
 object: Build Studio, Mentor Engine, Skills Creator, Catalog. Plus a Hosting Cost
 Estimator module and a dataset-backed catalog pipeline (Astro 7 Content Layer Zod
-schema, 2,186 catalog entries — the generated figure: `node scripts/catalog-count.mjs` → `data/catalog-count.json`; 1,359 tools/libraries/etc + 827 datasets).
+schema, 2,160 catalog entries — the generated figure: `node scripts/catalog-count.mjs` → `data/catalog-count.json`; 1,331 tools/libraries/etc + 829 datasets).
 
 ## Project graph
 
@@ -67,7 +67,7 @@ schema, 2,186 catalog entries — the generated figure: `node scripts/catalog-co
   runs on the USER's machine with the USER's own model + keys; the platform only hands it a
   recipe. `goose serve` / ACP-over-HTTP / the TS SDK are experimental and out of scope.
 - BYOK is the builder's, not the platform's: each builder brings their own LLM keys (used
-  only in their own Goose) and their own Nostr / Bluesky / GitHub accounts. The platform
+  only in their own Goose) and their own Bluesky / GitHub accounts. The platform
   collects, stores, and proxies NONE of them. The only operator-set secrets are the tool's
   OWN identity/infra (see `docs/OPERATOR-RUNBOOK.md`).
 - Stack: Astro 7 + Starlight, deployed on Cloudflare (static `dist/` served by an `/api/*`
@@ -122,6 +122,6 @@ layer is its own future effort (BACKLOG B1, gate ruling G2/Option 2). Adding a
 new live locale remains governance-gated: stop and ask.
 
 **Register rules that hold today:**
-- Never translate protocol/product terms (Nostr, relay, Cashu, zap, command
+- Never translate protocol/product terms (AT Protocol, Bluesky, Cashu, command
   names); they stay in English across all locales.
 - Do not override a locale team's linguistic choices once teams exist.

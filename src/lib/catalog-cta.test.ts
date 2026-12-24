@@ -22,8 +22,8 @@ test('unknown / missing langs fall back to the English Studio', () => {
 });
 
 test('href prefers the live seed, then the first staged tool, then the bare Studio', () => {
-  assert.equal(catalogBuildHref('es', 'marmot', new Set(['ndk'])), '/es/build/?seed=marmot');
-  assert.equal(catalogBuildHref('ar', null, new Set(['ndk'])), '/ar/build/?seed=ndk');
+  assert.equal(catalogBuildHref('es', 'openmls', new Set(['atproto-api'])), '/es/build/?seed=openmls');
+  assert.equal(catalogBuildHref('ar', null, new Set(['atproto-api'])), '/ar/build/?seed=atproto-api');
   assert.equal(catalogBuildHref('en', null, new Set()), '/build/');
 });
 

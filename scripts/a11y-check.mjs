@@ -47,8 +47,8 @@ const PATHS = [
   '/security/',
   '/contribute/',
   '/catalog/',
-  '/catalog/nostr-tools/',
-  '/recipes/shakespeare-byok-configuration/',
+  '/catalog/atproto-api/',
+  '/recipes/',
 ];
 
 async function waitForServer(url, tries = 60) {

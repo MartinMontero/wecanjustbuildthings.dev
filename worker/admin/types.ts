@@ -14,7 +14,7 @@ import type { KVNamespace, D1Database, DurableObjectNamespace, RateLimit } from 
 export interface AdminEnv {
   /** Per-identity coordination DO: CSRF nonces + post-auth login velocity. */
   ADMIN_COORD?: DurableObjectNamespace;
-  /** Admin sessions (adm:*) + admin login challenges (chal:*) + NIP-98 replay guards (nip98:*). */
+  /** Admin sessions (adm:*). */
   ADMIN_SESSIONS?: KVNamespace;
   /** USER sessions — read-only here, for the Bluesky reuse-then-elevate flow. */
   SESSIONS?: KVNamespace;
@@ -28,8 +28,8 @@ export interface AdminEnv {
    *  database from the auth store by design. Absent ⇒ the staging routes fail
    *  closed with an explicit 503. */
   ADMIN_DB?: D1Database;
-  /** Canonical origin: pins the NIP-98 `u` tag + origin checks to config, not Host. */
+  /** Canonical origin: pins the cross-site origin checks to config, not Host. */
   SITE_URL?: string;
-  /** Shared native rate limiter; admin uses its own buckets (admin-login / admin-elevate). */
+  /** Shared native rate limiter; admin uses its own buckets (admin-elevate / admin-manage / admin-staging). */
   AUTH_RATE_LIMITER?: RateLimit;
 }

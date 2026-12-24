@@ -10,6 +10,8 @@ import {
   hasSession,
   subscribeSession,
   toggleExtraTool,
+  restorableProtocols,
+  STUDIO_PROTOCOLS,
 } from './build-session.ts';
 
 test('defaultSession has the expected shape', () => {
@@ -27,9 +29,9 @@ test('defaultSession has the expected shape', () => {
 });
 
 test('migrate fills missing keys and preserves provided ones', () => {
-  const m = migrate({ v: 1, intent: { problem: 'help tenants report safely', protocols: ['nostr'] } });
+  const m = migrate({ v: 1, intent: { problem: 'help tenants report safely', protocols: ['atproto'] } });
   assert.equal(m.intent.problem, 'help tenants report safely');
-  assert.deepEqual(m.intent.protocols, ['nostr']);
+  assert.deepEqual(m.intent.protocols, ['atproto']);
   assert.equal(m.intent.projectName, '');
   assert.deepEqual(m.intent.answers, {});
   assert.deepEqual(m.adjustments, { swaps: {}, removed: [], extra: [] });
@@ -60,7 +62,7 @@ test('updateSession merges and returns; does not persist without storage', () =>
 // ---- migrate hardening: defensive coercion of tampered / legacy storage ----
 
 test('migrate coerces a non-array intent.protocols to [] (consumer does new Set(...))', () => {
-  assert.deepEqual(migrate({ v: 1, intent: { protocols: 'nostr' } }).intent.protocols, []);
+  assert.deepEqual(migrate({ v: 1, intent: { protocols: 'atproto' } }).intent.protocols, []);
   assert.deepEqual(migrate({ v: 1, intent: { protocols: ['a', 5, null, 'b'] } }).intent.protocols, ['a', 'b']);
 });
 
@@ -216,13 +218,13 @@ test('migrate coerces extensions: keeps valid, drops malformed / unknown-kind', 
   const m = migrate({
     v: 1,
     extensions: [
-      { catalogId: 'ndk', name: 'NDK', kind: 'mcp_stdio' }, // valid
+      { catalogId: 'atproto-api', name: '@atproto/api', kind: 'mcp_stdio' }, // valid
       { catalogId: 'x', name: 'X', kind: 'telepathy' },     // bad kind → dropped
       { name: 'no-id', kind: 'builtin' },                   // missing catalogId → dropped
       'nope',                                               // not an object → dropped
     ],
   });
-  assert.deepEqual(m.extensions, [{ catalogId: 'ndk', name: 'NDK', kind: 'mcp_stdio' }]);
+  assert.deepEqual(m.extensions, [{ catalogId: 'atproto-api', name: '@atproto/api', kind: 'mcp_stdio' }]);
   assert.deepEqual(migrate({ v: 1, extensions: 'not-an-array' }).extensions, []);
 });
 
@@ -235,7 +237,7 @@ test('migrate validates mentorReflection shape or nulls it', () => {
       schemaVersion: 1,
       constraints: ['anonymity-first', 5], // non-strings filtered
       proposals: [
-        { action: 'add', name: 'ndk', why: 'connect' },
+        { action: 'add', name: 'atproto-api', why: 'connect' },
         { action: 'teleport', name: 'x', why: 'no' }, // bad action → dropped
         { action: 'remove', name: 'y' },              // missing why → dropped
       ],
@@ -244,20 +246,20 @@ test('migrate validates mentorReflection shape or nulls it', () => {
   assert.deepEqual(ok, {
     schemaVersion: 1,
     constraints: ['anonymity-first'],
-    proposals: [{ action: 'add', name: 'ndk', why: 'connect' }],
+    proposals: [{ action: 'add', name: 'atproto-api', why: 'connect' }],
   });
 });
 
 test('toggleExtraTool adds, then removes, maintaining seededTool; pure', () => {
   const s0 = defaultSession();
-  const s1 = toggleExtraTool(s0, 'ndk');
-  assert.deepEqual(s1.adjustments.extra, ['ndk']);
-  assert.equal(s1.seededTool, 'ndk'); // adding seeds it (the Studio opens at it)
+  const s1 = toggleExtraTool(s0, 'atproto-api');
+  assert.deepEqual(s1.adjustments.extra, ['atproto-api']);
+  assert.equal(s1.seededTool, 'atproto-api'); // adding seeds it (the Studio opens at it)
   const s2 = toggleExtraTool(s1, 'svelte');
-  assert.deepEqual(s2.adjustments.extra, ['ndk', 'svelte']);
+  assert.deepEqual(s2.adjustments.extra, ['atproto-api', 'svelte']);
   assert.equal(s2.seededTool, 'svelte');
   const s3 = toggleExtraTool(s2, 'svelte'); // remove the current seed
-  assert.deepEqual(s3.adjustments.extra, ['ndk']);
+  assert.deepEqual(s3.adjustments.extra, ['atproto-api']);
   assert.equal(s3.seededTool, null); // removing the seed clears it
   // removing a non-seed leaves seededTool intact
   const s5 = toggleExtraTool(toggleExtraTool(toggleExtraTool(s0, 'a'), 'b'), 'a');
@@ -269,10 +271,28 @@ test('toggleExtraTool adds, then removes, maintaining seededTool; pure', () => {
 test('Catalog → BuildStudio channel: a catalog write is visible to a Studio-side read', () => {
   withFakeDom(() => {
     // The Catalog island writes via updateSession(toggleExtraTool)…
-    updateSession((s) => toggleExtraTool(s, 'ndk'));
+    updateSession((s) => toggleExtraTool(s, 'atproto-api'));
     // …and the Build Studio reads adjustments.extra + seededTool on mount.
     const seen = loadSession();
-    assert.ok(seen.adjustments.extra.includes('ndk'));
-    assert.equal(seen.seededTool, 'ndk');
+    assert.ok(seen.adjustments.extra.includes('atproto-api'));
+    assert.equal(seen.seededTool, 'atproto-api');
   });
+});
+
+// ---- restoring saved protocol choices into Build Studio ----
+
+test('a saved session holding only a protocol the Studio no longer offers restores nothing, so the default stands', () => {
+  const m = migrate({ v: 1, intent: { problem: 'help tenants report safely', protocols: ['retired-protocol'] } });
+  assert.deepEqual(m.intent.protocols, ['retired-protocol']); // migrate keeps the stored value…
+  assert.deepEqual(restorableProtocols(m.intent.protocols), []); // …the Studio restores none of it
+});
+
+test('a saved session mixing an unoffered protocol with general restores only general', () => {
+  const m = migrate({ v: 1, intent: { protocols: ['retired-protocol', 'general'] } });
+  assert.deepEqual(restorableProtocols(m.intent.protocols), ['general']);
+});
+
+test('restorableProtocols keeps offered values in saved order without duplicates', () => {
+  assert.deepEqual(restorableProtocols(['general', 'atproto', 'general', 'x']), ['general', 'atproto']);
+  assert.deepEqual([...STUDIO_PROTOCOLS], ['atproto', 'lightning', 'cashu', 'general']);
 });

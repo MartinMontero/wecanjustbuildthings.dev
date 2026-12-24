@@ -11,8 +11,8 @@
         "http://localhost/start/index.html",
         "http://localhost/pie/cooking/index.html",
         "http://localhost/policies/enforcement/index.html",
-        "http://localhost/catalog/nostr-tools/index.html",
-        "http://localhost/recipes/shakespeare-byok-configuration/index.html"
+        "http://localhost/catalog/atproto-api/index.html",
+        "http://localhost/recipes/index.html"
       ]
     },
     "assert": {

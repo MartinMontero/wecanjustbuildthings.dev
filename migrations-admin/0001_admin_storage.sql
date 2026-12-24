@@ -20,7 +20,7 @@
 --
 -- VALUES ENCODED IN THE SHAPE (empower + protect the builder/operator):
 --   - Data minimization: rows hold public identifiers ('provider:subject' —
---     pubkeys/DIDs) and reference tokens ONLY. Never a session token, never
+--     DIDs) and reference tokens ONLY. Never a session token, never
 --     key material, never more of a report than the case needs.
 --   - admin_action_audit is INSERT-ONLY by contract, mirroring admin_audit in
 --     migrations/0002: no code path may UPDATE or DELETE it (pin statically in
@@ -31,9 +31,9 @@
 --   - CSAM/NCMEC evidence NEVER lives here. Phase 6 puts evidence in the
 --     locked-down ADMIN_EVIDENCE R2 bucket with its own access logging; this
 --     database holds only case coordination.
---   - Portability without lock-in (Phase 4): mod_labels maps 1:1 onto NIP-32
---     kind-1985 label events (MOD/X-MOD vocab per NIP-69), so Cloudflare stays
---     primary and the protocol layer is a switchable, default-off mirror.
+--   - Portability without lock-in (Phase 4): mod_labels rows are shaped as
+--     portable moderation labels (namespace + value + target), so Cloudflare
+--     stays primary and any export layer is a switchable, default-off mirror.
 
 -- ---- Catalog / content staging (admin-panel Phase 5 reads/writes this) ----
 -- A draft catalog entry, skill, or guide edit being prepared in the console.
@@ -59,23 +59,23 @@ CREATE INDEX idx_staged_edits_expires ON staged_edits(expires_at);
 
 -- ---- Trust & Safety casework (admin-panel Phase 6 reads/writes this) ----
 -- One row per report/incident under review. subject_ref is a minimal reference
--- (URL, event id, or slug) — the case holds coordinates, not copies of content.
+-- (URL, record id, or slug) — the case holds coordinates, not copies of content.
 CREATE TABLE mod_cases (
   id          TEXT    PRIMARY KEY,                 -- opaque random id
   opened_at   INTEGER NOT NULL,
   updated_at  INTEGER NOT NULL,
   source      TEXT    NOT NULL,                    -- 'report' | 'sweep' | 'manual'
   subject_ref TEXT    NOT NULL,                    -- what is under review (reference only)
-  reason      TEXT    NOT NULL,                    -- vocab token (NIP-56/NIP-69 style), not free prose
+  reason      TEXT    NOT NULL,                    -- moderation vocabulary token, not free prose
   state       TEXT    NOT NULL,                    -- 'open' | 'reviewing' | 'actioned' | 'dismissed'
   assignee    TEXT,                                -- reviewing admin, 'provider:subject'
   escalated   INTEGER NOT NULL DEFAULT 0           -- 1 = routed to the restricted Phase-6 path
 );
 CREATE INDEX idx_mod_cases_state ON mod_cases(state, updated_at);
 
--- The deterministic moderation outcome: label rows shaped as NIP-32 kind-1985
--- events (namespace MOD/X-MOD per NIP-69) so the Phase-4 exporter can publish
--- them verbatim when portability is switched on. Per NIP-69, later moderation
+-- The deterministic moderation outcome: label rows shaped for portable
+-- moderation labels (namespace + vocabulary value + target) so the Phase-4
+-- exporter can publish them when portability is switched on. Later moderation
 -- supersedes earlier — superseded_by links forward instead of rewriting history.
 CREATE TABLE mod_labels (
   id            TEXT    PRIMARY KEY,               -- opaque random id

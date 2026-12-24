@@ -19,7 +19,7 @@ A translated page lives at `src/content/docs/<locale>/<same path as English>`.
 4. **Internal links** — prefix with the locale (`/build/` → `/es/build/`).
    Leave external `https://` links and `#anchors` untouched.
 5. **Never translate** code, identifiers, filenames, shell commands, or brand
-   names (Goose, Claude Code, Nostr, AT Protocol, npm, …).
+   names (Goose, Claude Code, AT Protocol, Bluesky, npm, …).
 6. **Arabic** — Modern Standard Arabic; don't add `dir` attributes (the site
    handles RTL); flip directional arrows (`→` ↔ `←`) where they aid reading.
 
@@ -38,7 +38,7 @@ speaker's pass for tone and idiom before being considered final:
 - `start/how-it-works`, `start/index`, `start/vs-harness`, `start/quickstart`
 - `policies/index`, `policies/enforcement`, `privacy`, `security`
 - `method/index`, `method/ten-questions`
-- `recipes/index`, `recipes/shakespeare-byok-configuration`
+- `recipes/index`
 - `pie/about`, `pie/kitchen-prep`, `pie/baking-pie`, `pie/cooking`,
   `pie/appendix`, `pie/other-flavors`
 - `guides/connect-github`, `guides/get-started-with-goose`,
@@ -49,7 +49,7 @@ speaker's pass for tone and idiom before being considered final:
 - **Chrome — done (es + ar).** The catalog UI/frame is fully localized: the
   explorer (`CatalogExplorer.svelte`) via a `Record<Lang, …>` string table, the
   list view, the "Build with this" button, and the catalog landing pages.
-- **Entry prose (2,186 entries — generated figure, `data/catalog-count.json`) — pipeline built, run pending.** A standalone
+- **Entry prose (2,160 entries — generated figure, `data/catalog-count.json`) — pipeline built, run pending.** A standalone
   generator translates each entry's free text (`description`, `what_it_does`) and
   body prose into es + ar, preserving all markup, code, identifiers, URLs, and
   metadata values, localizing internal links, and stamping

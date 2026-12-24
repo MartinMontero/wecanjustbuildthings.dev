@@ -4,12 +4,11 @@
  * (not a Starlight docs page): it renders nothing but the login island and is
  * excluded from search engines.
  *
- * CONSTRAINT — /console/ MUST remain a static asset. Its CSP (the site policy
- * plus `wss:` in connect-src for NIP-46 bunker relays) is delivered by the
- * generated dist/_headers `/console/*` rule, and `_headers` applies ONLY to
- * asset-layer responses. Routing this path through the Worker would silently
- * strip that rule and break bunker sign-in the day the CSP flips to enforce.
- * See renderHeadersFile in src/lib/security-headers.ts.
+ * CONSTRAINT — /console/ stays a plain static asset. It carries the same
+ * site-wide CSP as every other page, delivered by the generated dist/_headers `/*`
+ * rule (see renderHeadersFile in src/lib/security-headers.ts); `_headers` applies
+ * ONLY to asset-layer responses, so routing this path through the Worker would
+ * strip that policy.
  *
  * M6/D10: the console joins the token layer — tokens.css is bundled in and the
  * palette comes from it (dark by default; light via the tokens' own
@@ -31,8 +30,8 @@ import AdminConsole from '../../components/AdminConsole.svelte';
     <main>
       <h1>Console</h1>
       <p class="muted">
-        Admin sign-in. Access is limited to a server-side allowlist of identities;
-        nothing here is open for registration.
+        Admin sign-in: sign in with Bluesky, then elevate. Access is limited to a
+        server-side allowlist of identities; nothing here is open for registration.
       </p>
       <AdminConsole client:load />
     </main>

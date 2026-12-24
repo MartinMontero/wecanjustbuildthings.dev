@@ -10,9 +10,6 @@
  *   POST /api/github/create                 → create a repo and push the starter files
  *   GET  /api/auth/session                  → current session (authenticated? + user)
  *   POST /api/auth/logout                   → destroy the session and clear its cookie
- *   POST /api/auth/nostr/challenge          → issue a single-use NIP-98 sign-in challenge
- *   POST /api/auth/nostr/verify             → verify a signed NIP-98 event → session
- *   GET  /api/auth/nostr/status             → is Sign in with Nostr configured?
  *   GET  /api/auth/bluesky/status           → is Sign in with Bluesky configured?
  *   GET  /api/auth/bluesky/client-metadata.json → public AT Proto OAuth client metadata
  *   GET  /api/auth/bluesky/start?handle=    → begin AT Proto OAuth (redirect to PDS)
@@ -29,7 +26,6 @@ import {
   resolveSession, destroySession, createSession, sessionCookie, clearSessionCookie,
   readCookie, SESSION_COOKIE, type AuthEnv,
 } from './auth/session.ts';
-import { issueChallenge, verifyNostrAuth, sanitizeDisplayName } from './auth/nostr.ts';
 import { overRateLimit, crossSiteRequest } from './auth/guards.ts';
 import {
   blueskyClientMetadata, blueskyAuthorizeUrl, blueskyCallback, isValidHandle, type BlueskyEnv,
@@ -50,10 +46,10 @@ export interface Env {
   // NOTE: deliberately no shared GITHUB_TOKEN. Repo creation MUST use each
   // builder's own OAuth token (the gh_token cookie) so repos land in their
   // account, not the maintainer's. Do not add a server token fallback here.
-  // Auth (Sign in with Nostr / Bluesky). Optional: when a binding is unset the
-  // auth endpoints degrade gracefully (report "not authenticated") so the site
-  // still runs without auth provisioned.
-  SESSIONS?: KVNamespace; // app sessions (sess:<id>) + single-use Nostr challenges (chal:<v>)
+  // Auth (Sign in with Bluesky). Optional: when a binding is unset the auth
+  // endpoints degrade gracefully (report "not authenticated") so the site still
+  // runs without auth provisioned.
+  SESSIONS?: KVNamespace; // app sessions (sess:<id>)
   ATPROTO?: KVNamespace;  // AT Proto OAuth state/session stores + did/handle caches (Phase 3)
   DB?: D1Database;        // identity model — users, identities (migrations/0001_auth.sql)
   SITE_URL?: string;      // canonical origin for OAuth client metadata + redirects
@@ -278,7 +274,7 @@ async function authSessionHandler(request: Request, env: Env): Promise<Response>
   if (!authConfigured(env)) return authJson({ authenticated: false });
   const resolved = await resolveSession(request, env);
   if (!resolved) return authJson({ authenticated: false });
-  // Expose only non-identifying, user-facing fields — never the pubkey/DID subject.
+  // Expose only non-identifying, user-facing fields — never the DID subject.
   return authJson({ authenticated: true, user: { id: resolved.user.id, displayName: resolved.user.displayName } });
 }
 
@@ -292,44 +288,6 @@ async function authLogoutHandler(request: Request, env: Env): Promise<Response> 
     if (id) await destroySession(env, id);
   }
   return authJson({ ok: true }, 200, { 'set-cookie': clearSessionCookie() });
-}
-
-/** Absolute URL the NIP-98 `u` tag must match. Pinned to SITE_URL (config), not
- *  the request Host header, so a spoofed Host can't change what we accept. */
-function nostrVerifyUrl(request: Request, env: Env): string {
-  const origin = env.SITE_URL ?? new URL(request.url).origin;
-  return `${origin}/api/auth/nostr/verify`;
-}
-
-async function nostrChallengeHandler(request: Request, env: Env): Promise<Response> {
-  if (!authConfigured(env)) return authError(503, 'auth not configured');
-  // Unauthenticated + writes a KV challenge per call — rate-limit so a script can't
-  // exhaust the KV write budget and take down all sign-in (CWE-770).
-  if (await overRateLimit(env.AUTH_RATE_LIMITER, request, 'nostr-challenge')) return authError(429, 'too many requests');
-  return authJson({ challenge: await issueChallenge(env) });
-}
-
-async function nostrVerifyHandler(request: Request, env: Env): Promise<Response> {
-  if (!authConfigured(env)) return authError(503, 'auth not configured');
-  if (await overRateLimit(env.AUTH_RATE_LIMITER, request, 'nostr-verify')) return authError(429, 'too many requests');
-  const rawBody = await request.text();
-  let parsed: { challenge?: string; displayName?: string };
-  try {
-    parsed = JSON.parse(rawBody);
-  } catch {
-    return authError();
-  }
-  const result = await verifyNostrAuth(
-    env, request.headers.get('authorization'), rawBody, nostrVerifyUrl(request, env), parsed.challenge ?? '',
-  );
-  if (!result) return authError(); // one generic 401 for every failure mode
-  const user = await getOrCreateUserByIdentity(env.DB, 'nostr', result.pubkey, sanitizeDisplayName(parsed.displayName));
-  const sid = await createSession(env, user);
-  return authJson(
-    { authenticated: true, user: { id: user.id, displayName: user.displayName } },
-    200,
-    { 'set-cookie': sessionCookie(sid) },
-  );
 }
 
 // ---- Sign in with Bluesky (AT Protocol OAuth) ----
@@ -399,7 +357,7 @@ async function blueskyCallbackHandler(request: Request, url: URL, env: Env): Pro
     const expectedState = cookie(request, 'bsky_state');
     const { did, displayName } = await blueskyCallback(env, url.searchParams, expectedState);
     const user = await getOrCreateUserByIdentity(env.DB, 'bluesky', did, displayName);
-    const sid = await createSession(env, user);
+    const sid = await createSession(env, user, { provider: 'bluesky', subject: did });
     const sep = back.includes('?') ? '&' : '?';
     return new Response(null, {
       status: 302,
@@ -459,9 +417,6 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
     if (path === '/api/github/create' && request.method === 'POST') return githubCreate(request);
     if (path === '/api/auth/session') return authSessionHandler(request, env);
     if (path === '/api/auth/logout' && request.method === 'POST') return authLogoutHandler(request, env);
-    if (path === '/api/auth/nostr/challenge' && request.method === 'POST') return nostrChallengeHandler(request, env);
-    if (path === '/api/auth/nostr/verify' && request.method === 'POST') return nostrVerifyHandler(request, env);
-    if (path === '/api/auth/nostr/status') return authJson({ configured: authConfigured(env) });
     if (path === '/api/auth/bluesky/status') return authJson({ configured: blueskyConfigured(env) });
     if (path === '/api/auth/bluesky/client-metadata.json') return blueskyMetadataHandler(env);
     if (path === '/api/auth/bluesky/start') return blueskyStartHandler(request, url, env);

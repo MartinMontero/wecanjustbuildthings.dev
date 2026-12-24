@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping build shared infrastructure for freedom tech. The bar here is
+Thanks for helping build shared infrastructure for open-source builders. The bar here is
 **mechanical, not social**: a contribution lands if it passes the enforcement
 engine and is described accurately.
 
@@ -29,7 +29,7 @@ Node ≥ 22.12 (`.nvmrc`). For the catalog generator and watchers, optionally se
 ```sh
 # 1. add a row to data/seed-catalog.json:
 #    { "name": "...", "ecosystem": "js", "entry_type": "library",
-#      "category": "...", "protocols": ["nostr"], "what_it_does": "..." }
+#      "category": "...", "protocols": ["atproto"], "what_it_does": "..." }
 
 # 2. generate it (fetches license @ commit, maintenance, metadata):
 npm run data:fetch -- --source seed
@@ -56,8 +56,7 @@ Recipes are the **only** exclusion exception. A recipe must:
 - include verification steps that block the excluded providers' endpoints.
 
 The recipe validator (`enforcement/cli.ts layer3 --recipes …`) enforces all of
-this. See `src/content/docs/recipes/shakespeare-byok-configuration.mdx` for a
-passing example.
+this.
 
 ## Working on the engine
 

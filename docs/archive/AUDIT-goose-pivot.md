@@ -219,7 +219,7 @@ engine's *negative signals* and tests (the OpenAI/xAI host literals live at
 
 **Posture: clean — no Meta/OpenAI/xAI used as an inference/model provider; Google permitted.**
 
-- **Dependencies:** no Meta/OpenAI/xAI SDK in `package.json` (`:39-66`). LLM-adjacent deps are only `@atproto/*` and `nostr-tools` (not model SDKs). No `openai`, `@anthropic-ai/sdk` (the broker calls Anthropic over raw `fetch`, not an SDK), `@ai-sdk`, or `langchain`.
+- **Dependencies:** no Meta/OpenAI/xAI SDK in `package.json` (`:39-66`). LLM-adjacent deps are only `@atproto/*` (not model SDKs). No `openai`, `@anthropic-ai/sdk` (the broker calls Anthropic over raw `fetch`, not an SDK), `@ai-sdk`, or `langchain`.
 - **Broker allowlist** (`worker/index.ts`):
   - Direct providers offered: `anthropic`, `openrouter`, `deepseek` (`:68-99`). **OpenAI and xAI are not offered**, and the error message says so (`:189`).
   - OpenRouter (a gateway to *all* vendors) is constrained by a **default-deny allowlist** `PERMITTED_ROUTER_VENDORS` (`:106-109`) and a hard block `isExcludedRouterModel` (matches the excluded-org vendor segments, `:118-121`), enforced before the call (`:195-197`).

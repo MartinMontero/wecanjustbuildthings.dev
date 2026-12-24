@@ -27,7 +27,7 @@ collections:
       - { name: ecosystem, label: Ecosystem, widget: select, options: [js, rust, py, go, elixir, dart, ruby, kotlin, other] }
       - { name: category, label: Category, widget: string }
       - { name: what_it_does, label: What it does (plain language), widget: text }
-      - { name: protocols, label: Protocols, widget: select, multiple: true, options: [nostr, atproto, lightning, cashu, activitypub, matrix, general] }
+      - { name: protocols, label: Protocols, widget: select, multiple: true, options: [atproto, lightning, cashu, activitypub, matrix, general] }
       - { name: homepage_url, label: Homepage URL, widget: string, required: false }
       - { name: repo_url, label: Repository URL, widget: string, required: false }
       - { name: registry_url, label: Registry URL, widget: string, required: false }

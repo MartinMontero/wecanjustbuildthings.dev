@@ -1,6 +1,6 @@
 /**
  * provision-auth.ts — idempotent provisioning of the auth storage (Sign in with
- * Nostr / Bluesky) on the *currently authenticated* Cloudflare account.
+ * Bluesky) on the *currently authenticated* Cloudflare account.
  *
  * The catalog site is static; only sign-in needs storage: two KV namespaces and
  * one D1 database (see docs/AUTH_PROVISIONING.md). The ids committed in

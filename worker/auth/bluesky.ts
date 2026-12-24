@@ -16,7 +16,7 @@ import type { RuntimeImplementation, OAuthClientMetadataInput, StateStore, Sessi
 import { JoseKey } from '@atproto/jwk-jose';
 import type { Key } from '@atproto/jwk';
 import type { KVNamespace } from './cf.ts';
-import { sanitizeDisplayName } from './nostr.ts';
+import { sanitizeDisplayName } from './display-name.ts';
 
 export interface BlueskyEnv {
   ATPROTO: KVNamespace;

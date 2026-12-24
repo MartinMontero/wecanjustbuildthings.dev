@@ -3,7 +3,7 @@
 Authority: SHIP-GATE-R1/R2 rulings — G1 approved as marked (+riders a/b),
 G2 = Option 2 (+riders), G3 confirmed (paths named), G4 executed (see
 `docs/archive/`), G5 confirmed (Astro 7 out), G6 approved (+riders a/b).
-Scope = BACKLOG.md SHIP column only: **D1–D13, B1-Option-2, B10, E1–E10**
+Scope = BACKLOG.md SHIP column only: **D1–D13, B1-Option-2, E1–E10**
 (E10 already executed). OWNER and DEFER items are out of scope. No further
 gates except Rule 9 (destructive/irreversible actions).
 
@@ -16,7 +16,7 @@ together (except the documented console exception).
 
 ### M0 — Governance truth (B1-Option-2, E5) — first, it is the P0
 - `src/schema/catalog.ts`: add `security_sensitive: z.boolean().optional()`
-  to the docs schema extension so the existing flag on the Marmot guide is
+  to the docs schema extension so the existing flag on a guide is
   real, validated data (English source only; translations inherit by path).
 - CLAUDE.md: rewrite the i18n-governance section to the truth — what exists
   (locales, translate-catalog pipeline, fallback), what is planned (freshness
@@ -93,10 +93,10 @@ together (except the documented console exception).
   `/build/models/` axe color-contrast = 0 (closes the 89-node finding); grep
   finds no user-visible "TODO"; 352+ tests stay green.
 
-### M5 — Landing + register (D5, D7, B10)
+### M5 — Landing + register (D5, D7)
 - WorkOrderGrid replaces stock CardGrid/LinkCard sections; copy-register pass
   on landing, /build, /check, /build/models, /start intros (en/es/ar in the
-  same commit); B10: NIP-07 one-liner (nos2x/Alby) near sign-in docs.
+  same commit).
 - Acceptance: no Starlight Card/LinkCard on the landing; register rules
   (DESIGN §4) hold; screenshots at 3 widths vs DESIGN intent.
 

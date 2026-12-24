@@ -20,19 +20,19 @@ test('an empty query matches everything (empty facet ≠ match-nothing)', () => 
 });
 
 test('text search hits the precomputed _hay haystack, case-insensitively', () => {
-  const it = item({ name: 'Nostr Relay', ecosystem: 'go' });
-  assert.equal(catalogMatches(it, { ...NONE, text: '  NOSTR ' }), true);
+  const it = item({ name: 'Bluesky Relay', ecosystem: 'go' });
+  assert.equal(catalogMatches(it, { ...NONE, text: '  BLUESKY ' }), true);
   assert.equal(catalogMatches(it, { ...NONE, text: 'rust' }), false);
 });
 
 test('facets are AND-across dimensions, OR-within a dimension', () => {
-  const it = item({ kind: 'tool', protocols: ['nostr', 'atproto'] });
+  const it = item({ kind: 'tool', protocols: ['matrix', 'atproto'] });
   // OR-within: matching any selected protocol passes
   assert.equal(catalogMatches(it, withFacets({ protocol: new Set(['atproto']) })), true);
   assert.equal(catalogMatches(it, withFacets({ protocol: new Set(['lightning']) })), false);
   // AND-across: a non-matching second dimension fails the whole predicate
-  assert.equal(catalogMatches(it, withFacets({ kind: new Set(['tool']), protocol: new Set(['nostr']) })), true);
-  assert.equal(catalogMatches(it, withFacets({ kind: new Set(['dataset']), protocol: new Set(['nostr']) })), false);
+  assert.equal(catalogMatches(it, withFacets({ kind: new Set(['tool']), protocol: new Set(['matrix']) })), true);
+  assert.equal(catalogMatches(it, withFacets({ kind: new Set(['dataset']), protocol: new Set(['matrix']) })), false);
 });
 
 test('skip excludes one dimension (so a facet is not narrowed by its own selection)', () => {
@@ -52,13 +52,13 @@ test('compareItems sorts by uses desc (name tiebreak) or by name', () => {
 
 test('facetCounts tallies the matching items and sorts by count then value', () => {
   const items = [
-    item({ ecosystem: 'js', protocols: ['nostr'] }),
-    item({ ecosystem: 'js', protocols: ['nostr', 'atproto'] }),
+    item({ ecosystem: 'js', protocols: ['lightning'] }),
+    item({ ecosystem: 'js', protocols: ['lightning', 'atproto'] }),
     item({ ecosystem: 'go', protocols: ['atproto'] }),
   ];
   assert.deepEqual(facetCounts(items, NONE, 'ecosystem', (it) => [it.ecosystem]), [['js', 2], ['go', 1]]);
-  // protocols are multi-valued; nostr(2) before atproto(2) → count tie broken A–Z
-  assert.deepEqual(facetCounts(items, NONE, 'protocol', (it) => it.protocols), [['atproto', 2], ['nostr', 2]]);
+  // protocols are multi-valued; lightning(2) before atproto(2) → count tie broken A–Z
+  assert.deepEqual(facetCounts(items, NONE, 'protocol', (it) => it.protocols), [['atproto', 2], ['lightning', 2]]);
 });
 
 test('facetCounts for a dimension ignores that dimension’s own active selection', () => {

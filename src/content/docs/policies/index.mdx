@@ -46,10 +46,9 @@ Layer 2 (transitive ownership), and Layer 3 (data-flow strings) each check.
 ## Configurable tools: the provider-lockdown recipe
 
 The exclusion above is **absolute — nothing earns an exemption from it.** But some
-tools are themselves *configurable* to reach an excluded provider at runtime. The
-canonical example is **Shakespeare**, the browser-based Nostr app builder: its
-bring-your-own-key picker *can* be pointed at OpenAI or xAI as easily as at
-Anthropic, DeepSeek, Kimi, OpenRouter, or local Ollama.
+tools are themselves *configurable* to reach an excluded provider at runtime: for
+example, a tool whose bring-your-own-key model picker *can* be pointed at OpenAI
+or xAI as easily as at a permitted provider.
 
 A tool like that is admitted to the catalog **only** under a
 **provider-lockdown recipe** (`recipe_type: configuration`) — a documented,
@@ -59,10 +58,9 @@ excluded endpoint.
 
 This is **not** a loophole or a "trusted tool" exception. It is the opposite: a
 **stricter** requirement that exists precisely because the tool *could* otherwise
-slip past Layer 3. **Shakespeare is strictly forbidden from using any dependency
-or provider owned by Meta, OpenAI, or xAI** — the recipe is the binding,
-enforced mechanism that guarantees it. See the
-[Shakespeare lockdown recipe](/recipes/shakespeare-byok-configuration/) and the
+slip past Layer 3. **A tool admitted this way is strictly forbidden from using
+any dependency or provider owned by Meta, OpenAI, or xAI** — the recipe is the
+binding, enforced mechanism that guarantees it. See [Recipes](/recipes/) and the
 [recipe contract](/policies/enforcement/#locking-down-configurable-tools-recipes).
 
 ## Origin advisories (Meta-built, permissively licensed)

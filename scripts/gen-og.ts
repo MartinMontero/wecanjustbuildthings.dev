@@ -85,9 +85,9 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
     </div>
 
     <h1>We can just<br/>build things.</h1>
-    <p class="tagline">Tools that protect your community — built with an AI agent, grounded in verified freedom tech.</p>
+    <p class="tagline">Tools that protect your community — built with an AI agent, grounded in verified open-source tools.</p>
 
-    <div class="meta"><b>Verified freedom tech</b> · Nostr · AT Protocol · yours to fork</div>
+    <div class="meta"><b>Verified open source</b> · AT Protocol · yours to fork</div>
 
     <div class="seal">
       <svg width="208" height="208" viewBox="0 0 132 132">
@@ -95,7 +95,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
         <circle cx="66" cy="66" r="62" fill="none" stroke="${SIGNAL}" stroke-width="2.5"/>
         <circle cx="66" cy="66" r="40" fill="none" stroke="${SIGNAL}" stroke-width="1.5"/>
         <text fill="${SIGNAL}" font-family="ui-monospace, Menlo, monospace" font-size="9.2" font-weight="700" letter-spacing="1.4">
-          <textPath href="#arc" startOffset="0">· VERIFIED · FREEDOM TECH · BUILT TO OUTLAST&#160;</textPath>
+          <textPath href="#arc" startOffset="0">· VERIFIED · OPEN SOURCE · BUILT TO OUTLAST&#160;</textPath>
         </text>
         <path d="M50 67 l11 11 l24 -28" fill="none" stroke="${SIGNAL}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>

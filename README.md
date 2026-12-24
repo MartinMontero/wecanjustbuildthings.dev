@@ -1,8 +1,8 @@
 # We Can Just Build Things
 
-**Liberation tech for builders: make the tools your community needs — production-grade,
-privacy-respecting freedom tech (Nostr, AT Protocol, and beyond) — with an AI agent
-doing the heavy lifting and safeguards that have your back.**
+**Open source for builders: make the tools your community needs — production-grade,
+privacy-respecting software on open protocols (AT Protocol and beyond) — with an AI
+agent doing the heavy lifting and safeguards that have your back.**
 
 > A harness gives the agent hands. This gives it judgment.
 
@@ -45,7 +45,6 @@ License: **AGPL-3.0-or-later**
 | **The enforcement engine** | `enforcement/` | A three-layer TypeScript engine (direct + transitive + provider-string) that blocks excluded dependencies — runs in CI **and** in the browser checker. |
 | **The data pipeline** | `scripts/` | Generates license-verified entries from a registry/GitHub/GitLab; weekly license & maintenance watchers. |
 | **Agent skills** | `skills/`, `goose-recipes/` | The same workflows for Claude Code and Goose. |
-| **The archetype** | `templates/spec-kit/nostr-web-client/` | A Spec Kit scaffold for a Nostr + AT Protocol client whose constitution forbids excluded deps. |
 
 ## The exclusion policy, enforced
 
@@ -61,12 +60,12 @@ spirit. A blocking CI engine checks three independent layers:
    endpoints, and config keys.
 
 The exclusion of Meta, OpenAI, and xAI is **absolute — there are no exceptions to
-it.** A tool that is itself *configurable* to reach an excluded provider (such as
-[Shakespeare](https://gitlab.com/soapbox-pub/shakespeare)'s bring-your-own-key
-model picker) is admitted **only** under a machine-checked **provider-lockdown
-recipe** that **forbids every excluded provider** and verifies they are
-unreachable. The recipe enforces the prohibition; it never grants an exemption
-from it. Shakespeare is constrained, not trusted.
+it.** A tool that is itself *configurable* to reach an excluded provider (such as a
+tool whose bring-your-own-key model picker can be pointed at one) is admitted
+**only** under a machine-checked **provider-lockdown recipe** that **forbids
+every excluded provider** and verifies they are unreachable. The recipe enforces
+the prohibition; it never grants an exemption from it. A tool admitted this way
+is constrained, not trusted.
 
 ```sh
 npm run enforce                         # catalog + recipe checks
@@ -107,7 +106,7 @@ npm run data:fetch -- --source agentic  # only the agentic list
 Set `GITHUB_TOKEN` to raise rate limits and upgrade entries from `under_review`
 to a verified LICENSE-file read (crates/PyPI/Go need it for the commit pin). The
 generator is incremental and idempotent: re-running overwrites by slug and never
-touches hand-authored entries (`shakespeare`, the catalog overview).
+touches hand-authored entries (the catalog overview).
 
 ## How it stays current
 
@@ -150,7 +149,7 @@ maintenance — it does not deploy. To deploy by hand (e.g. first provisioning),
 `npm run deploy` runs `wrangler deploy`; bindings (KV, D1, rate limiter, the
 admin Durable Object) live in `wrangler.jsonc`.
 
-### Auth (Sign in with Nostr / Bluesky)
+### Auth (Sign in with Bluesky)
 
 Sign-in is the one feature with a backend: it runs in the same Cloudflare
 **Worker** (`worker/index.ts`) that serves `dist/` and the `/api/*` routes. It
@@ -172,7 +171,6 @@ the CMS at `/admin/`, or a PR. See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 enforcement/   three-layer engine, policy YAML, parsers, tests
 scripts/       catalog generator, license/maintenance watchers, a11y gate, registry libs
 skills/        Claude Code skills   ·   goose-recipes/ Goose equivalents
-templates/     Spec Kit archetypes
 src/           Astro + Starlight site (content, schema, components)
 data/          seed + agentic lists, SPDX list, (optional) AOS audit CSV
 lighthouserc.json  Lighthouse CI budgets   ·   lychee.toml  dead-link config
@@ -182,10 +180,8 @@ lighthouserc.json  Lighthouse CI budgets   ·   lychee.toml  dead-link config
 
 - The build flow adapts the open
   [PIE Cookbook](https://github.com/piepdx/pie-cookbook).
-- The catalog is grounded in what the **And Other Stuff** collective uses to ship
-  freedom tech.
-- The provider-lockdown recipe model is anchored to
-  [Shakespeare](https://gitlab.com/soapbox-pub/shakespeare)'s BYOK design.
+- The catalog is grounded in the tools and methods the **And Other Stuff**
+  collective uses to build software.
 
 ## License
 

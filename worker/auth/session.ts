@@ -5,7 +5,7 @@
  * expires on its own. Resolving a session means cookie → KV → D1 user.
  */
 import type { KVNamespace, D1Database } from './cf.ts';
-import { getUserById, type User } from './db.ts';
+import { getUserById, type User, type Provider } from './db.ts';
 
 /** `__Host-` prefix: the browser enforces Secure + Path=/ + no Domain, so the
  *  cookie can't be overwritten by a sibling subdomain or downgraded to http. */
@@ -15,6 +15,12 @@ export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 interface SessionRecord {
   userId: string;
   createdAt: number;
+  // The sign-in method that minted this session and the subject it proved
+  // (Bluesky: the AT-Proto DID). Required: a record without them, or with any
+  // other provider, never resolves — so only a session created by a Bluesky
+  // sign-in authenticates, whatever identities the user may hold.
+  provider?: Provider;
+  subject?: string;
   // Denormalized user fields so resolving a session on every authenticated page
   // load doesn't require a D1 read. Optional: sessions minted before this field
   // fall back to D1. Trade-off: displayName is a snapshot (v1 has no rename path),
@@ -59,13 +65,24 @@ export function readCookie(request: Request, name: string): string | undefined {
   return undefined;
 }
 
+/** How a session was proven: the provider that ran the sign-in and the subject
+ *  (DID) it proved. Bound into the record at mint time. */
+export interface SessionOrigin {
+  provider: Provider;
+  subject: string;
+}
+
+/** The only provider whose sessions resolve. */
+const SESSION_PROVIDER: Provider = 'bluesky';
+
 /** Mint a session for an authenticated user and return its id (for the cookie).
- *  Denormalizes the user's display name + created-at into the record so resolving
- *  the session later needs no D1 read. */
-export async function createSession(env: AuthEnv, user: User): Promise<string> {
+ *  Binds the proving provider + subject, and denormalizes the user's display
+ *  name + created-at into the record so resolving it later needs no D1 read. */
+export async function createSession(env: AuthEnv, user: User, origin: SessionOrigin): Promise<string> {
   const id = newSessionId();
   const record: SessionRecord = {
     userId: user.id, createdAt: Date.now(),
+    provider: origin.provider, subject: origin.subject,
     userCreatedAt: user.createdAt, displayName: user.displayName,
   };
   await env.SESSIONS.put(`sess:${id}`, JSON.stringify(record), { expirationTtl: SESSION_TTL_SECONDS });
@@ -76,12 +93,13 @@ export async function destroySession(env: AuthEnv, id: string): Promise<void> {
   await env.SESSIONS.delete(`sess:${id}`);
 }
 
-/** cookie → KV → D1. Returns the live user, or null for any break in the chain
- *  (no cookie, expired/unknown session, or a session pointing at a deleted user). */
+/** cookie → KV → D1. Returns the live user and the session's proven origin, or
+ *  null for any break in the chain (no cookie, expired/unknown session, a session
+ *  not minted by a Bluesky sign-in, or a session pointing at a deleted user). */
 export async function resolveSession(
   request: Request,
   env: AuthEnv,
-): Promise<{ sessionId: string; user: User } | null> {
+): Promise<{ sessionId: string; user: User; origin: SessionOrigin } | null> {
   const id = readCookie(request, SESSION_COOKIE);
   if (!id) return null;
   let raw: string | null;
@@ -98,9 +116,14 @@ export async function resolveSession(
     return null;
   }
   if (!record?.userId) return null;
+  // Only a session minted by a Bluesky sign-in counts. Records without a bound
+  // provider/subject (minted before binding existed) or with any other provider
+  // fail closed — the user signs in again with Bluesky.
+  if (record.provider !== SESSION_PROVIDER || typeof record.subject !== 'string' || !record.subject) return null;
+  const origin: SessionOrigin = { provider: record.provider, subject: record.subject };
   // Fast path: the record carries the denormalized user → no D1 round-trip.
   if (record.userCreatedAt !== undefined && record.displayName !== undefined) {
-    return { sessionId: id, user: { id: record.userId, createdAt: record.userCreatedAt, displayName: record.displayName } };
+    return { sessionId: id, user: { id: record.userId, createdAt: record.userCreatedAt, displayName: record.displayName }, origin };
   }
   // Older session (pre-denormalization): resolve through D1, tolerating errors.
   let user: User | null;
@@ -110,5 +133,5 @@ export async function resolveSession(
     return null;
   }
   if (!user) return null;
-  return { sessionId: id, user };
+  return { sessionId: id, user, origin };
 }

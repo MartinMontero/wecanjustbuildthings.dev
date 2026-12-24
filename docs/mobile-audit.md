@@ -216,7 +216,7 @@ flow.*
 | `/start/` | 99 | 100 | 1.66s | 0 | 0 |
 | `/pie/cooking/` | 99 | 100 | 1.82s | 0 | 0 |
 | `/policies/enforcement/` | 100 | 100 | 1.21s | 0 | 0 |
-| `/catalog/nostr-tools/` | 99 | 100 | 1.70s | 0 | 0 |
+| catalog entry page | 99 | 100 | 1.70s | 0 | 0 |
 | `/build/` | 100 | 100 | 1.21s | 0 | 62ms |
 | `/build/models/` | 100 | **96** | 1.15s | 0 | 67ms |
 | `/build/cost/` | 100 | 100 | 1.52s | 0.024 | 0 |

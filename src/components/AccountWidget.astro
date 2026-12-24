@@ -5,11 +5,9 @@
  * everyone and sign-in state is resolved client-side from the cookie session.
  *
  * It starts hidden and is revealed only once we know the state — so there's no
- * flash of the wrong control, and a provider only appears when its backend is
- * actually provisioned. Two providers:
- *   - Nostr  — NIP-07 (window.nostr) signs a NIP-98 event in-page; we POST it to
- *              /api/auth/nostr/{challenge,verify}. No redirect, no key leaves the user.
- *   - Bluesky — hands off to the AT Proto OAuth flow at /api/auth/bluesky/start.
+ * flash of the wrong control, and sign-in only appears when its backend is
+ * actually provisioned. Sign in with Bluesky hands off to the AT Proto OAuth
+ * flow at /api/auth/bluesky/start.
  *
  * Note: this component can render more than once per page (desktop header +
  * mobile menu footer both use SocialIcons), so the script wires every instance,
@@ -25,10 +23,6 @@
     <div class="wcb-acct__panel" data-form hidden role="dialog" aria-label="Sign in">
       <p class="wcb-acct__head" data-t="heading">Sign in</p>
 
-      <button type="button" class="wcb-acct__provbtn" data-nostr data-t="nostr" hidden>Continue with Nostr</button>
-
-      <div class="wcb-acct__or" data-or hidden><span data-t="or">or</span></div>
-
       <form class="wcb-acct__bsky" data-bsky hidden>
         <span class="wcb-acct__lbl" data-t="bsky">Continue with Bluesky</span>
         <div class="wcb-acct__row">
@@ -39,7 +33,6 @@
         </div>
       </form>
 
-      <p class="wcb-acct__perr" data-perr role="alert" hidden></p>
       <p class="wcb-acct__hint" data-hint data-t="hint" hidden>You’ll authorize on your own server, then come back here.</p>
     </div>
   </div>
@@ -60,17 +53,6 @@
   // client script.
   import { ACCOUNT_STRINGS as STR, type AccountStrings as Strings } from './account-widget-strings.ts';
 
-  const enc = new TextEncoder();
-  async function sha256Hex(s: string): Promise<string> {
-    const d = await crypto.subtle.digest('SHA-256', enc.encode(s));
-    return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  }
-  function base64(s: string): string {
-    let bin = '';
-    for (const b of enc.encode(s)) bin += String.fromCharCode(b);
-    return btoa(bin);
-  }
-
   // Update every instance at once (desktop header + mobile menu stay in sync).
   let applyAll: (authed: boolean, name: string | null) => void = () => {};
 
@@ -81,16 +63,14 @@
 
     const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const out = q('[data-out]'), inEl = q('[data-in]'), who = q('[data-who]'), note = q('[data-note]');
-    const toggle = q<HTMLButtonElement>('[data-toggle]'), form = q<HTMLFormElement>('[data-form]'), perr = q('[data-perr]');
-    const nostrBtn = q<HTMLButtonElement>('[data-nostr]'), orDiv = q('[data-or]'), hint = q('[data-hint]');
+    const toggle = q<HTMLButtonElement>('[data-toggle]'), form = q<HTMLFormElement>('[data-form]'), hint = q('[data-hint]');
     const bsky = q<HTMLFormElement>('[data-bsky]'), handle = q<HTMLInputElement>('[data-handle]');
     const signout = q<HTMLButtonElement>('[data-signout]');
     const show = (el: HTMLElement, v: boolean) => { el.hidden = !v; };
-    let nostrOn = false, bskyOn = false, open = false;
+    let bskyOn = false, open = false;
 
     const setOpen = (v: boolean) => {
       open = v; show(form, v); toggle.setAttribute('aria-expanded', String(v));
-      if (!v) show(perr, false);
       if (v && bskyOn) handle.focus();
     };
     toggle.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!open); });
@@ -105,37 +85,6 @@
       location.href = `/api/auth/bluesky/start?handle=${encodeURIComponent(h)}&redirect=${encodeURIComponent(location.pathname)}`;
     });
 
-    // Nostr → NIP-07 signs a NIP-98 event in-page; verified server-side, no redirect.
-    nostrBtn.addEventListener('click', async () => {
-      show(perr, false);
-      const nostr = (window as any).nostr;
-      if (!nostr?.getPublicKey || !nostr?.signEvent) { perr.textContent = t.noExt; show(perr, true); return; }
-      nostrBtn.disabled = true;
-      try {
-        const cRes = await fetch('/api/auth/nostr/challenge', { method: 'POST', headers: { accept: 'application/json' } });
-        if (!cRes.ok) throw new Error('challenge');
-        const challenge = (await cRes.json()).challenge as string;
-        const body = JSON.stringify({ challenge });
-        const event = {
-          kind: 27235, created_at: Math.floor(Date.now() / 1000), content: '',
-          tags: [['u', `${location.origin}/api/auth/nostr/verify`], ['method', 'POST'], ['payload', await sha256Hex(body)]],
-        };
-        const signed = await nostr.signEvent(event);
-        const vRes = await fetch('/api/auth/nostr/verify', {
-          method: 'POST', body,
-          headers: { 'content-type': 'application/json', authorization: 'Nostr ' + base64(JSON.stringify(signed)) },
-        });
-        if (!vRes.ok) throw new Error('verify');
-        const data = await vRes.json();
-        setOpen(false);
-        applyAll(true, data?.user?.displayName ?? null);
-      } catch {
-        perr.textContent = t.nostrFailed; show(perr, true);
-      } finally {
-        nostrBtn.disabled = false;
-      }
-    });
-
     signout.addEventListener('click', async () => {
       signout.disabled = true;
       try { await fetch('/api/auth/logout', { method: 'POST' }); } catch { /* clear the UI regardless */ }
@@ -145,15 +94,15 @@
 
     function render(authed: boolean, name: string | null) {
       if (authed) { who.textContent = name || t.signedIn; show(inEl, true); show(out, false); }
-      else { show(inEl, false); show(out, nostrOn || bskyOn); }
-      show(root, authed || nostrOn || bskyOn || !note.hidden);
+      else { show(inEl, false); show(out, bskyOn); }
+      show(root, authed || bskyOn || !note.hidden);
     }
 
     return {
       render,
-      setFlags: (n: boolean, b: boolean) => {
-        nostrOn = n; bskyOn = b;
-        show(nostrBtn, n); show(bsky, b); show(orDiv, n && b); show(hint, b);
+      setFlags: (b: boolean) => {
+        bskyOn = b;
+        show(bsky, b); show(hint, b);
       },
       showNote: (kind: 'ok' | 'err', msg: string) => {
         note.textContent = msg; note.dataset.kind = kind; show(note, true);
@@ -181,19 +130,18 @@
       history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
     }
 
-    // Resolve current state once (session + which providers are provisioned), then render all.
+    // Resolve current state once (session + whether sign-in is provisioned), then render all.
     (async () => {
-      let authed = false, name: string | null = null, nostrOn = false, bskyOn = false;
+      let authed = false, name: string | null = null, bskyOn = false;
       try {
-        const [s, n, b] = await Promise.all([
+        const [s, b] = await Promise.all([
           fetch('/api/auth/session', { headers: { accept: 'application/json' } }).then((r) => r.ok ? r.json() : { authenticated: false }),
-          fetch('/api/auth/nostr/status', { headers: { accept: 'application/json' } }).then((r) => r.ok ? r.json() : { configured: false }),
           fetch('/api/auth/bluesky/status', { headers: { accept: 'application/json' } }).then((r) => r.ok ? r.json() : { configured: false }),
         ]);
         authed = !!s.authenticated; name = s.user?.displayName ?? null;
-        nostrOn = !!n.configured; bskyOn = !!b.configured;
+        bskyOn = !!b.configured;
       } catch { /* offline / unprovisioned → stay hidden */ }
-      insts.forEach((i) => { i.setFlags(nostrOn, bskyOn); i.render(authed, name); });
+      insts.forEach((i) => { i.setFlags(bskyOn); i.render(authed, name); });
     })();
   }
 </script>
@@ -230,18 +178,6 @@
   }
   .wcb-acct__head { margin: 0; font-weight: var(--weight-bold); font-size: var(--step--1); color: var(--ink); }
 
-  .wcb-acct__provbtn {
-    inline-size: 100%; font: inherit; font-size: var(--step--1); font-weight: var(--weight-medium); cursor: pointer;
-    color: var(--ink); background: var(--surface-2); border: 1px solid var(--control-edge); border-radius: var(--radius);
-    padding: var(--space-2xs) var(--space-sm);
-  }
-  .wcb-acct__provbtn:hover { border-color: var(--structure); }
-  .wcb-acct__provbtn:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
-  .wcb-acct__provbtn:disabled { opacity: 0.6; cursor: default; }
-
-  .wcb-acct__or { display: flex; align-items: center; gap: var(--space-2xs); color: var(--ink-soft); font-size: var(--step--1); }
-  .wcb-acct__or::before, .wcb-acct__or::after { content: ""; flex: 1 1 auto; block-size: 1px; background: var(--edge); }
-
   .wcb-acct__bsky { display: grid; gap: var(--space-2xs); }
   .wcb-acct__lbl { font-size: var(--step--1); color: var(--ink-soft); }
   .wcb-acct__row { display: flex; gap: var(--space-2xs); }
@@ -258,7 +194,6 @@
   }
   .wcb-acct__go:hover { filter: brightness(0.95); }
   .wcb-acct__hint { margin: 0; font-size: var(--step--1); color: var(--ink-soft); }
-  .wcb-acct__perr { margin: 0; font-size: var(--step--1); color: var(--danger-text); }
 
   .wcb-acct__note {
     position: absolute; inset-block-start: calc(100% + var(--space-2xs)); inset-inline-end: 0; z-index: 50;
@@ -275,6 +210,6 @@
 
   /* Touch targets: popover actions reach ~44px; the header sign-in/out trigger
      stays a touch smaller to sit level with Starlight's other header controls. */
-  .wcb-acct__provbtn, .wcb-acct__go, .wcb-acct__input { min-block-size: 2.75rem; }
+  .wcb-acct__go, .wcb-acct__input { min-block-size: 2.75rem; }
   .wcb-acct__link { min-block-size: 2.25rem; }
 </style>
