@@ -5,6 +5,16 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 
 ## 2026-12-24
 
+### Added
+- **Import a brief from the AI Research Workbench** (off by default,
+  `PUBLIC_HANDOFF_IMPORT=on` to show it on `/build/`): reads an
+  `aiw.handoff/1.x` file in the browser and shows how each piece reconciles
+  against the catalog and exclusion policy, with reasoning gaps kept apart from
+  policy gates. Check only; no starter is generated yet. See `docs/HANDOFF.md`.
+- `/catalog.json` entries carry `homepage` so a brief can be matched by address.
+- `spec/handoff/`: the `aiw.handoff/1.0` contract (CC0) with its schema,
+  fixtures, decision log and checker, kept here until it has its own repository.
+
 ### Changed
 - Catalog and guides refocused on general open source and AT Protocol; sign-in
   is Bluesky only.

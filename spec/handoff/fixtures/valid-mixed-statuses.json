@@ -1,0 +1,110 @@
+{
+  "schema": "aiw.handoff/1.3",
+  "brief_id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+  "created_at": "2026-12-24T12:00:00Z",
+  "source": {
+    "app": "ai-research-workbench",
+    "url": "https://fire.wecanjustbuildthings.dev"
+  },
+  "project": {
+    "name": "Reconciliation sampler",
+    "goal": "Exercise every reconciliation status in one brief."
+  },
+  "rules": {
+    "local_only": false,
+    "open_only": true,
+    "free_only": false
+  },
+  "pieces": [
+    {
+      "source_id": "eligible-tool",
+      "title": "Eligible tool",
+      "url": "https://github.com/example-org/eligible-tool",
+      "kind": "repo",
+      "role": "dependency",
+      "license": "MIT",
+      "org": "Example Org"
+    },
+    {
+      "source_id": "advisory-tool",
+      "title": "Advisory tool",
+      "url": "https://github.com/example-org/advisory-tool",
+      "kind": "repo",
+      "role": "dependency",
+      "license": "MIT",
+      "org": "Example Org"
+    },
+    {
+      "source_id": "review-tool",
+      "title": "Under review tool",
+      "url": "https://www.npmjs.com/package/review-tool",
+      "kind": "tool",
+      "role": "dependency",
+      "license": "MIT",
+      "org": null
+    },
+    {
+      "source_id": "blocked-tool",
+      "title": "Blocked tool",
+      "url": "https://github.com/example-org/blocked-tool",
+      "kind": "repo",
+      "role": "dependency",
+      "license": "MIT",
+      "org": "Example Org"
+    },
+    {
+      "source_id": "owner-excluded-tool",
+      "title": "Tool from an excluded owner",
+      "url": "https://github.com/excluded-example-org/some-sdk",
+      "kind": "repo",
+      "role": "dependency",
+      "license": "MIT",
+      "org": "Excluded Example"
+    },
+    {
+      "source_id": "unknown-tool",
+      "title": "Tool nobody has checked",
+      "url": "https://example.net/unknown-tool",
+      "kind": "tool",
+      "role": "dependency",
+      "license": null,
+      "org": null
+    },
+    {
+      "source_id": "closed-tool",
+      "title": "Closed tool",
+      "url": "https://github.com/example-org/closed-tool",
+      "kind": "tool",
+      "role": "dependency",
+      "license": null,
+      "org": "Example Org",
+      "facts": {
+        "openness": "closed",
+        "cost": "paid",
+        "runs_locally": "no"
+      }
+    },
+    {
+      "source_id": "reference-guide",
+      "title": "A guide worth reading",
+      "url": "https://example.org/guide",
+      "kind": "guide",
+      "role": "reference",
+      "license": null,
+      "org": null
+    }
+  ],
+  "reasoning": {
+    "irreducible_need": "Every status shows up once.",
+    "open_questions": [
+      "Is one sampler enough?"
+    ]
+  },
+  "future_field_from_1_3": {
+    "note": "Unknown fields are kept in the file and not rendered."
+  },
+  "provenance": {
+    "exported_at": "2026-12-24T12:00:00Z",
+    "notes_included": false
+  }
+}

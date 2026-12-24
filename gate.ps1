@@ -97,6 +97,14 @@ function Proof-AdminConsole {
   return "4 admin test files report fail 0; migrations-admin/0001_admin_storage.sql exists"
 }
 
+function Proof-Handoff {
+  Require-Path 'spec/handoff/schema/aiw.handoff-1.0.schema.json'
+  $t = Invoke-Cli 'node' @('--import', 'tsx', '--test',
+    'src/lib/handoff/schema.test.ts', 'src/lib/handoff/reconcile.test.ts')
+  if ($t.Code -ne 0 -or $t.Out -notmatch 'fail 0') { throw "handoff tests: exit $($t.Code)" }
+  return "2 handoff test files report fail 0; spec/handoff/schema/aiw.handoff-1.0.schema.json exists"
+}
+
 function Proof-Skills {
   $r = Invoke-Cli 'npm' @('run', '--silent', 'enforce:skills')
   if ($r.Code -ne 0 -or $r.Out -notmatch 'Enforcement passed') { throw "enforce:skills exited $($r.Code)" }
@@ -223,6 +231,7 @@ Invoke-Proof 'CI verify + quality pipelines' ${function:Proof-Pipelines}
 Invoke-Proof 'catalog explorer island' ${function:Proof-Explorer}
 Invoke-Proof 'Build Studio island' ${function:Proof-Studio}
 Invoke-Proof 'PolicyChecker island' ${function:Proof-Checker}
+Invoke-Proof 'handoff import' ${function:Proof-Handoff}
 
 $total = $script:passCount + $script:failCount
 Write-Host "$($script:passCount)/$total subsystems PASS"

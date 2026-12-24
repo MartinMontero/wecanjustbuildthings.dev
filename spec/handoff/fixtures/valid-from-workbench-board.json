@@ -1,0 +1,135 @@
+{
+  "schema": "aiw.handoff/1.0",
+  "brief_id": "5c0ffee0-1234-4abc-8def-0123456789ab",
+  "created_at": "2026-12-24T12:00:00Z",
+  "source": {
+    "app": "ai-research-workbench",
+    "url": "https://fire.wecanjustbuildthings.dev"
+  },
+  "project": {
+    "name": "Use AI privately",
+    "goal": "Run an AI model on my own computer so my files and questions stay with me.",
+    "success_definition": "My neighbour can use it without help.",
+    "human_decision": "A person approves anything before it is sent."
+  },
+  "rules": {
+    "local_only": true,
+    "open_only": true,
+    "free_only": false
+  },
+  "pieces": [
+    {
+      "source_id": "llmfit",
+      "title": "llmfit",
+      "url": "https://github.com/AlexsJones/llmfit",
+      "kind": "tool",
+      "role": "dependency",
+      "license": "MIT",
+      "org": "Alex Jones (AlexsJones)",
+      "facts": {
+        "openness": "open-source",
+        "cost": "free",
+        "runs_locally": "yes"
+      },
+      "verification": {
+        "status": "ok",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "source_id": "gemma-3-270m",
+      "title": "Gemma 3 270M",
+      "url": "https://huggingface.co/google/gemma-3-270m",
+      "kind": "model",
+      "role": "model_provider",
+      "license": "Gemma",
+      "org": "Google",
+      "facts": {
+        "openness": "open-weights",
+        "cost": "free",
+        "runs_locally": "yes"
+      },
+      "verification": {
+        "status": "ok",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "source_id": "newmean-pii",
+      "title": "newmean-pii",
+      "url": "https://github.com/newmean-ai/pii",
+      "kind": "tool",
+      "role": "dependency",
+      "license": "Apache-2.0",
+      "org": "newmean.ai",
+      "facts": {
+        "openness": "open-source",
+        "cost": "free",
+        "runs_locally": "yes"
+      },
+      "verification": {
+        "status": "ok",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "source_id": "hallbayes-berry",
+      "title": "hallbayes (Berry)",
+      "url": "https://github.com/leochlon/hallbayes",
+      "kind": "repo",
+      "role": "dependency",
+      "license": "MIT",
+      "org": "Leon Chlon",
+      "facts": {
+        "openness": "open-source",
+        "cost": "free",
+        "runs_locally": "partly"
+      },
+      "verification": {
+        "status": "ok",
+        "date": "2026-12-18"
+      }
+    },
+    {
+      "source_id": "llm-book-dessler",
+      "title": "LLM-book",
+      "url": "https://github.com/aedessler/LLM-book",
+      "kind": "guide",
+      "role": "reference",
+      "license": "CC-BY-4.0",
+      "org": "Andrew Dessler",
+      "facts": {
+        "openness": "open-access",
+        "cost": "free",
+        "runs_locally": "n/a"
+      },
+      "verification": {
+        "status": "ok",
+        "date": "2026-12-18"
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "why": "Training or fine-tuning needs data, and nothing on this board supplies it.",
+      "layer": "data"
+    }
+  ],
+  "reasoning": {
+    "irreducible_need": "A private place to ask questions about my own files.",
+    "non_negotiable_success": [
+      "Nothing leaves my computer",
+      "Every answer names its source"
+    ],
+    "open_questions": [
+      "Not decided yet: What goal does this serve? Is what you asked for standing in for something else?"
+    ]
+  },
+  "source_brief_markdown": "# Use AI privately",
+  "provenance": {
+    "exported_at": "2026-12-24T12:00:00Z",
+    "notes_included": false,
+    "library_items": 2063,
+    "library_checked_on": "2026-12-23"
+  }
+}

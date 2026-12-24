@@ -33,6 +33,7 @@ export const GET: APIRoute = async () => {
     blockedReason: (e.data.verification_blocked_reason as string) ?? null,
     providerAgnostic: Boolean(e.data.provider_agnostic),
     repo: (e.data.repo_url as string) ?? null,
+    homepage: (e.data.homepage_url as string) ?? null, // read by the handoff reconciler (src/lib/handoff/reconcile.ts)
     registry: (e.data.registry_url as string) ?? null,
     uses: (e.data.aos_repos_using as number) ?? 0,
     pie: (e.data.pie_anchor as string) ?? '',

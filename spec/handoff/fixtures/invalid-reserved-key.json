@@ -1,0 +1,22 @@
+{
+  "schema": "aiw.handoff/1.0",
+  "brief_id": "3f1c2a7e-8b4d-4e2a-9c1f-5d6e7a8b9c0d",
+  "created_at": "2026-12-24T12:00:00Z",
+  "source": {
+    "app": "ai-research-workbench",
+    "url": "https://fire.wecanjustbuildthings.dev"
+  },
+  "project": {
+    "name": "Neighbourhood Tool Library",
+    "goal": "Let neighbours borrow shared tools without a central account."
+  },
+  "rules": {
+    "local_only": false,
+    "open_only": false,
+    "free_only": false
+  },
+  "pieces": [],
+  "__proto__": {
+    "polluted": true
+  }
+}
