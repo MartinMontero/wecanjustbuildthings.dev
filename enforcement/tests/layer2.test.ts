@@ -269,8 +269,8 @@ test('a clean lockfile produces no findings', () => {
     name: 'fixture',
     lockfileVersion: 3,
     packages: {
-      '': { name: 'fixture', dependencies: { 'nostr-tools': '2.0.0' } },
-      'node_modules/nostr-tools': { version: '2.0.0' },
+      '': { name: 'fixture', dependencies: { zod: '3.0.0' } },
+      'node_modules/zod': { version: '3.0.0' },
     },
   });
   assert.equal(findExcludedInGraph(parseNpmLock(lock, 'package-lock.json'), orgs).length, 0);

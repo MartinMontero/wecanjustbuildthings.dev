@@ -41,8 +41,7 @@ LCP ≤ 2500 ms, CLS ≤ 0.1.
 | `/start/` | 0.99 | 1.00 | 1668 | 0.000 | within budgets |
 | `/pie/cooking/` | 0.97 | 1.00 | 1964 | 0.000 | within budgets (see fix) |
 | `/policies/enforcement/` | 0.99 | 1.00 | 1815 | 0.000 | within budgets |
-| `/catalog/nostr-tools/` | 1.00 | 1.00 | 1811 | 0.000 | within budgets |
-| `/recipes/shakespeare-byok-configuration/` | 0.99 | 1.00 | 1671 | 0.000 | within budgets |
+| catalog entry page | 1.00 | 1.00 | 1811 | 0.000 | within budgets |
 
 **Fix applied during this loop (M8):** first measurement showed `/pie/cooking/`
 at perf 0.88 (TBT 460 ms), driven by the protocol-cluster DOM (380 KB HTML).

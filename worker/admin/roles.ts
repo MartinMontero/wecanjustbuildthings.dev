@@ -24,7 +24,7 @@
 import type { AdminEnv } from './types.ts';
 import {
   ADMIN_ALLOWLIST, adminRoleFor, normalizeSubject, isValidSubject,
-  type AdminAllowlist, type AdminRole,
+  type AdminAllowlist, type AdminRole, type AdminProvider,
 } from './allowlist.ts';
 
 /** Compile-time-only test seam (same contract as routeAdmin's deps parameter):
@@ -40,10 +40,12 @@ export const DEFAULT_ADMIN_DEPS: AdminDeps = { allowlist: ADMIN_ALLOWLIST };
  * The role a proven principal holds RIGHT NOW, or null for a non-member.
  * `subject` is normalized (shared normalizer) and validated before either tier
  * is consulted, so a malformed subject can never match anything — the same
- * malformed-entry immunity the file matchers enforce.
+ * malformed-entry immunity the file matchers enforce. A provider other than
+ * 'bluesky' (e.g. a stale value read back from storage) never validates, so it
+ * resolves to null before either tier is read.
  */
 export async function resolveAdminRole(
-  provider: 'nostr' | 'bluesky',
+  provider: AdminProvider,
   subject: string,
   env: AdminEnv,
   deps: AdminDeps,

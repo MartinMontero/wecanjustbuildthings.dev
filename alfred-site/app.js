@@ -61,7 +61,7 @@ const capabilities = {
   },
   sync: {
     tab: 'tab-sync', tag: 'SYNC IS YOUR CHOICE', title: 'Take your project with you. Share it only by choice.',
-    copy: 'Alfred works on your computer without online sync. If you choose to sync through Nostr, private notes are encrypted before they leave. Your private keys stay in Windows’ credential store, and no sync service owns the project.',
+    copy: 'Alfred works on your computer without online sync. If you choose to sync, private notes are encrypted before they leave. Your private keys stay in Windows’ credential store, and no sync service owns the project.',
     features: [
       ['Off unless you turn it on', 'so no sync service is required.'],
       ['Private notes stay private', 'with encryption before they leave your computer.'],

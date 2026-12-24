@@ -14,10 +14,12 @@
  * without the other.
  */
 import type { D1Database } from '../auth/cf.ts';
+import type { AdminProvider } from './allowlist.ts';
 
-export type AdminProvider = 'nostr' | 'bluesky';
-/** How the acting superadmin authenticated the mutation (audit column). */
-export type AuditMethod = 'cookie' | 'nip98';
+export type { AdminProvider } from './allowlist.ts';
+/** How the acting superadmin authenticated the mutation (audit column): the
+ *  admin cookie session, CSRF-checked. */
+export type AuditMethod = 'cookie';
 
 export interface RosterEntry {
   provider: AdminProvider;
@@ -27,11 +29,14 @@ export interface RosterEntry {
   note: string | null;
 }
 
+/** Every roster row whose provider is recognised. A row carrying any other
+ *  provider string is ignored — it can never authorize (roles.ts binds the
+ *  provider in its lookup) and is never surfaced as a manageable admin. */
 export async function listRosterEntries(db: D1Database): Promise<RosterEntry[]> {
   const { results } = await db
     .prepare('SELECT provider, subject, added_by, added_at, note FROM admin_roster ORDER BY added_at, provider, subject')
-    .all<RosterEntry>();
-  return results;
+    .all<{ provider: string; subject: string; added_by: string; added_at: number; note: string | null }>();
+  return results.filter((row): row is RosterEntry => row.provider === 'bluesky');
 }
 
 export async function rosterHas(db: D1Database, provider: AdminProvider, subject: string): Promise<boolean> {

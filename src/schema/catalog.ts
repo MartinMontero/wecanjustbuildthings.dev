@@ -47,9 +47,8 @@ export const CATALOG_ENTRY_TYPES = ['tool', 'framework', 'library', 'service', '
 export const MAINTENANCE_STATUS = ['active', 'minimal', 'dormant', 'abandoned', 'unknown'] as const;
 export const VERIFICATION_STATUS = ['verified', 'blocked', 'under_review'] as const;
 
-/** Protocol families a tool serves. Drives the Nostr / AT Protocol / general flows. */
+/** Protocol families a tool serves. Drives the AT Protocol / general flows. */
 export const PROTOCOLS = [
-  'nostr',
   'atproto',
   'lightning',
   'cashu',

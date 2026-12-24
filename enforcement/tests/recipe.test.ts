@@ -9,13 +9,13 @@ const ctx: RecipeValidationContext = {
   signals: loadProviderSignals(),
   catalog: [
     {
-      slug: 'shakespeare',
-      file: 'catalog/shakespeare.mdx',
-      frontmatter: { entry_type: 'service', provider_agnostic: true, dependency_name: 'shakespeare' },
+      slug: 'example-byok-builder',
+      file: 'catalog/example-byok-builder.mdx',
+      frontmatter: { entry_type: 'service', provider_agnostic: true, dependency_name: 'example-byok-builder' },
     },
     {
-      slug: 'nostr-tools',
-      file: 'catalog/nostr-tools.mdx',
+      slug: 'atproto-api',
+      file: 'catalog/atproto-api.mdx',
       frontmatter: { entry_type: 'library', provider_agnostic: false },
     },
   ],
@@ -28,7 +28,7 @@ function recipe(frontmatter: Record<string, unknown>): DocEntry {
 const validFrontmatter = {
   entry_type: 'recipe',
   recipe_type: 'configuration',
-  target_entry_slug: 'shakespeare',
+  target_entry_slug: 'example-byok-builder',
   excluded_providers_unreachable_when: [
     {
       description: 'Provider picker set to a permitted provider',
@@ -48,7 +48,7 @@ const validFrontmatter = {
   ],
 };
 
-test('accepts a valid Shakespeare-style recipe', () => {
+test('accepts a valid provider-lockdown recipe', () => {
   const result = validateRecipe(recipe(validFrontmatter), ctx);
   assert.equal(result.status, 'pass', result.errors.join('; '));
 });
@@ -63,7 +63,7 @@ test('rejects a recipe that forgets to exclude an LLM provider', () => {
 
 test('rejects a recipe targeting a non-provider-agnostic entry', () => {
   const fm = structuredClone(validFrontmatter);
-  fm.target_entry_slug = 'nostr-tools';
+  fm.target_entry_slug = 'atproto-api';
   const result = validateRecipe(recipe(fm), ctx);
   assert.equal(result.status, 'block');
   assert.ok(result.errors.some((e) => e.includes('provider_agnostic')));

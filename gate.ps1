@@ -82,10 +82,10 @@ function Proof-Worker {
   $r = Invoke-Cli 'npm' @('run', '--silent', 'typecheck:worker')
   if ($r.Code -ne 0) { throw "typecheck:worker exited $($r.Code)" }
   $t = Invoke-Cli 'node' @('--import', 'tsx', '--test',
-    'worker/tests/auth.test.ts', 'worker/tests/auth-nostr.test.ts', 'worker/tests/auth-bluesky.test.ts',
+    'worker/tests/auth.test.ts', 'worker/tests/auth-bluesky.test.ts',
     'worker/tests/pricing.test.ts', 'worker/tests/routing.test.ts', 'worker/tests/worker.test.ts')
   if ($t.Code -ne 0 -or $t.Out -notmatch 'fail 0') { throw "worker tests: exit $($t.Code)" }
-  return "typecheck:worker exits 0; 6 worker test files report fail 0"
+  return "typecheck:worker exits 0; 5 worker test files report fail 0"
 }
 
 function Proof-AdminConsole {
@@ -104,16 +104,6 @@ function Proof-Skills {
   $missing = @($dirs | Where-Object { -not (Test-Path (Join-Path $_.FullName 'SKILL.md')) })
   if ($missing.Count -gt 0) { throw "skill dirs missing SKILL.md: $($missing.Name -join ', ')" }
   return "enforce:skills passed; $($dirs.Count) skill dirs each carry SKILL.md"
-}
-
-function Proof-SpecKit {
-  foreach ($a in @('nostr-mls-group-messaging', 'nostr-web-client')) {
-    foreach ($f in @('.specify/memory/constitution.md', '.specify/templates/plan.md',
-                     '.specify/templates/spec.md', '.specify/templates/tasks.md')) {
-      Require-Path "templates/spec-kit/$a/$f"
-    }
-  }
-  return "2 archetypes carry constitution.md + plan/spec/tasks templates (8 files)"
 }
 
 function Proof-SupplyChain {
@@ -218,7 +208,7 @@ if ($SelfTest) {
 
 if (-not (Test-Path 'node_modules')) {
   Write-Host 'FAIL  precondition -- node_modules missing; run npm ci first'
-  Write-Host '0/12 subsystems PASS'
+  Write-Host '0/11 subsystems PASS'
   exit 1
 }
 
@@ -228,7 +218,6 @@ Invoke-Proof 'i18n governance' ${function:Proof-I18n}
 Invoke-Proof 'edge API worker' ${function:Proof-Worker}
 Invoke-Proof 'admin console' ${function:Proof-AdminConsole}
 Invoke-Proof 'agent skills' ${function:Proof-Skills}
-Invoke-Proof 'Spec Kit templates' ${function:Proof-SpecKit}
 Invoke-Proof 'supply-chain' ${function:Proof-SupplyChain}
 Invoke-Proof 'CI verify + quality pipelines' ${function:Proof-Pipelines}
 Invoke-Proof 'catalog explorer island' ${function:Proof-Explorer}

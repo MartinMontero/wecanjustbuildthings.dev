@@ -35,7 +35,7 @@ builder, augment their ability, and protect their privacy and security.
 - `docs/OPERATOR-RUNBOOK.md` — external tasks (Cloudflare/GitHub/DNS/secrets) + the detailed
   deferred-work ledger.
 - `docs/AUTH_PROVISIONING.md` — auth storage + deploy procedure.
-- `INTEGRATION_PLAN.md`, `PLAN.md`, `AUDIT.md` — historical plans + architecture audit.
+- `PLAN.md`, `AUDIT.md` — historical plans + architecture audit.
 
 ## How to work
 - **Two surfaces.** This Project (chat) = planning, decisions, research, drafting. **Claude

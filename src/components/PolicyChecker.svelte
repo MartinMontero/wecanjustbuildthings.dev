@@ -226,7 +226,7 @@
 <div class="checker">
   <label class="field">
     <span>{t.fieldLabel}</span>
-    <textarea bind:value={input} rows="7" placeholder={'openai\nnostr-tools\n@atproto/api\ngithub.com/openai/openai-go go'}></textarea>
+    <textarea bind:value={input} rows="7" placeholder={'openai\nzod\n@atproto/api\ngithub.com/openai/openai-go go'}></textarea>
   </label>
   <div class="controls">
     <label>{t.ecosystemLabel}

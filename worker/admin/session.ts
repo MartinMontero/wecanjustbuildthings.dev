@@ -2,14 +2,14 @@
  * Admin sessions — separate from user sessions in every dimension: their own KV
  * namespace (ADMIN_SESSIONS), their own __Host- cookie with SameSite=Strict, and a
  * much shorter dual-bound lifetime. A session is an opaque 256-bit CSPRNG id; the
- * record is BOUND to the cryptographically proven identity (pubkey/DID) so every
- * later admin action is attributable to a key, not just to "someone with a cookie".
+ * record is BOUND to the proven identity (AT-Proto DID) so every later admin action
+ * is attributable to an identity, not just to "someone with a cookie".
  *
  * TTL model (both bounds enforced IN CODE; KV eviction is only the backstop):
  *   - IDLE 15 min: a walked-away admin tab dies quickly (standard high-privilege
  *     idle cutoff). Activity refreshes `lastSeen`.
  *   - ABSOLUTE 8 h: a hard cap from login regardless of activity, so a stolen
- *     cookie is bounded to one working day; re-auth is a fresh signature.
+ *     cookie is bounded to one working day; re-auth is a fresh elevation.
  *
  * Two traps deliberately closed here:
  *   - NO-SLIDE: every `lastSeen` refresh rewrites the KV record with the ABSOLUTE
@@ -30,10 +30,11 @@ export const REFRESH_COALESCE_SECONDS = 60;
 /** KV rejects expirations less than 60 s in the future; skip the rewrite there. */
 const KV_MIN_EXPIRATION_WINDOW_SECONDS = 60;
 
-export type AdminMethod = 'nostr' | 'bluesky';
+/** How the session was opened: Bluesky sign-in, then elevation. */
+export type AdminMethod = 'bluesky';
 
 export interface AdminSessionRecord {
-  /** The proven identity: 64-hex Nostr pubkey or AT-Proto DID. */
+  /** The proven identity: an AT-Proto DID. */
   subject: string;
   method: AdminMethod;
   createdAt: number; // ms epoch
@@ -133,7 +134,8 @@ export async function resolveAdminSessionId(
   } catch {
     return null;
   }
-  if (!record?.subject || (record.method !== 'nostr' && record.method !== 'bluesky')) return null;
+  // Any method other than 'bluesky' (including a stale stored value) fails closed.
+  if (!record?.subject || record.method !== 'bluesky') return null;
   if (typeof record.createdAt !== 'number' || typeof record.lastSeen !== 'number') return null;
 
   // Absolute bound first: no amount of activity extends a session past 8 h.

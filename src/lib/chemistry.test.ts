@@ -3,17 +3,17 @@ import assert from 'node:assert/strict';
 import { chemistry, partnersOf } from './chemistry.ts';
 
 const stack = [
-  { name: 'ndk', capId: 'connect', category: 'Frameworks & Libraries' },
+  { name: 'atproto-api', capId: 'connect', category: 'Frameworks & Libraries' },
   { name: 'svelte', capId: 'app', category: 'Frameworks & Libraries' },
-  { name: 'nip07', capId: 'identity', category: 'Auth Identity & Keys' },
+  { name: 'oauth', capId: 'identity', category: 'Auth Identity & Keys' },
   { name: 'sqlite', capId: 'storage', category: 'Databases & Storage' },
 ];
 
 test('chemistry pairs follow the capability role graph', () => {
   const c = chemistry(stack);
   const has = (a: string, b: string) => c.pairs.some((p) => (p.a === a && p.b === b) || (p.a === b && p.b === a));
-  assert.ok(has('ndk', 'svelte')); // connect ↔ app
-  assert.ok(has('nip07', 'ndk')); // identity ↔ connect
+  assert.ok(has('atproto-api', 'svelte')); // connect ↔ app
+  assert.ok(has('oauth', 'atproto-api')); // identity ↔ connect
   assert.ok(has('svelte', 'sqlite')); // app ↔ storage
 });
 
@@ -25,7 +25,7 @@ test('order is the present capabilities, sequenced', () => {
 test('partnersOf reads both directions of a pair', () => {
   const c = chemistry(stack);
   const partners = partnersOf('svelte', c);
-  assert.ok(partners.includes('ndk'));
+  assert.ok(partners.includes('atproto-api'));
   assert.ok(partners.includes('sqlite'));
 });
 

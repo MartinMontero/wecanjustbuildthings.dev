@@ -2,19 +2,14 @@
   /**
    * Admin console island (/console/). Two responsibilities:
    *
-   * 1. SIGN IN — three BYOK routes, the platform never holds an admin's key or
-   *    account:
-   *      - NIP-07: a browser extension signs the NIP-98 login event in-page.
-   *      - NIP-46: a remote bunker signs it over a relay WebSocket (this is why
-   *        /console/* — and ONLY /console/* — gets `wss:` in connect-src; see
-   *        src/lib/security-headers.ts). The bunker connection string is pasted
-   *        here; an ephemeral client key is generated in-memory for transport.
-   *        NEVER an nsec/ncryptsec input — key-looking pastes are rejected.
-   *        Web bunkers' auth_url approval step is supported (sanitized, http(s)
-   *        only); every remote await is timeout-bounded and failures surface
-   *        their real cause in the browser console (see ./bunker-login.ts).
-   *      - Bluesky: reuse the ordinary site sign-in (header widget), then elevate;
-   *        the server checks the session's proven DID against the allowlist.
+   * 1. SIGN IN — Sign in with Bluesky, then elevate. The platform never holds
+   *    an admin's credentials:
+   *      - Step 1: the ordinary site sign-in (AT-Proto OAuth via
+   *        /api/auth/bluesky/start, returning to /console/). Skipped when the
+   *        browser already holds a site session.
+   *      - Step 2: elevate that session (/api/admin/elevate/bluesky); the server
+   *        checks the session's proven DID against the allowlist and, for a
+   *        member, opens a separate short-lived admin session.
    *
    * 2. PANEL — once approved, the console routes on the server-returned role:
    *      - superadmin → the admin-management panel: list the effective admin set
@@ -25,20 +20,16 @@
    *      - admin → a signed-in home (no management tools for this role).
    *
    * The server decides everything (allowlist, role, sessions, CSRF); this island
-   * only collects signatures, renders state, and calls same-origin APIs. Role is
+   * only starts sign-in, renders state, and calls same-origin APIs. Role is
    * re-derived server-side on every request, so this UI is a convenience, never
    * the authority.
    */
   import { onMount } from 'svelte';
-  import {
-    looksLikeKeyMaterial, withTimeout, bunkerReason, safeApprovalUrl,
-    BUNKER_CONNECT_TIMEOUT_MS, BUNKER_SIGN_TIMEOUT_MS,
-  } from './bunker-login.ts';
 
   type Role = 'superadmin' | 'admin';
-  type Who = { identity: string; method: 'nostr' | 'bluesky'; role: Role; csrf?: string };
+  type Who = { identity: string; method: 'bluesky'; role: Role; csrf?: string };
   type AdminRow = {
-    provider: 'nostr' | 'bluesky';
+    provider: 'bluesky';
     subject: string;
     role: Role;
     source: 'file' | 'roster';
@@ -52,44 +43,49 @@
   let who = $state<Who | null>(null);
   let error = $state('');
   let notice = $state('');
-  let busy = $state<'' | 'nip07' | 'nip46' | 'bluesky' | 'logout'>('');
-  let bunkerInput = $state('');
-  // Web bunkers (nsec.app-style) send a NIP-46 `auth_url` the user must open and
-  // approve; Amber and other push-approval signers never do. Sanitized before it
-  // may render — live only while the attempt is in flight.
-  let approvalUrl = $state('');
+  let busy = $state<'' | 'signin' | 'bluesky' | 'logout'>('');
+  // Step-1 state: is Bluesky sign-in provisioned, and does this browser already
+  // hold an ordinary site session to elevate?
+  let bskyConfigured = $state(false);
+  let siteSignedIn = $state(false);
+  let siteName = $state<string | null>(null);
+  let handleInput = $state('');
 
   // ---- management panel state (superadmin only) ----
   let admins = $state<AdminRow[] | null>(null);
   let panelLoaded = $state(false);
   let panelBusy = $state(''); // '' | 'load' | 'add' | `rm:<provider>:<subject>`
   let panelError = $state('');
-  let addProvider = $state<'nostr' | 'bluesky'>('nostr');
   let addSubject = $state('');
   let addNote = $state('');
 
-  const enc = new TextEncoder();
-  async function sha256Hex(s: string): Promise<string> {
-    const d = await crypto.subtle.digest('SHA-256', enc.encode(s));
-    return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  }
-  function base64(s: string): string {
-    let bin = '';
-    for (const b of enc.encode(s)) bin += String.fromCharCode(b);
-    return btoa(bin);
-  }
-
   onMount(async () => {
-    try {
-      const res = await fetch('/api/admin/whoami', { headers: { accept: 'application/json' } });
-      if (res.ok) who = (await res.json()) as Who;
-    } catch { /* stay signed out */ }
+    // Surface the result of the Bluesky OAuth round-trip, then strip the flag.
+    const params = new URLSearchParams(location.search);
+    const flag = params.get('bsky');
+    if (flag === 'error') error = 'Bluesky sign-in didn’t finish — please try again.';
+    if (flag) {
+      params.delete('bsky'); params.delete('reason');
+      const qs = params.toString();
+      history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
+    }
+    const getJson = (url: string) =>
+      fetch(url, { headers: { accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const [adminWho, site, status] = await Promise.all([
+      getJson('/api/admin/whoami'),
+      getJson('/api/auth/session'),
+      getJson('/api/auth/bluesky/status'),
+    ]);
+    if (adminWho) who = adminWho as Who;
+    siteSignedIn = Boolean(site?.authenticated);
+    siteName = site?.user?.displayName ?? null;
+    bskyConfigured = Boolean(status?.configured);
     checking = false;
   });
 
   // Load the management panel the moment a superadmin session is present (via
-  // any sign-in path or a page reload). The guard flag makes it fire exactly
-  // once per session; logout() resets it.
+  // elevation or a page reload). The guard flag makes it fire exactly once per
+  // session; logout() resets it.
   $effect(() => {
     if (who?.role === 'superadmin' && !panelLoaded) {
       panelLoaded = true;
@@ -97,109 +93,14 @@
     }
   });
 
-  /** Build the unsigned NIP-98 login event, sign it with the given signer, and
-   *  complete the challenge/verify round-trip. Shared by NIP-07 and NIP-46 —
-   *  the server verifies the same signature either way (signer-agnostic). */
-  async function loginWithSigner(signEvent: (tpl: {
-    kind: number; created_at: number; content: string; tags: string[][];
-  }) => Promise<unknown>): Promise<void> {
-    const cRes = await fetch('/api/admin/login/nostr/challenge', { method: 'POST', headers: { accept: 'application/json' } });
-    if (!cRes.ok) throw new Error('challenge');
-    const challenge = (await cRes.json()).challenge as string;
-    const body = JSON.stringify({ challenge });
-    const template = {
-      kind: 27235,
-      created_at: Math.floor(Date.now() / 1000),
-      content: '',
-      tags: [
-        ['u', `${location.origin}/api/admin/login/nostr/verify`],
-        ['method', 'POST'],
-        ['payload', await sha256Hex(body)],
-      ],
-    };
-    const signed = await signEvent(template);
-    const vRes = await fetch('/api/admin/login/nostr/verify', {
-      method: 'POST',
-      body,
-      headers: { 'content-type': 'application/json', authorization: 'Nostr ' + base64(JSON.stringify(signed)) },
-    });
-    if (!vRes.ok) throw new Error('verify');
-    who = (await vRes.json()) as Who;
-  }
-
-  async function loginNip07() {
+  /** Step 1: full-page hand-off to the ordinary Bluesky sign-in, returning here.
+   *  The Worker re-validates the handle and the return path. */
+  function signInWithBluesky() {
     error = ''; notice = '';
-    const nostr = (window as any).nostr;
-    if (!nostr?.signEvent) {
-      error = 'No NIP-07 extension found. Install one (e.g. nos2x or Alby), or use a bunker below.';
-      return;
-    }
-    busy = 'nip07';
-    try {
-      await loginWithSigner((tpl) => nostr.signEvent(tpl));
-    } catch {
-      error = 'Sign-in didn’t complete. Only allowlisted admin keys are accepted.';
-    } finally {
-      busy = '';
-    }
-  }
-
-  // The key-material refusal gate + all other pure NIP-46 logic live in
-  // ./bunker-login.ts, where they are unit-tested.
-
-  async function loginNip46() {
-    error = ''; notice = ''; approvalUrl = '';
-    const input = bunkerInput.trim();
-    if (!input) { error = 'Paste your bunker:// connection string first.'; return; }
-    if (looksLikeKeyMaterial(input)) {
-      error = 'That looks like a KEY. Never paste a key here — or anywhere on this site. Paste the bunker:// connection string your signer app shows instead.';
-      return;
-    }
-    busy = 'nip46';
-    let signer: { signEvent(tpl: any): Promise<unknown>; close(): Promise<void> } | null = null;
-    try {
-      // Loaded on demand: the relay-pool code only ships to browsers that use a bunker.
-      const [{ parseBunkerInput, BunkerSigner }, { generateSecretKey }] = await Promise.all([
-        import('nostr-tools/nip46'),
-        import('nostr-tools/pure'),
-      ]);
-      const pointer = await parseBunkerInput(input);
-      if (!pointer) { error = 'That doesn’t parse as a bunker:// string or NIP-05 name.'; busy = ''; return; }
-      notice = 'Connecting to your bunker — approve the request in your signer app…';
-      // Ephemeral TRANSPORT key for this conversation only (never persisted,
-      // never the admin's identity key).
-      const s = BunkerSigner.fromBunker(generateSecretKey(), pointer, {
-        // The auth_url handler web bunkers require: without it nostr-tools warns
-        // and the connect promise never settles. The URL is SIGNER-PROVIDED input:
-        // sanitize to http(s) before opening, open with no opener access, and keep
-        // a clickable fallback rendered for when the popup is blocked (this runs
-        // outside the click gesture, so blockers usually do block it).
-        onauth: (url: string) => {
-          const safe = safeApprovalUrl(url);
-          if (!safe) return;
-          approvalUrl = safe;
-          window.open(safe, '_blank', 'noopener,noreferrer');
-        },
-      });
-      signer = s;
-      // Both remote awaits are BOUNDED: an unanswered on-phone approval or a dead
-      // relay becomes a visible, explained error — never a spinner that lives forever.
-      await withTimeout(s.connect(), BUNKER_CONNECT_TIMEOUT_MS, 'bunker connect');
-      await loginWithSigner((tpl) => withTimeout(s.signEvent(tpl), BUNKER_SIGN_TIMEOUT_MS, 'bunker signing'));
-      notice = '';
-    } catch (e) {
-      // The real cause goes to the console for the operator — the error object
-      // only, never the pasted input and never key material. The UI gets a
-      // static explanation mapped from it (bunkerReason echoes nothing).
-      console.error('[admin] NIP-46 bunker login failed:', e);
-      error = bunkerReason(e);
-      notice = '';
-    } finally {
-      // Fire-and-forget: close() itself must never be able to hang the UI.
-      signer?.close().catch(() => { /* relay already closed */ });
-      approvalUrl = ''; // dead once the signer is closed, whatever the outcome
-      busy = '';
-    }
+    const handle = handleInput.trim();
+    if (!handle) { error = 'Enter your Bluesky handle first.'; return; }
+    busy = 'signin';
+    location.href = `/api/auth/bluesky/start?handle=${encodeURIComponent(handle)}&redirect=${encodeURIComponent('/console/')}`;
   }
 
   async function elevateBluesky() {
@@ -210,7 +111,7 @@
       if (res.ok) {
         who = (await res.json()) as Who;
       } else if (res.status === 401) {
-        error = 'Sign in with Bluesky first (use “Sign in” in the site header), then elevate here. Only allowlisted admin accounts are accepted.';
+        error = 'Elevation was refused. Sign in with Bluesky first, then elevate. Only allowlisted admin accounts are accepted.';
       } else {
         error = 'Elevation didn’t complete — please try again.';
       }
@@ -248,7 +149,7 @@
       if (typeof j.error === 'string') serverErr = j.error;
     } catch { /* non-JSON body */ }
     switch (res.status) {
-      case 400: return 'That identifier isn’t valid for the selected network.';
+      case 400: return 'That isn’t a valid DID (did:plc:… or did:web:…).';
       case 403: return serverErr.includes('cross-site')
         ? 'Request blocked (cross-site).'
         : 'That identity is file-governed — change it through a repository PR, not here.';
@@ -290,7 +191,7 @@
       const res = await fetch('/api/admin/admins/add', {
         method: 'POST',
         headers: mutationHeaders(),
-        body: JSON.stringify({ provider: addProvider, subject, note: addNote.trim() || undefined }),
+        body: JSON.stringify({ provider: 'bluesky', subject, note: addNote.trim() || undefined }),
       });
       if (res.status === 401) { who = null; return; }
       if (res.ok) { addSubject = ''; addNote = ''; await loadAdmins(); return; }
@@ -302,8 +203,8 @@
     }
   }
 
-  async function removeAdmin(provider: 'nostr' | 'bluesky', subject: string) {
-    if (!confirm(`Remove this ${provider} admin?\n\n${subject}`)) return;
+  async function removeAdmin(provider: 'bluesky', subject: string) {
+    if (!confirm(`Remove this admin?\n\n${subject}`)) return;
     panelError = ''; panelBusy = `rm:${provider}:${subject}`;
     try {
       const res = await fetch('/api/admin/admins/remove', {
@@ -384,17 +285,12 @@
         <div class="add">
           <h3>Add a runtime admin</h3>
           <div class="row">
-            <label class="sr-only" for="add-provider">Network</label>
-            <select id="add-provider" bind:value={addProvider} disabled={panelBusy !== ''}>
-              <option value="nostr">Nostr</option>
-              <option value="bluesky">Bluesky</option>
-            </select>
-            <label class="sr-only" for="add-subject">Identifier</label>
+            <label class="sr-only" for="add-subject">Bluesky DID</label>
             <input
               id="add-subject"
               type="text"
               bind:value={addSubject}
-              placeholder={addProvider === 'nostr' ? 'npub1… or 64-hex pubkey' : 'did:plc:… / did:web:…'}
+              placeholder="did:plc:… / did:web:…"
               autocapitalize="none"
               autocomplete="off"
               spellcheck="false"
@@ -426,40 +322,36 @@
     {/if}
   {:else}
     <div class="card">
-      <h2>Nostr</h2>
-      <p class="muted small">Your key signs one login event. It never leaves your signer.</p>
-      <button class="btn" onclick={loginNip07} disabled={busy !== ''}>
-        {busy === 'nip07' ? 'Waiting for extension…' : 'Sign in with extension (NIP-07)'}
-      </button>
-      <div class="or"><span>or a remote bunker (NIP-46)</span></div>
-      <label class="small" for="bunker">Bunker connection string — never a key</label>
-      <div class="row">
-        <input
-          id="bunker"
-          type="text"
-          bind:value={bunkerInput}
-          placeholder="bunker://…?relay=wss://…"
-          autocapitalize="none"
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <button class="btn" onclick={loginNip46} disabled={busy !== ''}>
-          {busy === 'nip46' ? 'Waiting for bunker…' : 'Connect'}
-        </button>
-      </div>
-      {#if approvalUrl}
-        <p class="notice" role="status">
-          Your bunker asks you to approve this connection:
-          <a href={approvalUrl} target="_blank" rel="noopener noreferrer">open the approval page</a>,
-          approve there, then return to this tab.
+      <h2>Sign in with Bluesky</h2>
+      {#if siteSignedIn}
+        <p class="muted small">
+          Step 1 done: you’re signed in to the site{siteName ? ` as ${siteName}` : ''}.
         </p>
+      {:else if bskyConfigured}
+        <p class="muted small">Step 1: sign in with your Bluesky account. You’ll authorize on your own server, then come back here.</p>
+        <form class="row" onsubmit={(e) => { e.preventDefault(); signInWithBluesky(); }}>
+          <label class="sr-only" for="bsky-handle">Bluesky handle</label>
+          <input
+            id="bsky-handle"
+            type="text"
+            bind:value={handleInput}
+            placeholder="you.bsky.social"
+            inputmode="url"
+            autocapitalize="none"
+            autocomplete="off"
+            spellcheck="false"
+            disabled={busy !== ''}
+          />
+          <button class="btn" type="submit" disabled={busy !== ''}>
+            {busy === 'signin' ? 'Redirecting…' : 'Continue'}
+          </button>
+        </form>
+      {:else}
+        <p class="muted small">Bluesky sign-in isn’t configured on this deployment.</p>
       {/if}
-    </div>
-    <div class="card">
-      <h2>Bluesky</h2>
-      <p class="muted small">Already signed in to the site with Bluesky? Elevate that session.</p>
-      <button class="btn" onclick={elevateBluesky} disabled={busy !== ''}>
-        {busy === 'bluesky' ? 'Elevating…' : 'Elevate Bluesky session'}
+      <p class="muted small">Step 2: elevate your site session into an admin session.</p>
+      <button class="btn" onclick={elevateBluesky} disabled={busy !== '' || !siteSignedIn}>
+        {busy === 'bluesky' ? 'Elevating…' : 'Elevate to admin'}
       </button>
     </div>
   {/if}
@@ -484,10 +376,6 @@
     padding: 0.5rem 0.6rem; border-radius: 0.4rem; border: 1px solid var(--control-edge);
     background: transparent; color: inherit;
   }
-  .row select {
-    font: inherit; padding: 0.5rem 0.6rem; border-radius: 0.4rem;
-    border: 1px solid var(--control-edge); background: transparent; color: inherit;
-  }
   .add { display: grid; gap: 0.5rem; border-top: 1px solid var(--edge); padding-top: 0.75rem; margin-top: 0.25rem; }
   .add input {
     font: inherit; font-size: max(16px, 1rem); padding: 0.5rem 0.6rem;
@@ -505,8 +393,6 @@
   }
   .tag-super { color: var(--ink); border-color: var(--control-edge); }
   .note { margin: 0; }
-  .or { display: flex; align-items: center; gap: 0.5rem; color: var(--ink-soft); font-size: 0.85rem; }
-  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--edge); }
   .muted { color: var(--ink-soft); }
   .small { font-size: 0.85rem; }
   .error { color: var(--danger-text); margin: 0; }

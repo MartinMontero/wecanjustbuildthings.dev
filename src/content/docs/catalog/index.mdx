@@ -1,7 +1,7 @@
 ---
 workbench: wide
 title: Catalog
-description: A live, filterable catalog of verified freedom-tech tools — search and facet by protocol, ecosystem, category, and verification, all in your browser.
+description: A live, filterable catalog of verified open-source tools — search and facet by protocol, ecosystem, category, and verification, all in your browser.
 sidebar:
   order: 0
   label: Browse the catalog
@@ -12,7 +12,7 @@ import CatalogExplorer from '../../../components/CatalogExplorer.svelte';
 import CatalogList from '../../../components/CatalogList.astro';
 
 Over a thousand building blocks for the tools your community needs — the same ones
-the And Other Stuff crew ships freedom tech with, each **license-checked at a
+the And Other Stuff crew builds with, each **license-checked at a
 commit** and screened so it can't quietly betray the people you build for — plus
 **800+ public datasets** indexed from
 [awesome-public-datasets](https://github.com/awesomedata/awesome-public-datasets).
@@ -28,9 +28,6 @@ policy-clean by construction.
 </Aside>
 
 ## Featured (works without JavaScript)
-
-### Nostr & Lightning
-<CatalogList protocol="nostr" limit={12} />
 
 ### AT Protocol
 <CatalogList protocol="atproto" limit={12} />

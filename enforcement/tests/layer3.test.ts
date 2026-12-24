@@ -40,7 +40,7 @@ test('detects Meta business SDK import', () => {
 });
 
 test('clean code produces no findings', () => {
-  const clean = scanText(`import { SimplePool } from "nostr-tools";\nimport { Agent } from "@atproto/api";\n`, 'a.ts', compiled);
+  const clean = scanText(`import { z } from "zod";\nimport { Agent } from "@atproto/api";\n`, 'a.ts', compiled);
   assert.equal(clean.length, 0);
 });
 

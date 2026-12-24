@@ -105,7 +105,7 @@ export default defineConfig({
     starlight({
       title: 'We Can Just Build Things',
       description:
-        'Liberation tech for builders: a verified catalog of Nostr, AT Protocol, and freedom-tech tools, a guided flow from idea to shipped, and safeguards that keep what you build clean — so organizers, nonprofits, and collectives can ship production-grade, privacy-respecting software with an AI agent like Goose or Claude Code.',
+        'Open-source tools for builders: a verified catalog of AT Protocol and general open-source tools, a guided flow from idea to shipped, and safeguards that keep what you build clean — so organizers, nonprofits, and collectives can ship production-grade, privacy-respecting software with an AI agent like Goose or Claude Code.',
       logo: { src: './src/assets/logo.svg', alt: 'We Can Just Build Things' },
       favicon: '/favicon.svg',
       // Site-wide locale picker. English is the root locale (no /en/ prefix);

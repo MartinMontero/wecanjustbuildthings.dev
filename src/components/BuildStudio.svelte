@@ -53,7 +53,7 @@
       success: 'How will you know it’s working? What’s different for your community when it does.',
       protocols: 'Which network does it live on?',
       tenq: 'Start with the why. Answer these the way you’d explain the project to a friend — the clearer you are, the better your AI agent builds.',
-      protoHelp: 'A “network” (protocol) is the shared, open rulebook your tool plugs into — owned by no single company. Nostr and AT Protocol (Bluesky) are open social networks; pick “general” if it isn’t a social tool.',
+      protoHelp: 'A “network” (protocol) is the shared, open rulebook your tool plugs into — owned by no single company. AT Protocol (Bluesky) is an open social network; pick “general” if it isn’t a social tool.',
       choose: 'Show me the blueprint →', back: '← Back', gen: 'Build it →', backStack: '← Back to the blueprint',
       bpHead: 'Here’s how I’d build', bpPieces: 'The pieces you’ll need', bpWhyFor: 'Why this, for you:', bpConnects: 'How it fits in:', bpReceipt: 'License verified at commit', bpAdded: 'Added to your blueprint', bpSeeded: 'From the catalog', bpAddedByYou: 'Added by you',
       bpSwap: 'Swap', bpUse: 'Use this instead', bpRemove: 'Remove', bpKeep: 'Add back', bpFits: 'How it all comes together',
@@ -112,7 +112,7 @@
       success: '¿Cómo sabrás que funciona? Qué cambia para tu comunidad cuando lo logra.',
       protocols: '¿En qué red vive?',
       tenq: 'Empieza por el porqué. Responde como si le explicaras el proyecto a un amigo — cuanto más claro seas, mejor construye tu agente de IA.',
-      protoHelp: 'Una “red” (protocolo) es el reglamento abierto y compartido al que se conecta tu herramienta — sin dueño único. Nostr y AT Protocol (Bluesky) son redes sociales abiertas; elige “general” si no es una herramienta social.',
+      protoHelp: 'Una “red” (protocolo) es el reglamento abierto y compartido al que se conecta tu herramienta — sin dueño único. AT Protocol (Bluesky) es una red social abierta; elige “general” si no es una herramienta social.',
       choose: 'Muéstrame el plano →', back: '← Atrás', gen: 'Construirlo →', backStack: '← Volver al plano',
       bpHead: 'Así lo construiría', bpPieces: 'Las piezas que necesitarás', bpWhyFor: 'Por qué esta, para ti:', bpConnects: 'Cómo encaja:', bpReceipt: 'Licencia verificada en el commit', bpAdded: 'Añadido a tu plano', bpSeeded: 'Del catálogo', bpAddedByYou: 'Añadido por ti',
       bpSwap: 'Cambiar', bpUse: 'Usar esta', bpRemove: 'Quitar', bpKeep: 'Volver a añadir', bpFits: 'Cómo se une todo',
@@ -171,7 +171,7 @@
       success: 'كيف ستعرف أنه ينجح؟ ما الذي يتغيّر لمجتمعك عندما ينجح.',
       protocols: 'على أي شبكة يعمل؟',
       tenq: 'ابدأ بالـ«لماذا». أجب كأنك تشرح المشروع لصديق — كلما كنت أوضح، بنى وكيل الذكاء الاصطناعي بشكل أفضل.',
-      protoHelp: 'الـ«شبكة» (البروتوكول) هي القواعد المفتوحة المشتركة التي تتصل بها أداتك — لا يملكها طرف واحد. Nostr وAT Protocol (Bluesky) شبكات اجتماعية مفتوحة؛ اختر «general» إن لم تكن أداة اجتماعية.',
+      protoHelp: 'الـ«شبكة» (البروتوكول) هي القواعد المفتوحة المشتركة التي تتصل بها أداتك — لا يملكها طرف واحد. AT Protocol (Bluesky) شبكة اجتماعية مفتوحة؛ اختر «general» إن لم تكن أداة اجتماعية.',
       choose: 'أرني المخطط ←', back: '→ رجوع', gen: 'ابنِه ←', backStack: '→ العودة للمخطط',
       bpHead: 'هكذا سأبنيه', bpPieces: 'القطع التي ستحتاجها', bpWhyFor: 'لماذا هذه، لك:', bpConnects: 'كيف تتكامل:', bpReceipt: 'الترخيص مُتحقَّق عند الـcommit', bpAdded: 'أُضيف إلى مخطّطك', bpSeeded: 'من الكتالوج', bpAddedByYou: 'أضفته أنت',
       bpSwap: 'تبديل', bpUse: 'استخدم هذه', bpRemove: 'إزالة', bpKeep: 'إعادة الإضافة', bpFits: 'كيف يتكامل كل شيء',
@@ -249,7 +249,7 @@
   let problem = $state('');
   let goal = $state('');
   let success = $state('');
-  let protocols = $state<Set<string>>(new Set(['nostr']));
+  let protocols = $state<Set<string>>(new Set(['atproto']));
   let addQuery = $state('');
   let handoff = $state<'zip' | 'github' | 'goose'>('zip');
   // Builder's adjustments to the recommended blueprint: a swapped alternative per
@@ -263,9 +263,8 @@
   let allowlist = $state<ExtensionAllowlist>({ byId: {} });
   let sessionExtensions = $state<SessionExtension[]>([]);
 
-  const ALL_PROTOCOLS = ['nostr', 'atproto', 'lightning', 'cashu', 'general'];
+  const ALL_PROTOCOLS = ['atproto', 'lightning', 'cashu', 'general'];
   const PROTO_PRIORITY: Record<string, string[]> = {
-    nostr: ['@nostr-dev-kit/ndk', 'nostr-tools'],
     atproto: ['@atproto/api', '@atcute/client'],
   };
   // Plain-language starting points for a builder who isn't sure how to phrase it.
@@ -410,12 +409,12 @@
   interface CapDef { id: string; always?: boolean; protoOnly?: boolean; detect?: RegExp; names?: (p: Set<string>) => string[]; category?: string; }
   const CAP_DEFS: CapDef[] = [
     { id: 'connect', protoOnly: true,
-      names: (p) => [...(p.has('nostr') ? ['@nostr-dev-kit/ndk', 'nostr-tools'] : []), ...(p.has('atproto') ? ['@atproto/api', '@atcute/client'] : [])] },
+      names: (p) => [...(p.has('atproto') ? ['@atproto/api', '@atcute/client'] : [])] },
     { id: 'app', always: true, names: () => ['@sveltejs/kit', 'astro', 'vue', 'solid-js', 'svelte', 'react', 'next'], category: 'Frameworks & Libraries' },
     { id: 'identity', detect: /\b(log ?in|login|sign[- ]?in|account|identit|profile|member|auth|\bkey)/i, category: 'Auth Identity & Keys' },
     { id: 'privacy', detect: /\b(privat|anonym|secure|encrypt|confidential|protect|sensitive|expos|surveil)/i, category: 'Security & Privacy' },
     { id: 'storage', detect: /\b(store|saved?|database|record|archive|document|history|track|list|directory|inventory)\b/i, category: 'Databases & Storage' },
-    { id: 'payments', detect: /\b(pay|paid|tip|donat|fund|wallet|money|invoice|sats|bitcoin|lightning|zap|support)\b/i, category: 'Bitcoin Lightning Nostr' },
+    { id: 'payments', detect: /\b(pay|paid|tip|donat|fund|wallet|money|invoice|sats|bitcoin|lightning|support)\b/i, category: 'Bitcoin & Lightning' },
     { id: 'hosting', detect: /\b(server|back ?end|backend|relay|host|deploy|\bapi\b|self-host|infrastructure)\b/i, category: 'Hosting Infra & Deploy' },
   ];
   // Plain-language role / why / how-it-connects for each piece, localized so the
@@ -429,7 +428,7 @@
       privacy: { role: 'Privacy & encryption', why: 'Keeps sensitive information unreadable to anyone it isn’t meant for.', connects: 'Scrambles data before it’s stored or sent, and unscrambles it only for the right people.' },
       storage: { role: 'Remembers your data', why: 'Keeps things between visits — posts, records, settings — so nothing is lost.', connects: 'The app reads from and writes to this.' },
       payments: { role: 'Payments & tips', why: 'Lets people send and receive money or tips directly, with no middleman taking a cut.', connects: 'Adds a pay/tip button and settles it on the Lightning network.' },
-      hosting: { role: 'Runs the server side', why: 'If your tool needs its own server — like running a relay or an API — this is what runs it. Many community apps don’t need one: the network does the heavy lifting.', connects: 'Serves the app and handles anything that can’t happen in the browser alone.' },
+      hosting: { role: 'Runs the server side', why: 'If your tool needs its own server — like running a feed generator or an API — this is what runs it. Many community apps don’t need one: the network does the heavy lifting.', connects: 'Serves the app and handles anything that can’t happen in the browser alone.' },
     },
     es: {
       connect: { role: 'Se conecta a la red', why: 'Cómo tu app habla con la red abierta — para que tu comunidad no quede encerrada en los muros de una sola empresa.', connects: 'Todo lo demás se conecta a esto; lleva y trae las publicaciones, los mensajes y las actualizaciones.' },
@@ -438,7 +437,7 @@
       privacy: { role: 'Privacidad y cifrado', why: 'Mantiene la información sensible ilegible para cualquiera a quien no esté destinada.', connects: 'Cifra los datos antes de guardarlos o enviarlos, y los descifra solo para las personas correctas.' },
       storage: { role: 'Recuerda tus datos', why: 'Conserva las cosas entre visitas — publicaciones, registros, ajustes — para que nada se pierda.', connects: 'La app lee y escribe aquí.' },
       payments: { role: 'Pagos y propinas', why: 'Permite que la gente envíe y reciba dinero o propinas directamente, sin que un intermediario se lleve una parte.', connects: 'Añade un botón de pago/propina y lo liquida en la red Lightning.' },
-      hosting: { role: 'Ejecuta el lado del servidor', why: 'Si tu herramienta necesita su propio servidor — como ejecutar un relay o una API — esto es lo que lo ejecuta. Muchas apps comunitarias no lo necesitan: la red hace el trabajo pesado.', connects: 'Sirve la app y maneja todo lo que no puede ocurrir solo en el navegador.' },
+      hosting: { role: 'Ejecuta el lado del servidor', why: 'Si tu herramienta necesita su propio servidor — como ejecutar un generador de feeds o una API — esto es lo que lo ejecuta. Muchas apps comunitarias no lo necesitan: la red hace el trabajo pesado.', connects: 'Sirve la app y maneja todo lo que no puede ocurrir solo en el navegador.' },
     },
     ar: {
       connect: { role: 'يتّصل بالشبكة', why: 'كيف يتحدّث تطبيقك مع الشبكة المفتوحة — حتى لا يبقى مجتمعك حبيس جدران شركة واحدة.', connects: 'كل شيء آخر يتّصل بهذا؛ فهو ينقل المنشورات والرسائل والتحديثات ذهاباً وإياباً.' },
@@ -447,7 +446,7 @@
       privacy: { role: 'الخصوصية والتشفير', why: 'يُبقي المعلومات الحسّاسة غير مقروءة لأي شخص ليست موجَّهة إليه.', connects: 'يشفّر البيانات قبل تخزينها أو إرسالها، ويفكّ تشفيرها فقط للأشخاص المناسبين.' },
       storage: { role: 'يحفظ بياناتك', why: 'يحتفظ بالأشياء بين الزيارات — المنشورات والسجلات والإعدادات — حتى لا يضيع شيء.', connects: 'يقرأ منه التطبيق ويكتب إليه.' },
       payments: { role: 'المدفوعات والإكراميات', why: 'يتيح للناس إرسال واستقبال المال أو الإكراميات مباشرة، دون وسيط يقتطع حصّة.', connects: 'يضيف زرّ دفع/إكرامية ويُسوّيه على شبكة Lightning.' },
-      hosting: { role: 'يُشغّل جانب الخادم', why: 'إذا احتاجت أداتك خادمها الخاص — مثل تشغيل relay أو واجهة API — فهذا ما يُشغّله. كثير من تطبيقات المجتمع لا تحتاجه: الشبكة تقوم بالعمل الثقيل.', connects: 'يخدم التطبيق ويتولّى كل ما لا يمكن أن يحدث في المتصفح وحده.' },
+      hosting: { role: 'يُشغّل جانب الخادم', why: 'إذا احتاجت أداتك خادمها الخاص — مثل تشغيل مولّد خلاصات (feed generator) أو واجهة API — فهذا ما يُشغّله. كثير من تطبيقات المجتمع لا تحتاجه: الشبكة تقوم بالعمل الثقيل.', connects: 'يخدم التطبيق ويتولّى كل ما لا يمكن أن يحدث في المتصفح وحده.' },
     },
   };
 
@@ -646,7 +645,7 @@
   function startOver() {
     clearSession();
     projectName = ''; problem = ''; goal = ''; success = '';
-    protocols = new Set(['nostr']); swaps = {}; removed = new Set(); extra = new Set();
+    protocols = new Set(['atproto']); swaps = {}; removed = new Set(); extra = new Set();
     seededTool = null; mentorAnswers = {}; authoredSkills = []; customSkills = {};
     handoff = 'zip'; step = 1;
   }
@@ -708,7 +707,7 @@ DeepSeek, Kimi, OpenRouter, or local Ollama).
 Every dependency carries an OSI-approved license, verified at a commit.
 
 ## Article III — Protocol correctness
-${protoList.length ? protoList.map((p) => `- ${p}: follow its spec/NIPs; surface auth failures; use audited crypto.${p === 'nostr' ? ' Use @nostr-dev-kit/ndk (NDK) as the primary SDK.' : ''}${p === 'atproto' ? ' Use @atproto/api as the primary SDK; prefer OAuth (DPoP) over App Passwords.' : ''}`).join('\n') : "- Follow each protocol's spec; surface auth failures; use audited crypto."}
+${protoList.length ? protoList.map((p) => `- ${p}: follow its spec; surface auth failures; use audited crypto.${p === 'atproto' ? ' Use @atproto/api as the primary SDK; prefer OAuth (DPoP) over App Passwords.' : ''}`).join('\n') : "- Follow each protocol's spec; surface auth failures; use audited crypto."}
 
 ## Article IV — Operational discipline (the long-tail rules)
 - Rate limiting on every public endpoint, from day one.
@@ -817,7 +816,7 @@ RULES (binding — see constitution.md):
 - Read skills/*.SKILL.md and follow the builder's own methods exactly; if a skill conflicts with a task, surface it and ask.
 - Use ONLY these policy-clean dependencies (no Meta/OpenAI/xAI, screened by enforcement). ★ = human-verified; the rest passed automated policy screening and are pending verification — prefer ★ where a choice exists:
 ${chosenItems.map((it) => `    - ${it.verification === 'verified' ? '★ ' : ''}${it.name} (${it.ecosystem})${it.advisory ? ` [${it.advisory}-origin advisory]` : ''}${receiptLine(it, 'plain')}`).join('\n') || '    - <none selected>'}
-${protocols.has('nostr') ? '- For Nostr, use @nostr-dev-kit/ndk (NDK) as the primary SDK for relays, subscriptions, and signers.\n' : ''}${protocols.has('atproto') ? '- For AT Protocol, use @atproto/api as the primary SDK; prefer OAuth (DPoP) over App Passwords.\n' : ''}- No dependency or provider owned by Meta, OpenAI, or xAI — directly or transitively.
+${protocols.has('atproto') ? '- For AT Protocol, use @atproto/api as the primary SDK; prefer OAuth (DPoP) over App Passwords.\n' : ''}- No dependency or provider owned by Meta, OpenAI, or xAI — directly or transitively.
 - Run \`npm run enforce\` before every commit. Add rate
   limiting, test auth paths, and never swallow trust-path errors.
 
@@ -843,7 +842,7 @@ Start by writing specs/001-${slug}/plan.md from the spec, then tasks.md, then im
 
   const readme = $derived(`# ${projectName || slug}
 
-${problem || 'A freedom-tech project.'}
+${problem || 'An open-source project.'}
 
 Scaffolded by wecanjustbuildthings.dev — every dependency is screened against the
 Meta/OpenAI/xAI exclusion policy.

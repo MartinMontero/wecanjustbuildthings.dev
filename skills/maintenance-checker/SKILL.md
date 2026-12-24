@@ -26,7 +26,7 @@ guessed.
 ## Primary source per ecosystem
 
 - GitHub-hosted: `pushed_at` from the repo API.
-- GitLab-hosted (e.g. Shakespeare): `last_activity_at` from the GitLab project API.
+- GitLab-hosted: `last_activity_at` from the GitLab project API.
 - Registry fallback for real packages: npm `time[v]`, crates `created_at`,
   PyPI `upload_time_iso_8601`, Hex `inserted_at`, pub `published`, RubyGems
   `created_at`.

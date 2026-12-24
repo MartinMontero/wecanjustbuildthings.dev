@@ -18,15 +18,15 @@ const { title = data.title, tagline, actions = [] } = data.hero || {};
 const locale = Astro.currentLocale === 'es' ? 'es' : Astro.currentLocale === 'ar' ? 'ar' : 'en';
 const T = {
   en: {
-    spec: 'Freedom-tech fabrication · open source · rev 2026',
+    spec: 'Open-source fabrication · community-owned · rev 2026',
     meta: [['Catalog', '1,300+ verified tools'], ['License', 'checked @ commit'], ['Owner', 'the movement'], ['Agent', 'bring your own']],
   },
   es: {
-    spec: 'Fabricación de tecnología libre · código abierto · rev 2026',
+    spec: 'Fabricación de código abierto · de la comunidad · rev 2026',
     meta: [['Catálogo', '1300+ herramientas verificadas'], ['Licencia', 'verificada en el commit'], ['Propiedad', 'el movimiento'], ['Agente', 'trae el tuyo']],
   },
   ar: {
-    spec: 'تصنيع تقنيات الحرية · مفتوح المصدر · إصدار 2026',
+    spec: 'تصنيع مفتوح المصدر · ملك للمجتمع · إصدار 2026',
     meta: [['الكتالوج', 'أكثر من 1300 أداة موثّقة'], ['الترخيص', 'مُتحقَّقة عند الـcommit'], ['المالك', 'الحركة'], ['الوكيل', 'أحضر وكيلك']],
   },
 }[locale];
@@ -70,7 +70,7 @@ const T = {
         <circle class="seal-ring seal-ring--inner" cx="66" cy="66" r="40" />
         <text class="seal-text">
           <textPath href="#seal-arc" startOffset="0">
-            · VERIFIED · FREEDOM TECH · BUILT TO OUTLAST · YOURS TO FORK&#160;
+            · VERIFIED · OPEN SOURCE · BUILT TO OUTLAST · YOURS TO FORK&#160;
           </textPath>
         </text>
         <path

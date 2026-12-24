@@ -21,7 +21,7 @@ project in a new session or conversation.
   production**; non-main branch pushes upload *preview versions* that serve no traffic
   (the Cloudflare bot's "Deployment successful" on branch builds is cosmetic).
 - The live site is up; the catalog + guided build flow work without any secrets.
-- Auth (Sign in with Nostr / Bluesky, GitHub one-click) is wired and was confirmed live.
+- Auth (Sign in with Bluesky, GitHub one-click) is wired and was confirmed live.
 - **The SHIP effort (PLAN.md, Phase 3) is in flight.** Milestone ledger:
 
 | Milestone | Status | PR(s) |
@@ -44,7 +44,7 @@ project in a new session or conversation.
 - **M0 — governance truth** (#58, #60): `security_sensitive` is real validated data;
   the 2-review i18n security gate exists (additive workflow, trusted-code checkout
   pinned to base per M0-R1); CLAUDE.md's i18n section is truthful. Live-accepted by
-  a test PR touching the flagged Marmot guide.
+  a test PR touching a flagged guide.
 - **B13** (#59): the guard backstop recognizes GitHub's own merge commits.
 - **M1** (#61): `wcb` cascade layer, verdict tokens, the Receipt trust primitive
   (Astro + Svelte twin), designed locale-aware Footer override, `.workbench` page
@@ -63,9 +63,7 @@ project in a new session or conversation.
 - **Guard hook RULE 3** (#46): blocks rewrites of foreign or published git history.
 - **UX audit fixes** (#43): CSP hash validity, Check error state, a11y contrast,
   i18n, copy. **Docs hygiene** (#42): operator PII removed. **Review hardening** (#41).
-- **Marmot/MLS integration** (#29): catalog cluster (19 entries), 4 skills + Goose recipes,
-  the encrypted-group-messaging guide, the `nostr-mls-group-messaging` Spec-Kit archetype, a
-  Build Studio stack-contract test. Catalog i18n routed to the `translate-catalog` workflow.
+- **Catalog i18n** (#29): catalog translation routed to the `translate-catalog` workflow.
 - **Mobile responsiveness** (#19): RTL leaks, input-zoom trap, overflow bugs,
   safe-area, touch targets, persistent bottom nav — before/after in `MOBILE_FIXES.md`.
 - **Auth storage provisioning** (#30): `scripts/provision-auth.ts` + corrected

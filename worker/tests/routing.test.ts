@@ -43,6 +43,23 @@ test('a non-API path and an unknown /api route both fall through to ASSETS', asy
   assert.equal(res.status, 200);
 });
 
+test('unknown auth provider paths fail closed exactly like any unknown /api route', async () => {
+  for (const [path, method] of [
+    ['/api/auth/other/challenge', 'POST'],
+    ['/api/auth/other/verify', 'POST'],
+    ['/api/auth/other/status', 'GET'],
+  ] as const) {
+    const probe = fakeEnv();
+    const res = await worker.fetch(req(path, { method, body: method === 'POST' ? '{}' : undefined }), probe.env);
+    const baseline = fakeEnv();
+    const unknown = await worker.fetch(req('/api/does-not-exist', { method }), baseline.env);
+    assert.equal(probe.assetCalls(), 1, `${method} ${path} must fall through like an unknown path`);
+    assert.equal(res.status, unknown.status, `${method} ${path}`);
+    assert.equal(await res.text(), await unknown.text());
+    assert.equal(res.headers.get('set-cookie'), null, 'no session is ever minted');
+  }
+});
+
 test('an unexpected throw becomes a controlled, security-headered 500 (no run_worker_first fallback)', async () => {
   const { env } = fakeEnv({ assetThrows: true });
   const res = await worker.fetch(req('/some/page/'), env);

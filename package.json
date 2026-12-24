@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "private": true,
-  "description": "A verified, values-enforced catalog and guided build flow for shipping freedom-tech (Nostr, AT Protocol, and general open-source) tools with AI agents.",
+  "description": "A verified, values-enforced catalog and guided build flow for shipping AT Protocol and general open-source tools with AI agents.",
   "homepage": "https://wecanjustbuildthings.dev",
   "license": "AGPL-3.0-or-later",
   "engines": {
@@ -51,7 +51,6 @@
     "@atproto/oauth-client": "^0.7.3",
     "astro": "^7.4.14",
     "fflate": "^0.8.3",
-    "nostr-tools": "^2.23.5",
     "sharp": "^0.35.1",
     "uqr": "^0.1.3"
   },

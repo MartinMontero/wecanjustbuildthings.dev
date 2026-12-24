@@ -1,6 +1,6 @@
 ---
 title: Quickstart with an agent
-description: Use the catalog, skills, and recipes with Goose or Claude Code to build a Nostr or AT Protocol tool — with the exclusion policy enforced before anything ships.
+description: Use the catalog, skills, and recipes with Goose or Claude Code to build an AT Protocol or general open-source tool — with the exclusion policy enforced before anything ships.
 entry_type: page
 sidebar:
   order: 3
@@ -8,16 +8,15 @@ sidebar:
 
 import { Steps, Tabs, TabItem, Aside, Code } from '@astrojs/starlight/components';
 
-This walks you from zero to a vetted, policy-clean starting point for a Nostr or
-AT Protocol tool, using an AI agent as a skilled collaborator. It assumes nothing
+This walks you from zero to a vetted, policy-clean starting point for an AT
+Protocol or general open-source tool, using an AI agent as a skilled collaborator. It assumes nothing
 beyond a terminal.
 
 <Aside type="caution" title="Bring your own model key — and keep it clean">
 This project's whole point is that what you build does not route through excluded
 providers. When you configure your agent, use a permitted model provider
-(Anthropic, DeepSeek, Kimi, OpenRouter, or local Ollama). See the
-[Shakespeare BYOK recipe](/recipes/shakespeare-byok-configuration/) for the
-pattern and how to verify it.
+(Anthropic, DeepSeek, Kimi, OpenRouter, or local Ollama). See
+[Recipes](/recipes/) for the pattern and how to verify it.
 </Aside>
 
 ## 1. Install a harness
@@ -41,35 +40,23 @@ pattern and how to verify it.
   </TabItem>
 </Tabs>
 
-## 2. Scaffold from the Nostr / AT Protocol archetype
+## 2. Pick components from the catalog, not from memory
 
-The repository ships a [Spec Kit archetype](/contribute/) for a Nostr + AT
-Protocol web client whose constitution forbids excluded dependencies and wires in
-the enforcement engine.
-
-```sh
-git clone https://github.com/martinmontero/wecanjustbuildthings.dev
-cp -r wecanjustbuildthings.dev/templates/spec-kit/nostr-web-client my-app
-cd my-app
-```
-
-## 3. Pick components from the catalog, not from memory
-
-Don't ask the agent "what library should I use for Nostr?" — ask the catalog.
+Don't ask the agent "what library should I use for AT Protocol?" — ask the catalog.
 Every entry is [license-verified at a commit](/policies/) and screened against
 the [exclusion policy](/policies/enforcement/).
 
 <Steps>
 
 1. Browse the [Catalog](/catalog/) or the relevant [build-flow stage](/pie/cooking/).
-2. Note the components you want (e.g. `nostr-tools`, `@noble/curves`,
+2. Note the components you want (e.g. `@noble/curves`,
    `@atproto/api`).
 3. Hand the agent the list **and** the constraint: *"use only these, and run the
    enforcement engine before committing."*
 
 </Steps>
 
-## 4. Let the agent build inside the guardrails
+## 3. Let the agent build inside the guardrails
 
 The [skills](/contribute/) ship as both Claude Code skills and Goose recipes.
 They read the policy first, stop and ask when information is missing, and refuse
@@ -85,7 +72,7 @@ If a dependency — or one of *its* dependencies — is owned by Meta, OpenAI, o
 xAI, the engine prints the exact chain and exits non-zero. Nothing ships until
 it's green.
 
-## 5. Verify the provider posture
+## 4. Verify the provider posture
 
 Before you deploy, confirm the running app talks to no excluded endpoint. The
 recipes describe a 5-minute network-observation check; the principle is simple:

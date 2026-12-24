@@ -15,7 +15,7 @@
     "run_worker_first": ["/api/*"]
   },
 
-  // --- Auth storage (Sign in with Nostr / Bluesky) ---
+  // --- Auth storage (Sign in with Bluesky) ---
   // Provisioned resources (two KV namespaces + one D1 database). To recreate on a
   // different Cloudflare account, run the commands in docs/AUTH_PROVISIONING.md and
   // paste the returned ids below.
@@ -37,7 +37,7 @@
   ],
 
   // Native per-colo rate limiter for the unauthenticated sign-in endpoints
-  // (Nostr challenge/verify, Bluesky OAuth start). The `simple` limiter counts
+  // (Bluesky OAuth start, admin elevation). The `simple` limiter counts
   // in memory — it never writes to KV — so it caps abuse without adding to the KV
   // write budget it protects. Keyed per bucket + client IP in worker/index.ts.
   "ratelimits": [

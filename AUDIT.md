@@ -32,7 +32,7 @@ Companion docs: `BACKLOG.md` (consolidated ledger), `DESIGN.md` (direction),
 
 | # | Finding | Evidence |
 |---|---|---|
-| P0-1 | **CLAUDE.md documents an i18n freshness/security-gate layer that does not exist** — incl. a 2-review gate for `security_sensitive` pages. One page carries the flag today (`guides/encrypted-group-messaging-marmot.mdx:10`) and gets **no extra protection**; the schema doesn't even define the field. CLAUDE.md is binding session instructions, so this is the highest-risk doc/reality conflict. | No `scripts/i18n-freshness.mjs`, `scripts/i18n-security-gate.mjs`, `i18n:stamp` script, `TranslationStatus.astro`, `src/config/i18n.mjs`, `TRANSLATING.md`, `.github/CODEOWNERS`, or i18n workflows (verified absent) |
+| P0-1 | **CLAUDE.md documents an i18n freshness/security-gate layer that does not exist** — incl. a 2-review gate for `security_sensitive` pages. One page carries the flag today and gets **no extra protection**; the schema doesn't even define the field. CLAUDE.md is binding session instructions, so this is the highest-risk doc/reality conflict. | No `scripts/i18n-freshness.mjs`, `scripts/i18n-security-gate.mjs`, `i18n:stamp` script, `TranslationStatus.astro`, `src/config/i18n.mjs`, `TRANSLATING.md`, `.github/CODEOWNERS`, or i18n workflows (verified absent) |
 | P0-2 | **PolicyChecker island ignores its `lang` prop** — the verdict surface (the product's thesis) renders English-only inside `/es/check/` and `/ar/check/`. | `src/components/PolicyChecker.svelte` (no `$props()`); pages pass `lang="es|ar"` (`es/check.mdx:18`, `ar/check.mdx:17`); hardcoded strings `:83-127` |
 
 (P0-3 in the first revision — CLI jargon in the checker verdict — is
@@ -80,10 +80,10 @@ Kill-list hits (each with file:line; full table in the design-audit record):
   (astro 7.0.7 + starlight 0.41.3 + @astrojs/svelte 9 — 0.40 is the newest
   Starlight compatible with Astro 6; breaking-change list verified, none of
   the removed APIs used in-repo) — a decision, not an obligation.
-- NIP-07 one-line note in public docs; Plausible remains the only sanctioned
-  (opt-in, off-by-default) third-party origin.
+- Plausible remains the only sanctioned (opt-in, off-by-default) third-party
+  origin.
 - Stack otherwise current: wrangler `ratelimits` GA (not beta),
-  `run_worker_first` current, no deprecated Astro/nostr-tools API usage found.
+  `run_worker_first` current, no deprecated Astro API usage found.
 
 ## What is NOT broken (verified, for the record)
 
@@ -101,7 +101,7 @@ Baseline at HEAD (95e5be9) — all gates green, re-run this pass (Node 22.12.0,
 `npm ci` from the lockfile):
 - `astro check` 0 errors/0 warnings (67 files) · `typecheck:tools` ✓ ·
   `typecheck:worker` ✓ · **366/366 tests** (352 at the Phase-1 baseline +14:
-  M0 gate, B13, policy-input, bunker suites) · `enforce` ✓ · `enforce:skills` ✓ ·
+  M0 gate, B13, policy-input, sign-in suites) · `enforce` ✓ · `enforce:skills` ✓ ·
   build **6,653 pages** in ~75 s.
 - e2e (`scripts/e2e-check.mjs`, real hydrated islands, headless Chromium):
   **all island behaviors pass**.
@@ -135,9 +135,8 @@ Baseline at HEAD (95e5be9) — all gates green, re-run this pass (Node 22.12.0,
   inside Astro 6 via lockfile refresh/overrides — recommend a dedicated
   dependency-hygiene slice (owner-aware).
 - **N-2 (P2): gitleaks false positives.** `gitleaks dir` 4 / `gitleaks git` 2
-  hits, all benign: the algorithm name `ChaCha20-Poly1305` in
-  `goose-recipes/marmot-encrypted-media.yaml:21` and
-  `skills/marmot-encrypted-media/SKILL.md:60` (present since 1e443d78), plus
+  hits, all benign: the algorithm name `ChaCha20-Poly1305` in one Goose recipe
+  and its matching skill (present since 1e443d78), plus
   minified bundles in uncommitted `dist/`. No `.gitleaks.toml` exists; CI's
   gitleaks steps are advisory (documented-deliberate `continue-on-error`).
   **No secrets anywhere.** Recommend a two-line allowlist for the algorithm

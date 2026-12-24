@@ -3,8 +3,8 @@
 # This list is enforced at three layers; any direct or transitive dependency
 # whose owner matches an entry below blocks the catalog entry from publishing.
 # The exclusion is ABSOLUTE — nothing is exempt from it. A tool that is merely
-# *configurable* to reach an excluded provider (e.g. Shakespeare's BYOK picker)
-# is admitted only under a provider-lockdown recipe that FORBIDS those providers
+# *configurable* to reach an excluded provider (e.g. a bring-your-own-key model
+# picker that can be pointed at one) is admitted only under a provider-lockdown recipe that FORBIDS those providers
 # and verifies they are unreachable (see excluded-provider-signals.yaml and the
 # recipe validator). The recipe enforces the prohibition; it is not an exemption.
 #

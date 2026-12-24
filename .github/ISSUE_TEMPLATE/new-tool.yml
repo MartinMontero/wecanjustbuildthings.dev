@@ -13,8 +13,8 @@ body:
     id: name
     attributes:
       label: Dependency name
-      description: Exact package/module name (e.g. nostr-tools, @atproto/api, github.com/nbd-wtf/go-nostr).
-      placeholder: nostr-tools
+      description: Exact package/module name (e.g. @atproto/api, zod, github.com/bluesky-social/indigo).
+      placeholder: "@atproto/api"
     validations:
       required: true
   - type: dropdown
@@ -29,7 +29,7 @@ body:
     attributes:
       label: Primary source URL
       description: The canonical repository (GitHub/GitLab) or registry page.
-      placeholder: https://github.com/nbd-wtf/nostr-tools
+      placeholder: https://github.com/bluesky-social/atproto
     validations:
       required: true
   - type: input
@@ -45,7 +45,7 @@ body:
     attributes:
       label: Protocol(s) it serves
       multiple: true
-      options: [nostr, atproto, lightning, cashu, activitypub, matrix, general]
+      options: [atproto, lightning, cashu, activitypub, matrix, general]
     validations:
       required: true
   - type: textarea

@@ -23,7 +23,7 @@ function flaggedNames(deps: ReturnType<typeof parsePackageJson>['deps']): string
 
 test('package.json parser extracts and flags excluded deps', () => {
   const { deps } = parsePackageJson(
-    JSON.stringify({ dependencies: { 'nostr-tools': '^2.0.0', openai: '^4.0.0' }, devDependencies: { vitest: '^1' } }),
+    JSON.stringify({ dependencies: { zod: '^3.0.0', openai: '^4.0.0' }, devDependencies: { vitest: '^1' } }),
     'package.json',
   );
   assert.equal(deps.length, 3);
@@ -39,7 +39,7 @@ test('Cargo.toml parser handles tables and flags excluded deps', () => {
 });
 
 test('pyproject (PEP 621 + poetry) parser flags excluded deps', () => {
-  const pep621 = parsePyprojectToml(`[project]\ndependencies = ["nostr-sdk>=0.1", "openai>=1.0"]\n`, 'pyproject.toml');
+  const pep621 = parsePyprojectToml(`[project]\ndependencies = ["pydantic>=2.0", "openai>=1.0"]\n`, 'pyproject.toml');
   assert.deepEqual(flaggedNames(pep621.deps), ['openai']);
   const poetry = parsePyprojectToml(
     `[tool.poetry.dependencies]\npython = "^3.11"\nhttpx = "^0.27"\nopenai = "^1.0"\n`,
@@ -57,7 +57,7 @@ test('requirements.txt parser and pep508 name extraction', () => {
 
 test('go.mod parser flags excluded module prefixes', () => {
   const { deps } = parseGoMod(
-    `module example.com/app\n\ngo 1.24\n\nrequire (\n\tgithub.com/nbd-wtf/go-nostr v0.40.0\n\tgithub.com/openai/openai-go v1.0.0 // indirect\n)\n`,
+    `module example.com/app\n\ngo 1.24\n\nrequire (\n\tgithub.com/bluesky-social/indigo v0.1.0\n\tgithub.com/openai/openai-go v1.0.0 // indirect\n)\n`,
     'go.mod',
   );
   assert.deepEqual(flaggedNames(deps), ['github.com/openai/openai-go']);

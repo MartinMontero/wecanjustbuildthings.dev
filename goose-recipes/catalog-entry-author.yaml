@@ -9,7 +9,7 @@ parameters:
   - key: name
     input_type: string
     requirement: required
-    description: Dependency name (e.g. nostr-tools, @atproto/api)
+    description: Dependency name (e.g. @atproto/api, zod)
   - key: ecosystem
     input_type: string
     requirement: required

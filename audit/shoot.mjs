@@ -14,7 +14,7 @@ const ROUTES = [
   ['cost-estimator', '/build/cost/'],
   ['model-compass', '/build/models/'],
   ['catalog-explorer', '/catalog/'],
-  ['catalog-entry', '/catalog/nostr-tools/'],
+  ['catalog-entry', '/catalog/atproto-api/'],
   ['checker', '/check/'],
   ['method', '/method/'],
   ['pie-flow', '/pie/baking-pie/'],

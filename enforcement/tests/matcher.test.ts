@@ -33,12 +33,12 @@ test('matcher flags excluded packages per ecosystem', () => {
 
 test('matcher does not flag clean packages', () => {
   const clean: Array<[string, Ecosystem]> = [
-    ['nostr-tools', 'js'],
-    ['@nostrify/nostrify', 'js'],
+    ['zod', 'js'],
+    ['@atcute/client', 'js'],
     ['@atproto/api', 'js'],
     ['anthropic', 'py'],
     ['serde', 'rust'],
-    ['github.com/nbd-wtf/go-nostr', 'go'],
+    ['github.com/bluesky-social/indigo', 'go'],
     ['phoenix', 'elixir'],
     ['com.squareup.okhttp3:okhttp', 'kotlin'],
   ];
@@ -48,7 +48,7 @@ test('matcher does not flag clean packages', () => {
 });
 
 test('npm scope match is distinct from unrelated scopes', () => {
-  assert.equal(isExcluded(ref('@nostr-dev-kit/ndk', 'js'), orgs), false);
+  assert.equal(isExcluded(ref('@atproto/api', 'js'), orgs), false);
   assert.equal(isExcluded(ref('@openai/whatever', 'js'), orgs), true);
 });
 

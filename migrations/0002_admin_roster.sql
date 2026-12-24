@@ -14,8 +14,8 @@
 -- DELETE against it (worker/tests/admin-roster.test.ts pins this statically).
 
 CREATE TABLE admin_roster (
-  provider TEXT    NOT NULL,           -- 'nostr' | 'bluesky'
-  subject  TEXT    NOT NULL,           -- nostr: 64-hex pubkey (lowercase); bluesky: did
+  provider TEXT    NOT NULL,           -- 'bluesky'
+  subject  TEXT    NOT NULL,           -- AT-Proto DID
   added_by TEXT    NOT NULL,           -- acting superadmin, 'provider:subject'
   added_at INTEGER NOT NULL,           -- epoch ms
   note     TEXT,                       -- optional operator note ("who is this")
@@ -29,7 +29,7 @@ CREATE TABLE admin_audit (
   action   TEXT    NOT NULL,           -- 'admin.add' | 'admin.remove'
   provider TEXT    NOT NULL,           -- target principal
   subject  TEXT    NOT NULL,
-  method   TEXT    NOT NULL,           -- 'cookie' | 'nip98'
+  method   TEXT    NOT NULL,           -- 'cookie'
   note     TEXT
 );
 

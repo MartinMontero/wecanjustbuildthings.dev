@@ -2,7 +2,7 @@
 
 > M8 deliverable, 2026-09-07. The ledger of what shipped, the evidence behind it,
 > what is knowingly left open, and how to deploy. Scope = BACKLOG.md SHIP column
-> (D1–D13, B1-Option-2, B10, E1–E10) per PLAN.md. Every claim traces to evidence:
+> (D1–D13, B1-Option-2, E1–E10) per PLAN.md. Every claim traces to evidence:
 > a merge commit, a measured run (tier named), or an explicit UNVERIFIED label.
 
 ## Ship ledger
@@ -17,7 +17,7 @@
 | M3 — Catalog explorer density (D3) | 1→2→3-col receipt-card grid, facet groups w/ counts, designed loading/error/zero-result states, locale-aware CTA | **SHIPPED** | PR #67; e2e evidence in M8 loop |
 | F-8 — Dependency hygiene (Astro 6 only) | 34→16 advisories (HIGH 19→7, CRITICAL 0); nanoid/js-yaml/postcss/sharp fixed; Astro-7-only remainder accepted-with-evidence in AUDIT.md | **SHIPPED** | PR #66; before/after npm audit pair |
 | M4 — Island tokenization + honesty chips (D4, D8, D9) | all `--sl-*`/hex retired from 5 islands; provenance chip replaces `TODO: confirm`; STR tables en/es/ar with compile-enforced parity | **SHIPPED** | PR #68; suite 373+19 green w/ failure-proofs |
-| M5 — Landing + register (D5, D7, B10) | WorkOrderGrid replaces 18 stock CardGrid/LinkCard usages; register pass on 5 surfaces ×3 locales; NIP-07 line (nos2x/Alby) | **SHIPPED** | PR #69; visual evidence 3 widths × light/dark |
+| M5 — Landing + register (D5, D7) | WorkOrderGrid replaces 18 stock CardGrid/LinkCard usages; register pass on 5 surfaces ×3 locales | **SHIPPED** | PR #69; visual evidence 3 widths × light/dark |
 | M6 — Console tokens, Arabic face, hydration, ceilings (D10–D13) | console tokenized (18 hex → 0); Readex Pro Arabic subset 32.6 KB ≤ 45 KB budget (G6 checkpoint filled); `client:visible` on data islands; VERIFICATION.md created | **SHIPPED** | PR #70; sha256-pinned font assembly |
 | M7 — Doc-drift closeout (E1–E8) | ROADMAP current, admin-spec phase ledger, README/CLAUDE.md Workers topology, catalog counts unified, runbook model list, mobile-doc headers | **SHIPPED** | PR #65 |
 | M8 — Verification loop + ship report | two consecutive clean-state `verify:all` exit 0; e2e + axe green; Lighthouse budgets green after the `/pie/cooking/` perf fix (content-visibility) | **THIS PR** | VERIFICATION.md (measured, tier-named) |
@@ -34,7 +34,7 @@
 - Trust infrastructure: 3-layer enforcement in CI and in-browser, receipts at
   commits, provenance chips instead of silent nulls, i18n security gate,
   supply-chain stack (OSV/Grype/SBOM/VEX/zizmor), dependency hygiene ledgered.
-- Console + auth: Nostr (NIP-07/NIP-46) and Bluesky sign-in, admin console
+- Console + auth: Bluesky sign-in, admin console
   with roster management (superadmin), token-compliant standalone page.
 - Locales: en/es/ar for the product surface (catalog corpus translation =
   owner item B8).
@@ -84,7 +84,7 @@ vs hex ramp + `TODO: confirm`; console token compliance vs raw hex.
   backend provisioning is owner's.
 - **B4 — branch protection flip:** the i18n gate is Required already
   (M0-R1); any further protection changes are owner's.
-- **B8 — catalog corpus translation (es/ar, ~2,186 entries):** pipeline
+- **B8 — catalog corpus translation (es/ar, ~2,146 entries):** pipeline
   built; the run needs owner keys + wave sign-off.
 - **B9 — native-speaker review of ~25 machine-translated pages.**
 - **B11/B12 — Goose live agent loop; server-side recipe signing:** DEFER.

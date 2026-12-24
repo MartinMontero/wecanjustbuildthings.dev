@@ -15,7 +15,7 @@ false positive/negative, a failing test case is the most useful report.
 The site is **statically generated** (Astro) and served from Cloudflare. A thin
 Cloudflare Worker backs a few live, **model-free** endpoints — registry license
 lookups, the deterministic hosting-cost estimator, the GitHub one-click, and
-optional *Sign in with Nostr / Bluesky* (identity only, backed by D1 + KV). No
+optional *Sign in with Bluesky* (identity only, backed by D1 + KV). No
 model-provider keys are required or stored; anything that talks to a model does
 so client-side, BYOK. The attack surface is the build pipeline, the dependencies,
 the Worker endpoints, and the hosting configuration.
@@ -53,7 +53,7 @@ the Worker endpoints, and the hosting configuration.
 ### Rolling the CSP from Report-Only to enforce
 
 1. Deploy with the default (`Content-Security-Policy-Report-Only`) and exercise the
-   live flows: Sign in with Nostr/Bluesky, the GitHub one-click in Build Studio,
+   live flows: Sign in with Bluesky, the GitHub one-click in Build Studio,
    catalog search, and the `/admin/` CMS. Violations are POSTed to the Worker at
    `/api/csp-report`, which logs each one as a structured `[csp-report]` entry. With
    Workers Logs enabled (`observability` in `wrangler.jsonc`) these persist for the
