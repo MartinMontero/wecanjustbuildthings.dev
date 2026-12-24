@@ -579,7 +579,7 @@ This entry was screened against the [exclusion policy](/policies/)${originAdviso
 }
 
 /** Hand-authored catalog files the generator must never overwrite. */
-const PROTECTED_SLUGS = ['index'];
+const PROTECTED_SLUGS = ['index', 'mozilla-data-collective', 'common-voice'];
 
 async function main(): Promise<void> {
   const spdxIds = await loadSpdxIds();

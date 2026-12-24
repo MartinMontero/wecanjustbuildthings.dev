@@ -173,5 +173,45 @@
     "pie_anchor": "§4 Cooking → Recipes",
     "source_url": "https://github.com/germ-network/lexicon",
     "what_it_does": "Germ Network's AT Protocol lexicon definitions — the open-source lexicon (schema) repository for Germ, a project building MLS-style encrypted messaging on AT Protocol. This entry catalogs the lexicon only, not the full Germ messenger."
+  },
+  {
+    "name": "llamafile",
+    "ecosystem": "other",
+    "entry_type": "tool",
+    "category": "AI & Agents",
+    "protocols": ["general"],
+    "source_url": "https://github.com/mozilla-ai/llamafile",
+    "what_it_does": "Mozilla.ai's way to run an open language model on your own computer as a single file, on Windows, macOS or Linux, with no install and no cloud account. You choose the model file.",
+    "license_hint": "Apache-2.0"
+  },
+  {
+    "name": "encoderfile",
+    "ecosystem": "rust",
+    "entry_type": "tool",
+    "category": "AI & Agents",
+    "protocols": ["general"],
+    "source_url": "https://github.com/mozilla-ai/encoderfile",
+    "what_it_does": "Mozilla.ai's single-file runner for embedding and other encoder models, for search and classification on your own machine.",
+    "license_hint": "Apache-2.0"
+  },
+  {
+    "name": "mcpd",
+    "ecosystem": "go",
+    "entry_type": "tool",
+    "category": "AI & Agents",
+    "protocols": ["general"],
+    "source_url": "https://github.com/mozilla-ai/mcpd",
+    "what_it_does": "Mozilla.ai's tool for declaring the MCP servers (the connectors AI agents use) a project needs in one config file and running them the same way on a laptop or in a container.",
+    "license_hint": "Apache-2.0"
+  },
+  {
+    "name": "cq",
+    "ecosystem": "py",
+    "entry_type": "tool",
+    "category": "AI & Agents",
+    "protocols": ["general"],
+    "source_url": "https://github.com/mozilla-ai/cq",
+    "what_it_does": "Mozilla.ai's exploratory open standard for AI coding agents to share what they learn, so one agent's confirmed fix or known failure is available to others. Early: a proposal and proof of concept.",
+    "license_hint": "Apache-2.0"
   }
 ]

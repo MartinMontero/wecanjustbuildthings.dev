@@ -84,7 +84,7 @@ vs hex ramp + `TODO: confirm`; console token compliance vs raw hex.
   backend provisioning is owner's.
 - **B4 — branch protection flip:** the i18n gate is Required already
   (M0-R1); any further protection changes are owner's.
-- **B8 — catalog corpus translation (es/ar, ~2,146 entries):** pipeline
+- **B8 — catalog corpus translation (es/ar, ~2,160 entries):** pipeline
   built; the run needs owner keys + wave sign-off.
 - **B9 — native-speaker review of ~25 machine-translated pages.**
 - **B11/B12 — Goose live agent loop; server-side recipe signing:** DEFER.
