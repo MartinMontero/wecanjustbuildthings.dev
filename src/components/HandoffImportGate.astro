@@ -1,0 +1,13 @@
+---
+/**
+ * Mounts the Workbench handoff import only when PUBLIC_HANDOFF_IMPORT is "on"
+ * at build time. Off by default: with the flag unset or any other value, this
+ * renders nothing and Build Studio is unchanged (contract DECISIONS.md D9).
+ * Rollback is unsetting the flag and rebuilding; there is no data to migrate.
+ */
+import HandoffImport from './HandoffImport.svelte';
+interface Props { lang?: string }
+const { lang = 'en' } = Astro.props;
+const on = import.meta.env.PUBLIC_HANDOFF_IMPORT === 'on';
+---
+{on && <HandoffImport client:visible lang={lang} />}

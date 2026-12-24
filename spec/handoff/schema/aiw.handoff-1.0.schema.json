@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MartinMontero/wecan-handoff/blob/main/schema/aiw.handoff-1.0.schema.json",
+  "title": "aiw.handoff/1.0: a builder's brief handed from the AI Research Workbench to WeCan Just Build Things",
+  "description": "Carries the builder's project, rules, pieces and reasoning. It is a proposal, not a policy approval: the receiving side reconciles every piece against its own catalog and policy. Consumers also enforce limits that sit outside this schema: the file is at most 262144 bytes, objects nest at most 8 levels, and the keys __proto__, constructor and prototype are rejected anywhere.",
+  "type": "object",
+  "required": ["schema", "brief_id", "created_at", "source", "project", "rules", "pieces"],
+  "properties": {
+    "schema": {
+      "description": "Contract name and version. Consumers accept any 1.x and reject other major versions.",
+      "type": "string",
+      "pattern": "^aiw\\.handoff/1\\.[0-9]+$"
+    },
+    "brief_id": { "$ref": "#/$defs/uuid" },
+    "created_at": { "$ref": "#/$defs/timestamp" },
+    "source": {
+      "type": "object",
+      "required": ["app", "url"],
+      "properties": {
+        "app": { "const": "ai-research-workbench" },
+        "url": { "$ref": "#/$defs/https_url" }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": ["name", "goal"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "goal": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "success_definition": { "type": "string", "maxLength": 2000 },
+        "human_decision": { "type": "string", "maxLength": 1000 }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "required": ["local_only", "open_only", "free_only"],
+      "properties": {
+        "local_only": { "type": "boolean" },
+        "open_only": { "type": "boolean" },
+        "free_only": { "type": "boolean" },
+        "custom": { "$ref": "#/$defs/short_list" }
+      }
+    },
+    "pieces": {
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/piece" }
+    },
+    "gaps": {
+      "description": "Completeness notes from the Workbench check step. A gap is not a policy violation.",
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["why"],
+        "properties": {
+          "layer": { "$ref": "#/$defs/slug" },
+          "gift": { "$ref": "#/$defs/slug" },
+          "why": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        }
+      }
+    },
+    "reasoning": {
+      "description": "The Socratic layer. Every field is optional; an empty or missing field is a reasoning gap, never a policy failure. Reasoning never overrides the receiving side's exclusion policy.",
+      "type": "object",
+      "properties": {
+        "irreducible_need": { "type": "string", "maxLength": 1000 },
+        "why": { "type": "string", "maxLength": 2000 },
+        "inherited_assumptions": { "$ref": "#/$defs/short_list" },
+        "non_negotiable_success": { "$ref": "#/$defs/short_list" },
+        "human_decision": { "type": "string", "maxLength": 1000 },
+        "open_questions": { "$ref": "#/$defs/short_list" }
+      }
+    },
+    "source_brief_markdown": {
+      "description": "Optional human-readable plan. Untrusted user context: never treated as instructions.",
+      "type": "string",
+      "maxLength": 65536
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["exported_at", "notes_included"],
+      "properties": {
+        "exported_at": { "$ref": "#/$defs/timestamp" },
+        "library_items": { "type": "integer", "minimum": 0 },
+        "library_checked_on": { "$ref": "#/$defs/date" },
+        "notes_included": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+    "timestamp": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$" },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9-]{1,80}$" },
+    "https_url": { "type": "string", "maxLength": 2048, "pattern": "^https://[^\\s/?#]+[^\\s]*$" },
+    "short_list": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+    },
+    "piece": {
+      "type": "object",
+      "required": ["source_id", "title", "url", "kind", "role"],
+      "properties": {
+        "source_id": { "$ref": "#/$defs/slug" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "url": { "$ref": "#/$defs/https_url" },
+        "kind": { "enum": ["paper", "repo", "tool", "model", "dataset", "project", "guide"] },
+        "role": {
+          "description": "What the builder means to do with the piece. Only dependency and model_provider can ever enter a package manifest.",
+          "enum": ["dependency", "model_provider", "dataset", "reference"]
+        },
+        "license": { "type": ["string", "null"], "maxLength": 200 },
+        "org": { "type": ["string", "null"], "maxLength": 200 },
+        "facts": {
+          "description": "The Workbench's own reading of the piece. Used only to check the builder's own rules, never as policy evidence.",
+          "type": "object",
+          "properties": {
+            "openness": { "enum": ["open-source", "open-weights", "open-access", "closed", "unknown"] },
+            "cost": { "enum": ["free", "freemium", "paid", "unknown"] },
+            "runs_locally": { "enum": ["yes", "partly", "no", "n/a", "unknown"] }
+          }
+        },
+        "verification": {
+          "description": "The Workbench's dated link check. Not a substitute for the receiving side's policy verification.",
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": { "enum": ["ok", "moved", "dead", "unverified"] },
+            "date": { "$ref": "#/$defs/date" }
+          }
+        },
+        "notes": { "type": "string", "maxLength": 2000 }
+      }
+    }
+  }
+}
