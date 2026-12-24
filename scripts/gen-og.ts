@@ -65,7 +65,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
   .rail { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 19px; letter-spacing: 0.14em;
     text-transform: uppercase; color: ${INK_SOFT}; margin-left: auto; }
   h1 { font-family: 'Bricolage Grotesque'; font-weight: 800; letter-spacing: -0.03em;
-    line-height: 0.97; font-size: 96px; color: ${INK}; margin-top: 96px; max-width: 880px; }
+    line-height: 0.97; font-size: 96px; color: ${INK}; margin-top: 76px; max-width: 880px; }
   .tagline { font-size: 31px; line-height: 1.42; color: ${INK_SOFT}; margin-top: 30px; max-width: 760px; }
   .meta { position: absolute; left: 80px; bottom: 64px; font-family: ui-monospace, 'SF Mono', Menlo, monospace;
     font-size: 21px; letter-spacing: 0.1em; text-transform: uppercase; color: ${INK_SOFT}; }
@@ -87,14 +87,14 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
     <h1>We can just<br/>build things.</h1>
     <p class="tagline">Tools that protect your community — built with an AI agent, grounded in verified open-source tools.</p>
 
-    <div class="meta"><b>Verified open source</b> · AT Protocol · yours to fork</div>
+    <div class="meta"><b>Verified open source</b> · AT Protocol · Bluesky · Blacksky · Mozilla</div>
 
     <div class="seal">
       <svg width="208" height="208" viewBox="0 0 132 132">
         <defs><path id="arc" d="M66,66 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/></defs>
         <circle cx="66" cy="66" r="62" fill="none" stroke="${SIGNAL}" stroke-width="2.5"/>
         <circle cx="66" cy="66" r="40" fill="none" stroke="${SIGNAL}" stroke-width="1.5"/>
-        <text fill="${SIGNAL}" font-family="ui-monospace, Menlo, monospace" font-size="9.2" font-weight="700" letter-spacing="1.4">
+        <text fill="${SIGNAL}" font-family="ui-monospace, Menlo, monospace" font-size="9.2" font-weight="700" textLength="312" lengthAdjust="spacing">
           <textPath href="#arc" startOffset="0">· VERIFIED · OPEN SOURCE · BUILT TO OUTLAST&#160;</textPath>
         </text>
         <path d="M50 67 l11 11 l24 -28" fill="none" stroke="${SIGNAL}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
