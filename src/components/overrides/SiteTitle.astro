@@ -56,6 +56,10 @@ const { siteTitleHref, siteTitle } = Astro.locals.starlightRoute;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* From 600px the menu rail carries the mark, so the header shows only the name. */
+  @media (min-width: 37.5em) {
+    .wcb-brand__mark { display: none; }
+  }
   @media (max-width: 50rem) {
     .wcb-brand__word { font-size: var(--step-0); }
   }

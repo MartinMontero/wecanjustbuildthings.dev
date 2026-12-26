@@ -10,7 +10,7 @@
  * localStorage is isolated) and a page.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
@@ -45,6 +45,17 @@ async function waitForServer(url, tries = 60) {
 /** Read + parse the shared build session out of the page's localStorage. */
 const readSession = (page) =>
   page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), SESSION_KEY);
+
+/** Run `fn` with a page in its own browser context, always closed afterwards. */
+async function withPage(browser, options, fn) {
+  const ctx = await browser.newContext(options);
+  ctx.setDefaultTimeout(8000);
+  try {
+    await fn(await ctx.newPage());
+  } finally {
+    await ctx.close();
+  }
+}
 
 // ---- specs (extend this list as islands gain behavior) --------------------------
 const TESTS = [
@@ -265,9 +276,127 @@ const TESTS = [
       }
     },
   },
+  // ---- menu ----
+  {
+    name: 'Every public address still works',
+    async run() {
+      const routes = JSON.parse(readFileSync('data/public-routes.json', 'utf8'));
+      assert.ok(routes.length > 80, 'the recorded list is present');
+      assert.deepEqual(routes.filter((r) => !existsSync(`dist${r}index.html`)), [], 'missing pages');
+    },
+  },
+  {
+    name: 'Menu marks the current destination',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        for (const [path, want] of [
+          ['/', '/'],
+          ['/es/catalog/atproto-api/', '/es/catalog/'],
+          ['/ar/build/models/', '/ar/build/'],
+          ['/policies/', '/start/'],
+          ['/404.html', null],
+        ]) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          assert.equal(await page.locator('a.wcb-nav__link').count(), 5, `${path} has five links`);
+          const current = await page
+            .locator('a.wcb-nav__link[aria-current="page"]')
+            .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+          assert.deepEqual(current, want ? [want] : [], `${path} current item`);
+        }
+      });
+    },
+  },
+  {
+    name: 'Rail never covers content',
+    async run(browser) {
+      for (const viewport of [{ width: 1280, height: 900 }, { width: 640, height: 900 }]) {
+        await withPage(browser, { viewport }, async (page) => {
+          for (const path of ['/', '/start/', '/build/', '/ar/start/']) {
+            await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+            const at = `${path} at ${viewport.width}px`;
+            const rail = await page.locator('nav.wcb-nav').boundingBox();
+            assert.ok(rail && rail.height > 600, `${at}: the menu is a rail`);
+            for (const sel of ['main', 'header.header', '.sidebar-pane', 'mobile-starlight-toc nav']) {
+              const el = page.locator(sel).first();
+              if (!(await el.count()) || !(await el.isVisible())) continue;
+              const box = await el.boundingBox();
+              const apart = box.x >= rail.x + rail.width - 1 || box.x + box.width <= rail.x + 1;
+              assert.ok(apart, `${at}: rail overlaps ${sel}`);
+            }
+            if (path.startsWith('/ar/')) {
+              const width = await page.evaluate(() => document.documentElement.clientWidth);
+              assert.ok(Math.abs(rail.x + rail.width - width) <= 1, `${at}: rail sits on the right`);
+            }
+          }
+        });
+      }
+    },
+  },
+  {
+    name: 'Bar on phones',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 320, height: 700 } }, async (page) => {
+        for (const path of ['/start/', '/es/start/', '/ar/start/']) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          const bar = await page.locator('nav.wcb-nav').boundingBox();
+          assert.ok(bar && Math.abs(bar.y + bar.height - 700) <= 1, `${path}: bar sits at the bottom`);
+          const links = await page.locator('a.wcb-nav__link').evaluateAll((els) =>
+            els.map((el) => {
+              const label = el.querySelector('span');
+              return {
+                height: el.getBoundingClientRect().height,
+                cut: label.scrollWidth > el.clientWidth || label.getClientRects().length > 1,
+              };
+            }),
+          );
+          assert.equal(links.length, 5);
+          for (const l of links) assert.ok(l.height >= 48 && !l.cut, `${path}: ${JSON.stringify(l)}`);
+          const spill = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          assert.ok(spill <= 0, `${path}: scrolls sideways by ${spill}px`);
+        }
+      });
+    },
+  },
+  {
+    name: 'Phone visitors can change language and theme, and sign in',
+    async run(browser) {
+      for (const width of [320, 375]) await withPage(browser, { viewport: { width, height: 700 } }, async (page) => {
+        // The preview has no API, so answer as production does for a signed-out visitor.
+        await page.route('**/api/auth/session', (r) => r.fulfill({ json: { authenticated: false } }));
+        await page.route('**/api/auth/bluesky/status', (r) => r.fulfill({ json: { configured: true } }));
+        for (const path of ['/', '/check/', '/catalog/']) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          const footer = page.locator('.wcb-footer');
+          for (const sel of ['starlight-lang-select select', 'starlight-theme-select select']) {
+            assert.ok(await footer.locator(sel).isVisible(), `${path}: ${sel}`);
+          }
+          await footer.locator('[data-acct] [data-toggle]').click();
+          const go = footer.locator('[data-acct] [data-bsky] button[type="submit"]');
+          await go.scrollIntoViewIfNeeded();
+          const panel = await footer.locator('[data-acct] [data-form]').boundingBox();
+          assert.ok(panel.x >= 0 && panel.x + panel.width <= width, `${path} at ${width}px: sign-in panel spills sideways`);
+          const button = await go.boundingBox();
+          assert.ok(button.x + button.width <= panel.x + panel.width, `${path} at ${width}px: Continue runs off the panel`);
+          await go.click({ trial: true }); // fails if the bar covers it
+        }
+        await page.locator('.wcb-footer starlight-lang-select select').selectOption({ label: 'Español' });
+        await page.waitForURL('**/es/catalog/');
+      });
+    },
+  },
+  {
+    name: 'Menu works without JavaScript',
+    async run(browser) {
+      await withPage(browser, { javaScriptEnabled: false }, async (page) => {
+        await page.goto(`${BASE}/`, { waitUntil: 'load' });
+        await page.locator('a.wcb-nav__link[href="/build/"]').click();
+        await page.waitForURL('**/build/');
+      });
+    },
+  },
 ];
 
-const server = spawn('npm', ['run', 'preview', '--', '--port', String(PORT)], { stdio: 'ignore', detached: false });
+const server = spawn(process.execPath, ['node_modules/astro/bin/astro.mjs', 'preview', '--port', String(PORT)], { stdio: 'ignore', detached: false });
 let exitCode = 0;
 try {
   if (!(await waitForServer(`${BASE}/`))) {

@@ -24,7 +24,7 @@ interface Props {
 
 const { status, title, evidence, action } = Astro.props;
 
-// Hand-drawn inline SVG, house stroke style (like BottomNav's set). aria-hidden:
+// Hand-drawn inline SVG, house stroke style (like PrimaryNav's set). aria-hidden:
 // the status word next to the icon always carries the meaning in text.
 const ICONS: Record<Props['status'], string> = {
   ok: '<circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.2 2.5 2.5 4.8-5"/>',

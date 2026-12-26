@@ -92,6 +92,7 @@
     /* ---- Radius — chunky-friendly, never 0 (anti-broadsheet) ---- */
     --radius-sm: 0.25rem;   /* 4  */
     --radius: 0.625rem;     /* 10 */
+    --rail-size: 6rem; /* the site menu at 600px and wider */
     --radius-lg: 1rem;      /* 16 */
     --radius-pill: 999px;
 

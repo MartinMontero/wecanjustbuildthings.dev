@@ -16,6 +16,9 @@
 import EditLink from '@astrojs/starlight/components/EditLink.astro';
 import LastUpdated from '@astrojs/starlight/components/LastUpdated.astro';
 import Pagination from '@astrojs/starlight/components/Pagination.astro';
+import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import AccountWidget from '../AccountWidget.astro';
 
 type Lang = 'en' | 'es' | 'ar';
 const cl = (Astro.currentLocale ?? 'en').slice(0, 2);
@@ -83,6 +86,12 @@ const links = [
     <LastUpdated />
   </div>
   <Pagination />
+  {/* The header drops these below 800px, and most pages have no second menu. */}
+  <div class="wcb-footer__controls">
+    <LanguageSelect />
+    <ThemeSelect />
+    <AccountWidget />
+  </div>
   <div class="wcb-footer__bench">
     <p class="wcb-footer__promise">{t.promise}</p>
     <nav aria-label={t.navLabel}>
@@ -116,6 +125,17 @@ const links = [
     margin-top: var(--space-xl);
     font-size: var(--step--1);
     color: var(--ink-soft);
+  }
+  .wcb-footer__controls {
+    position: relative; /* the sign-in panel hangs from this row, so it always fits */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-md);
+  }
+  .wcb-footer__controls :global(.wcb-acct) { position: static; }
+  @media (min-width: 50rem) {
+    .wcb-footer__controls { display: none; }
   }
   .wcb-footer__bench nav ul {
     display: flex;

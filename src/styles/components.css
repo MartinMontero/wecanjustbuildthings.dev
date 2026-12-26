@@ -10,11 +10,38 @@
 
   /* Header: opaque paper with a confident structural-green base rule — the bench
      edge of the workshop, on every page. */
-  .header {
+  header.header {
     background: var(--bg);
     border-bottom: 2px solid var(--structure);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+
+  /* Room for the site menu (PrimaryNav): a side rail from 600px, a bottom bar
+     below. Everything Starlight pins to the page's start edge moves over. */
+  @media (min-width: 37.5em) {
+    body { padding-inline-start: var(--rail-size); }
+    header.header {
+      inset-inline-start: var(--rail-size);
+      width: calc(100% - var(--rail-size));
+    }
+    .sidebar-pane {
+      inset-inline-start: var(--rail-size);
+      width: calc(100% - var(--rail-size));
+    }
+    mobile-starlight-toc nav { inset-inline-start: var(--rail-size); }
+  }
+  @media (min-width: 50rem) {
+    .sidebar-pane { width: var(--sl-sidebar-width); }
+    mobile-starlight-toc nav {
+      inset-inline-start: calc(var(--rail-size) + var(--sl-content-inline-start, 0rem));
+    }
+  }
+  @media (max-width: 37.49em) {
+    body { padding-block-end: calc(3.75rem + env(safe-area-inset-bottom)); }
+  }
+  @media print {
+    body { padding: 0; }
   }
 
   /* Search trigger reads as a real control, not a faint pill. */

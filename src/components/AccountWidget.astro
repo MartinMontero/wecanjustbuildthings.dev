@@ -174,11 +174,11 @@
     z-index: 50; inline-size: min(20rem, calc(100vw - 2rem));
     background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius-lg);
     box-shadow: var(--shadow-1); padding: var(--space-sm); /* the one sanctioned shadow (tokens.css) */
-    display: grid; gap: var(--space-sm);
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm);
   }
   .wcb-acct__head { margin: 0; font-weight: var(--weight-bold); font-size: var(--step--1); color: var(--ink); }
 
-  .wcb-acct__bsky { display: grid; gap: var(--space-2xs); }
+  .wcb-acct__bsky { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
   .wcb-acct__lbl { font-size: var(--step--1); color: var(--ink-soft); }
   .wcb-acct__row { display: flex; gap: var(--space-2xs); }
   .wcb-acct__input {
