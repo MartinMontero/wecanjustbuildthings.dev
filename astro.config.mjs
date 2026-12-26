@@ -163,6 +163,7 @@ export default defineConfig({
         // identity) — the last stock chrome, replaced (DESIGN §3, D6).
         Footer: './src/components/overrides/Footer.astro',
       },
+      routeMiddleware: './src/route-middleware.ts',
       customCss: ['./src/styles/tokens.css', './src/styles/theme.css', './src/styles/components.css'],
       sidebar: [
         {
