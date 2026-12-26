@@ -92,6 +92,10 @@
     /* ---- Radius — chunky-friendly, never 0 (anti-broadsheet) ---- */
     --radius-sm: 0.25rem;   /* 4  */
     --radius: 0.625rem;     /* 10 */
+    /* A dark band in both themes (Home's receipts). */
+    --night: #0F241B;
+    --on-night: #E7ECE4;
+    --on-night-soft: #A9BAB0;
     --rail-size: 6rem; /* the site menu at 600px and wider */
     --radius-lg: 1rem;      /* 16 */
     --radius-pill: 999px;
@@ -157,8 +161,8 @@
       --edge-strong: #AEB8AF;
       --control-edge: #6E7A72;
       --ring: var(--structure);
-      --ok-edge: #2E844E;   --ok-text: #1C7A3E;
-      --warn-edge: #B7811C; --warn-text: #8A6200;
+      --ok-edge: #2E844E;   --ok-text: #1A7038;
+      --warn-edge: #B7811C; --warn-text: #7F5A00;
       --danger-edge: #C5371F; --danger-text: #B5301A;
       --verdict-ok-bg: color-mix(in srgb, var(--ok-edge) 9%, var(--surface));
       --verdict-warn-bg: color-mix(in srgb, var(--warn-edge) 11%, var(--surface));
@@ -183,8 +187,8 @@
     --control-edge: #6E7A72;/* interactive boundaries — ≥3:1 on paper */
     --ring: var(--structure);
 
-    --ok-edge: #2E844E;   --ok-text: #1C7A3E;
-    --warn-edge: #B7811C; --warn-text: #8A6200;
+    --ok-edge: #2E844E;   --ok-text: #1A7038;
+    --warn-edge: #B7811C; --warn-text: #7F5A00;
     --danger-edge: #C5371F; --danger-text: #B5301A;
 
     --verdict-ok-bg: color-mix(in srgb, var(--ok-edge) 9%, var(--surface));

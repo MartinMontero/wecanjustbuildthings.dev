@@ -1,0 +1,75 @@
+---
+/**
+ * How the three of you work together: you decide, WeCan checks, your AI builds.
+ * Drawn left to right, and mirrored for Arabic by moving the positions rather
+ * than flipping the drawing, so words and symbols stay the right way round.
+ */
+import { HOME } from './strings.ts';
+import type { Lang } from '../../lib/nav-sections.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = HOME[lang].loop;
+const WIDTH = 400;
+const x = (n: number) => (lang === 'ar' ? WIDTH - n : n);
+---
+
+<figure class="loop">
+  <svg viewBox={`0 0 ${WIDTH} 366`} role="img" aria-label={t.alt} direction={lang === 'ar' ? 'rtl' : 'ltr'}>
+    <g class="arrow" transform={lang === 'ar' ? `matrix(-1 0 0 1 ${WIDTH} 0)` : undefined}>
+      <path d="M150 78C112 104 90 146 86 204m-10-13 10 14 11-13" />
+      <path d="M150 265h102m-13-10 14 10-14 10" />
+      <path d="M314 204c-4-58-26-100-64-126m18 1-18-2 5 18" />
+    </g>
+
+    <g transform={`translate(${x(200)} 52)`}>
+      <circle class="you" r="46" />
+      <g class="on-you"><circle cy="-11" r="10" /><path d="M-18 20c0-10 8-17 18-17s18 7 18 17" /></g>
+    </g>
+    <g transform={`translate(${x(85)} 265)`}>
+      <circle class="wecan" r="50" />
+      <path class="on-wecan" d="m-21 1 14 14 28-30" />
+    </g>
+    <g transform={`translate(${x(315)} 265)`}>
+      <circle class="ai" r="46" />
+      <path class="on-ai" d="M-18-9h36v25h-36zM0-9v-10M-7 1v3M7 1v3" />
+    </g>
+
+    <g text-anchor="middle">
+      <text class="who" x={x(200)} y="120">{t.you}</text>
+      <text class="what" x={x(200)} y="138">{t.youDo}</text>
+      <text class="who" x={x(85)} y="337">{t.wecan}</text>
+      <text class="what" x={x(85)} y="355">{t.wecanDo}</text>
+      <text class="who" x={x(315)} y="337">{t.ai}</text>
+      <text class="what" x={x(315)} y="355">{t.aiDo}</text>
+      <text class="what" x={x(46)} y="112">{t.goal[0]}</text>
+      <text class="what" x={x(46)} y="130">{t.goal[1]}</text>
+      <text class="what" x={x(201)} y="246">{t.plan}</text>
+      <text class="what" x={x(354)} y="112">{t.version[0]}</text>
+      <text class="what" x={x(354)} y="130">{t.version[1]}</text>
+    </g>
+  </svg>
+</figure>
+
+<style>
+  .loop { margin: 0; inline-size: 100%; max-inline-size: 28rem; justify-self: center; }
+  svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .arrow { stroke: var(--structure); }
+  .you { fill: var(--signal); stroke: none; }
+  .on-you { stroke: var(--on-signal); }
+  .wecan { fill: var(--structure); stroke: none; }
+  .on-wecan { stroke: var(--on-structure); stroke-width: 6; }
+  .ai { fill: color-mix(in srgb, var(--structure) 18%, var(--bg)); stroke: none; }
+  text { stroke: none; font-family: var(--font-sans); }
+  .who { fill: var(--ink); font-size: 17px; font-weight: var(--weight-bold); }
+  .what { fill: var(--ink-soft); font-size: 15px; }
+</style>

@@ -394,6 +394,83 @@ const TESTS = [
       });
     },
   },
+  // ---- Home ----
+  {
+    name: 'Home has one main action',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        for (const prefix of ['', '/es', '/ar']) {
+          await page.goto(`${BASE}${prefix}/`, { waitUntil: 'load' });
+          const hrefs = await page
+            .locator('main .btn--primary, main .sl-link-button.primary')
+            .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+          assert.deepEqual(hrefs, [`${prefix}/build/`]);
+          assert.equal(await page.locator('main h1').count(), 1, 'one page title');
+        }
+      });
+    },
+  },
+  {
+    name: 'Home says agentic development',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        for (const path of ['/', '/es/', '/ar/']) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          const html = await page.content();
+          assert.doesNotMatch(html, /fabricat|fabricaci|تصنيع/i, path);
+          if (path === '/') assert.match(html, /Open-source agentic development/);
+        }
+      });
+    },
+  },
+  {
+    name: 'Home keeps its substance, without JavaScript',
+    async run(browser) {
+      await withPage(browser, { javaScriptEnabled: false }, async (page) => {
+        for (const path of ['/es/', '/ar/', '/']) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          const items = page.locator('main details');
+          assert.equal(await items.count(), 4, `${path}: four sections to open`);
+          for (const item of await items.all()) {
+            await item.locator('summary').click();
+            assert.ok(await item.locator('p').first().isVisible(), `${path}: opens`);
+          }
+        }
+        const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+        for (const phrase of [
+          'document evictions without exposing tenants',
+          'gives the agent hands',
+          'Mozilla Data Collective',
+          'fork the whole project',
+        ]) {
+          assert.ok(text.includes(phrase), phrase);
+        }
+      });
+    },
+  },
+  {
+    name: 'Home fits a phone',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 320, height: 700 } }, async (page) => {
+        for (const path of ['/', '/es/', '/ar/']) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          const spill = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          assert.ok(spill <= 0, `${path}: scrolls sideways by ${spill}px`);
+          // Nothing in the picture may be drawn outside its frame.
+          const cut = await page.locator('.loop svg text').evaluateAll((els) => {
+            const frame = els[0].ownerSVGElement.getBoundingClientRect();
+            return els
+              .filter((el) => {
+                const r = el.getBoundingClientRect();
+                return r.left < frame.left - 1 || r.right > frame.right + 1 || r.bottom > frame.bottom + 1;
+              })
+              .map((el) => el.textContent.trim());
+          });
+          assert.deepEqual(cut, [], `${path}: picture labels cut off`);
+        }
+      });
+    },
+  },
 ];
 
 const server = spawn(process.execPath, ['node_modules/astro/bin/astro.mjs', 'preview', '--port', String(PORT)], { stdio: 'ignore', detached: false });

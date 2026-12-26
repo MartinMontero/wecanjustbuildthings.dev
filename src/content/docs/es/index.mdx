@@ -3,27 +3,23 @@ title: We Can Just Build Things
 description: Construye las herramientas que tu comunidad necesita — software de código abierto de nivel profesional y respetuoso con la privacidad, hecho con un agente de IA y basado en un catálogo verificado y alineado con tus valores (código abierto en general, AT Protocol y las herramientas y datos abiertos de IA de Mozilla).
 template: splash
 hero:
-  tagline: Puedes simplemente construir cosas. Herramientas que protegen a tu comunidad — hechas con un agente de IA, basadas en herramientas de código abierto verificadas y responsables ante las personas que dependen de ellas.
-  image:
-    file: ../../../assets/logo.svg
+  tagline: Tú sabes lo que tu comunidad necesita. Tu agente de IA escribe el código. WeCan verifica las piezas, para que puedas confiar en lo que lanzas.
   actions:
-    - text: Abrir el Estudio de construcción
+    - text: Empieza a construir
       link: /es/build/
-      icon: rocket
-      variant: primary
-    - text: Explorar el catálogo
-      link: /es/catalog/
-      icon: open-book
-      variant: minimal
-    - text: ¿Primera vez? Empieza por lo básico
-      link: /es/start/
       icon: right-arrow
+      variant: primary
+    - text: Primero, muéstrame cómo funciona
+      link: /es/start/
       variant: minimal
 ---
 
-import WorkOrderGrid from '../../../components/WorkOrderGrid.astro';
+import HomeBody from '../../../components/home/HomeBody.astro';
 
-## Para quienes construyen para proteger a sus comunidades
+<HomeBody>
+
+<details>
+<summary>Para quién es esto</summary>
 
 Una organizadora que necesita documentar desalojos sin exponer a sus inquilinos.
 Un colectivo que construye una herramienta en la que sus miembros de verdad
@@ -32,106 +28,78 @@ equipo pequeño. Tú aportas la intención y el conocimiento de lo que tu comuni
 necesita — un agente de IA y este proyecto aportan todo lo demás, para que lo que
 lances sea indistinguible del trabajo de un equipo profesional.
 
-**Un arnés como Goose o Claude Code le da manos al agente. Esto le da criterio:**
-un catálogo verificado de herramientas de código abierto, un flujo guiado de la idea
-a lo lanzado, habilidades reutilizables del agente y salvaguardas que te respaldan
-— para que cuando el agente actúe, construya sobre decisiones ya tomadas,
-verificadas y documentadas.
-
-**Qué cubre el catálogo:** piezas de código abierto en general; AT Protocol, la
-red abierta detrás de Bluesky y Blacksky, con sus SDK, herramientas de
-sincronización y servicios comunitarios; y las herramientas abiertas de IA de
-Mozilla para ejecutar modelos en tu propio equipo, junto con los conjuntos de
-datos de propiedad comunitaria del Mozilla Data Collective.
-
-<WorkOrderGrid
-  stagger
-  items={[
-    {
-      title: 'Construye lo que tu comunidad necesita',
-      body: 'No necesitas un título en informática — solo conocer el problema. Dilo en palabras sencillas, y el flujo guiado más un agente de IA te llevan de «mi comunidad necesita esto» a una herramienta lanzada y de nivel profesional.',
-      href: '/es/pie/about/',
-    },
-    {
-      title: 'Verifica cada afirmación tú mismo',
-      body: 'Cada herramienta tiene su licencia verificada en un commit específico, con el comprobante a la vista en la página. Nunca tienes que creerle a un proveedor — ni a un README — sobre aquello de lo que dependes.',
-    },
-    {
-      title: 'Tus valores, respetados por defecto',
-      body: 'Las herramientas que construyes para proteger a tu gente no pueden quedar discretamente conectadas a pilas de vigilancia publicitaria. Todo lo que sea propiedad de Meta, OpenAI o xAI queda fuera — automáticamente — para que la solidaridad sea lo predeterminado, no una carga.',
-      href: '/es/policies/enforcement/',
-    },
-    {
-      title: 'Hecho para durar más que sus creadores',
-      body: 'Pensado para el mes seis, no para el día del demo. Las comprobaciones semanales mantienen el catálogo honesto, y cualquiera puede bifurcar el proyecto entero y seguir adelante — la infraestructura pertenece al movimiento, no a una sola persona.',
-    },
-  ]}
-/>
-
-## Hecho para ti, no para la plataforma
-
 Esto **no** está hecho para el fundador que ya posee la red de agentes y dicta las
 normas. Está hecho para la organizadora, la organización sin fines de lucro, el
 colectivo — las personas que tienen que *confiar* en un sistema sin poder ver su
 interior, y que merecen decidir de qué dependen con los ojos abiertos. Las
 salvaguardas existen para servirles, nunca para encerrarles.
 
-<WorkOrderGrid
-  items={[
-    {
-      title: 'Quien construye por primera vez',
-      body: 'Tienes una idea y un problema comunitario, no un título en informática. Sigue el flujo guiado de la intención a una lista corta de herramientas verificadas — y de ahí a algo lanzado.',
-      href: '/es/start/',
-    },
-    {
-      title: 'Quien ya construye y opera',
-      body: 'Ya lanzas. Verifica una licencia, encuentra bibliotecas afines, toma una receta de configuración — y ahórrate una tarde de diligencia debida.',
-      href: '/es/catalog/',
-    },
-  ]}
-/>
+**[Quien construye por primera vez](/es/start/).** Tienes una idea y un problema
+comunitario, no un título en informática. Sigue el flujo guiado de la intención a
+una lista corta de herramientas verificadas — y de ahí a algo lanzado.
 
-## Usa las herramientas
+**[Quien ya construye y opera](/es/catalog/).** Ya lanzas. Verifica una licencia,
+encuentra bibliotecas afines, toma una receta de configuración — y ahórrate una
+tarde de diligencia debida.
 
-<WorkOrderGrid
-  items={[
-    {
-      title: 'Estudio de construcción →',
-      body: 'Describe tu proyecto; obtén un stack que cumple la política, una constitución, un prompt para el agente y un repositorio inicial que puedes descargar.',
-      href: '/es/build/',
-    },
-    {
-      title: 'Explorador del catálogo →',
-      body: 'Busca entre más de mil herramientas verificadas y más de 800 conjuntos de datos — por lo que hacen, la red en que corren y su licencia.',
-      href: '/es/catalog/',
-    },
-    {
-      title: 'Verifica una dependencia →',
-      body: 'Pega tu lista de dependencias; la cotejamos con la lista de bloqueo aquí mismo, en tu dispositivo — no se sube nada. Los datos de licencia se consultan en vivo; solo viajan los nombres de los paquetes.',
-      href: '/es/check/',
-    },
-    {
-      title: 'El flujo de construcción →',
-      body: 'De «mi comunidad tiene un problema» a un plan que de verdad se puede lanzar.',
-      href: '/es/pie/about/',
-    },
-  ]}
-/>
+</details>
 
-## Empieza donde estás
+<details>
+<summary>¿Por qué no usar solo un agente?</summary>
 
-<WorkOrderGrid
-  items={[
-    { title: 'Qué es esto →', body: 'La orientación de 3 minutos.', href: '/es/start/' },
-    {
-      title: '¿Por qué no usar solo Goose? →',
-      body: 'El arnés frente a la capa que le da criterio.',
-      href: '/es/start/vs-harness/',
-    },
-    {
-      title: 'Cómo cumplimos nuestra promesa →',
-      body: 'Las salvaguardas que protegen lo que construyes, en lenguaje claro.',
-      href: '/es/policies/enforcement/',
-    },
-  ]}
-/>
+**Un arnés como Goose o Claude Code le da manos al agente. Esto le da criterio:**
+un catálogo verificado de herramientas de código abierto, un flujo guiado de la idea
+a lo lanzado, habilidades reutilizables del agente y salvaguardas que te respaldan
+— para que cuando el agente actúe, construya sobre decisiones ya tomadas,
+verificadas y documentadas. [Lee cómo encajan los dos](/es/start/vs-harness/).
+
+**[El flujo de construcción](/es/pie/about/)** te lleva de «mi comunidad tiene un
+problema» a un plan que de verdad se puede lanzar. Di el problema en palabras
+sencillas, y el flujo guiado más un agente de IA te llevan a una herramienta de
+nivel profesional.
+
+**[El Estudio de construcción](/es/build/)** convierte tu descripción en un stack que
+cumple la política, una constitución, un prompt para el agente y un repositorio
+inicial que puedes descargar.
+
+</details>
+
+<details>
+<summary>Qué cubre el catálogo</summary>
+
+Piezas de código abierto en general; AT Protocol, la red abierta detrás de Bluesky
+y Blacksky, con sus SDK, herramientas de sincronización y servicios comunitarios; y
+las herramientas abiertas de IA de Mozilla para ejecutar modelos en tu propio
+equipo, junto con los conjuntos de datos de propiedad comunitaria del Mozilla Data
+Collective.
+
+**[Busca en el catálogo](/es/catalog/):** más de mil herramientas verificadas y más
+de 800 conjuntos de datos — por lo que hacen, la red en que corren y su licencia.
+
+**[Verifica una dependencia](/es/check/):** pega tu lista de dependencias; la
+cotejamos con la lista de bloqueo aquí mismo, en tu dispositivo — no se sube nada.
+Los datos de licencia se consultan en vivo; solo viajan los nombres de los paquetes.
+
+</details>
+
+<details>
+<summary>Cómo cumplimos nuestra promesa, aunque dejemos de estar</summary>
+
+**Verifica cada afirmación tú mismo.** Cada herramienta tiene su licencia verificada
+en un commit específico, con el comprobante a la vista en la página. Nunca tienes que
+creerle a un proveedor — ni a un README — sobre aquello de lo que dependes.
+
+**Tus valores, respetados por defecto.** Las herramientas que construyes para
+proteger a tu gente no pueden quedar discretamente conectadas a pilas de vigilancia
+publicitaria. Todo lo que sea propiedad de Meta, OpenAI o xAI queda fuera —
+automáticamente — para que la solidaridad sea lo predeterminado, no una carga.
+[Mira cómo funcionan las salvaguardas](/es/policies/enforcement/), en lenguaje claro.
+
+**Hecho para durar más que sus creadores.** Pensado para el mes seis, no para el día
+del demo. Las comprobaciones semanales mantienen el catálogo honesto, y cualquiera
+puede bifurcar el proyecto entero y seguir adelante — la infraestructura pertenece al
+movimiento, no a una sola persona.
+
+</details>
+
+</HomeBody>
