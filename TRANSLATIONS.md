@@ -26,7 +26,7 @@ A translated page lives at `src/content/docs/<locale>/<same path as English>`.
 ## Status
 
 ### Human-authored / reviewed
-- `index` (home), `build/cost`, `build/models`, `policies/supply-chain-security`
+- `build/cost`, `build/models`, `policies/supply-chain-security`
   — es + ar
 - Interactive tools (Build Studio, Cost Estimator, Model Compass) via the
   in-code `Record<Lang, …>` string tables.
@@ -35,6 +35,8 @@ A translated page lives at `src/content/docs/<locale>/<same path as English>`.
 All other narrative pages were machine-translated (es + ar) and need a native
 speaker's pass for tone and idiom before being considered final:
 
+- `index` (home) and `src/components/home/strings.ts`: rewritten 2026-12-26, so
+  the earlier review no longer covers them
 - `start/how-it-works`, `start/index`, `start/vs-harness`, `start/quickstart`
 - `policies/index`, `policies/enforcement`, `privacy`, `security`
 - `method/index`, `method/ten-questions`

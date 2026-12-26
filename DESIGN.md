@@ -82,7 +82,8 @@ raw box-shadow (`CatalogExplorer.svelte:536`).
   wider content column, tighter lead, tool-first landmark order. No shell fork.
 - `/console/` stays standalone (CSP constraint is load-bearing) but **joins the
   token layer**: import tokens.css, replace all raw hex, adopt `.btn`/`.field`.
-- Landing: replace the stock `<CardGrid>`/`<Card icon=…>` sections
+- Landing (superseded 2026-12-26 by the sister-site redesign: `Hero.astro` +
+  `src/components/home/`): replace the stock `<CardGrid>`/`<Card icon=…>` sections
   (`index.mdx:37-99`) with a bespoke token-native component (working name
   `WorkOrderGrid`) matching the Build Plate's spec-sheet language — Starlight
   content components remain fine for interior docs.
@@ -110,7 +111,7 @@ commit as en):
 
 | Surface | Current (evidence) | Target |
 |---|---|---|
-| Landing | Build Plate hero ✓, then stock CardGrid/icon cards (`index.mdx:37-99`) | Bespoke WorkOrderGrid in the Plate's spec language; jargon-free card copy |
+| Landing | Build Plate hero and WorkOrderGrid cards (shipped in M5) | **2026-12-26:** one promise, one main button, a picture of how you, WeCan and your AI work together, then what you leave with, how claims are checked, and where to start. The longer prose opens on demand |
 | Catalog explorer | 1-column flat cards ×60/page (20,562px tall at desktop), native checkboxes in a scroll box, off-token styles | Responsive 1→2→3-col receipt-card grid; designed facet groups w/ counts + `accent-color`; verification status as the receipt language; designed empty/zero-result/error states at the full dataset (count = the E6 generated figure, `data/catalog-count.json`, never a literal); locale-aware CTA (`:358`) |
 | Checker `/check/` | Verdict = text line + default table; CLI jargon inline; island ignores `lang` (P0) | **The thesis surface.** Receipt-styled verdict band: CLEAN (stamped ok), BLOCKED (customs stamp + ownership chain rendered as a chain), per-row receipts; localized (es/ar) via the house i18n pattern; dev detail behind a disclosure |
 | Build Studio | Flow + gate exist ✓; mixed token dialects (`:1355` vs `:1360`); stray English beside its own i18n table (`:1074` etc.) | One dialect (tokens only); policy-gate + receipts inherit the receipt component; every string through `STR`; the .zip moment gets a completion receipt ("what you're taking with you") |
@@ -125,7 +126,7 @@ commit as en):
 
 | Hit (audit ref) | Replacement |
 |---|---|
-| Stock CardGrid landing sections | WorkOrderGrid (§3) |
+| Stock CardGrid landing sections | WorkOrderGrid (§3), then `src/components/home/` (2026-12-26) |
 | Untouched Footer chrome | Footer override (§3) |
 | Dev-jargon first-contact copy (5 pages + checker) | Register pass (§4), es/ar in same commits |
 | Catalog single-column card wall + native facets | Receipt-card grid + designed facets (§5) |
@@ -144,7 +145,7 @@ commit as en):
 |---|---|---|---|
 | Bricolage Grotesque latin/latin-ext (existing) | in repo (`public/fonts/`) | OFL (in repo) | 60 KB total ✓ |
 | Arabic display face, subset (Readex Pro candidate) | Google Fonts source repo → subset locally via fonttools | OFL | ≤ 45 KB woff2 |
-| Receipt/verdict iconography | hand-drawn inline SVG (house style, like BottomNav's set) | project AGPL | inline, no files |
+| Receipt/verdict iconography | hand-drawn inline SVG (house style, like PrimaryNav's set) | project AGPL | inline, no files |
 | No stock illustration, no photography | — | — | — |
 
 ## 8. Performance (budgets are a floor)
@@ -159,7 +160,10 @@ pass (§5) must not regress LCP on `/catalog/` (island is the LCP element).
 
 ## 9. Non-goals
 
-No IA changes (routes, sidebar order, URL scheme all stay). No new features
+Routes, sidebar order and the URL scheme all stay. **Changed 2026-12-26:** the
+menu around them is now five destinations (Start, Learn, Catalog, Check, Build),
+and each page shows only its own destination's part of the sidebar. See
+`docs/superpowers/specs/2026-12-26-sister-site-redesign-design.md`. No new features
 beyond the approved BACKLOG.md. No body-font purchase/addition for Latin. No
 dark/light re-theming (both themes already tokenized). No console i18n. No
 touching hand-authored catalog entries (catalog overview) or any

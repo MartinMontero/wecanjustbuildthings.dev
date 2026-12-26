@@ -105,6 +105,13 @@ function Proof-Handoff {
   return "2 handoff test files report fail 0; spec/handoff/schema/aiw.handoff-1.0.schema.json exists"
 }
 
+function Proof-MenuHome {
+  $t = Invoke-Cli 'node' @('--import', 'tsx', '--test',
+    'src/lib/nav-sections.test.ts', 'src/components/home/strings.test.ts')
+  if ($t.Code -ne 0 -or $t.Out -notmatch 'fail 0') { throw "menu and Home tests: exit $($t.Code)" }
+  return "nav-sections.test.ts and home/strings.test.ts report fail 0"
+}
+
 function Proof-Skills {
   $r = Invoke-Cli 'npm' @('run', '--silent', 'enforce:skills')
   if ($r.Code -ne 0 -or $r.Out -notmatch 'Enforcement passed') { throw "enforce:skills exited $($r.Code)" }
@@ -216,7 +223,7 @@ if ($SelfTest) {
 
 if (-not (Test-Path 'node_modules')) {
   Write-Host 'FAIL  precondition -- node_modules missing; run npm ci first'
-  Write-Host '0/11 subsystems PASS'
+  Write-Host '0/13 subsystems PASS'
   exit 1
 }
 
@@ -232,6 +239,7 @@ Invoke-Proof 'catalog explorer island' ${function:Proof-Explorer}
 Invoke-Proof 'Build Studio island' ${function:Proof-Studio}
 Invoke-Proof 'PolicyChecker island' ${function:Proof-Checker}
 Invoke-Proof 'handoff import' ${function:Proof-Handoff}
+Invoke-Proof 'menu and Home' ${function:Proof-MenuHome}
 
 $total = $script:passCount + $script:failCount
 Write-Host "$($script:passCount)/$total subsystems PASS"

@@ -3,6 +3,23 @@
 All notable changes to wecanjustbuildthings.dev, MVP → v1 (2026-09-07).
 Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 
+## 2026-12-26
+
+### Added
+- **One menu with five destinations** (Start, Learn, Catalog, Check, Build): a
+  side rail on computers and a bottom bar on phones. Every address is unchanged.
+- Language, theme and sign-in in the footer on phones. Home had none of them there.
+
+### Changed
+- **Home** has one promise, one main button and a picture of how you, WeCan and
+  your AI work together. The longer explanations are still there, opened on demand.
+- "Open-source fabrication" is now "Open-source agentic development", in all three
+  languages.
+- The browser checks (`a11y`, `test:e2e`, `audit:mobile`) now also run on Windows.
+
+### Fixed
+- The sign-in panel's Continue button no longer runs off small phone screens.
+
 ## 2026-12-24
 
 ### Added
