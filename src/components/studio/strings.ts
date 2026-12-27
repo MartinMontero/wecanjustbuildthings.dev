@@ -27,7 +27,7 @@ export interface StudioStrings {
   ghChecking: string; copied: string; copyKey: string; artifactsIntro: string; artConstitution: string; artSpec: string; artPkg: string;
   vVerified: string; vUnderReview: string; vBlocked: string;
   // Stage 2 — one start, one path:
-  st1: string; st2: string; st3: string; digits: string; beginHead: string; freshHead: string; freshBody: string; keepHead: string; bringHead: string; bringBody: string; h1: string; fromPlan: string; fromPlanBody: string; problemQ: string; diffQ: string; diffPh: string; tenqLink: string; netGeneral: string; netHelp: string; showExamples: string; nameWhy: string; next1: string; next2: string; back2: string; h2: string; lead2: string; pieceMore: string; instead: string; licenseIs: string; addMore: string; teach: string; ready: string; searchAll: string; bringBack: string; leftOne: string; leftMany: string; replaceHead: string; replaceBody: string; replaceYes: string; keep: string; overHead: string; overBody: string; overYes: string; h3: string; lead3: string; waysLabel: string; zipName: string; zipBrief: string; ghName: string; ghBrief: string; gooseName: string; gooseBrief: string; inside: string;
+  st1: string; st2: string; st3: string; digits: string; beginHead: string; freshHead: string; freshBody: string; keepHead: string; bringHead: string; bringBody: string; h1: string; fromPlan: string; fromPlanBody: string; problemQ: string; diffQ: string; diffPh: string; tenqLink: string; netGeneral: string; netHelp: string; showExamples: string; nameWhy: string; next1: string; next2: string; back2: string; h2: string; lead2: string; pieceMore: string; instead: string; licenseIs: string; addMore: string; teach: string; ready: string; searchAll: string; bringBack: string; allFits: string; leftOne: string; leftMany: string; replaceHead: string; replaceBody: string; replaceYes: string; keep: string; overHead: string; overBody: string; overYes: string; h3: string; lead3: string; waysLabel: string; zipName: string; zipBrief: string; ghName: string; ghBrief: string; gooseName: string; gooseBrief: string; inside: string;
   left: Record<Exclude<SessionLeftOut['status'], 'matched_eligible' | 'reference_only' | 'reasoning_gap'>, string>;
 }
 
@@ -38,7 +38,7 @@ en: {
   why: 'Why does this matter? The real change you want — not just “ship an app.”',
   protocols: 'Which network does it live on?',
   tenq: 'Start with the why. Answer these the way you’d explain the project to a friend — the clearer you are, the better your AI agent builds.',
-  protoHelp: 'A “network” (protocol) is the shared, open rulebook your tool plugs into — owned by no single company. AT Protocol, the network behind Bluesky and Blacksky, is an open social network; pick “general” if it isn’t a social tool.',
+  protoHelp: 'A “network” (protocol) is the shared, open rulebook your tool plugs into — owned by no single company. AT Protocol, the network behind Bluesky and Blacksky, is an open social network; pick “Not a social tool” if that fits yours better.',
   bpConnects: 'How it fits in:', bpReceipt: 'License verified at commit', bpSeeded: 'From the catalog', bpAddedByYou: 'Added by you',
   bpRemove: 'Remove', bpKeep: 'Add back', 
   bpEmpty: 'Tell me what you want to build first — go back and describe it in a sentence or two.',
@@ -91,7 +91,7 @@ en: {
   lead2: 'A small set of tools picked for what you described. Keep it as it is, or change any piece. Every option passed our policy screening, and its label shows whether its license is verified or still under review.',
   pieceMore: 'Details and other options', instead: 'Use this instead:', licenseIs: 'License:', addMore: 'Add more, if you want to',
   teach: 'Teach your AI a method only you know', ready: 'Drop in a ready-made skill', searchAll: 'Search the full catalog',
-  bringBack: 'Bring back your agent’s suggestions', leftOne: '1 piece of your plan did not carry over',
+  allFits: 'How it all comes together', bringBack: 'Bring back your agent’s suggestions', leftOne: '1 piece of your plan did not carry over',
   leftMany: '{n} pieces of your plan did not carry over',
   left: { blocked: 'blocked by the policy', unmatched_dependency: 'not in the catalog, needs a person to review it', rule_conflict: 'breaks a rule you set', matched_advisory: 'has a warning you did not accept', matched_under_review: 'review not finished, and you did not accept that', unchecked: 'could not be checked' },
   replaceHead: 'Replace your current project?',
@@ -107,7 +107,7 @@ es: {
   why: '¿Por qué importa? El cambio real que buscas — no solo “lanzar una app.”',
   protocols: '¿En qué red vive?',
   tenq: 'Empieza por el porqué. Responde como si le explicaras el proyecto a un amigo — cuanto más claro seas, mejor construye tu agente de IA.',
-  protoHelp: 'Una “red” (protocolo) es el reglamento abierto y compartido al que se conecta tu herramienta — sin dueño único. AT Protocol, la red detrás de Bluesky y Blacksky, es una red social abierta; elige “general” si no es una herramienta social.',
+  protoHelp: 'Una “red” (protocolo) es el reglamento abierto y compartido al que se conecta tu herramienta — sin dueño único. AT Protocol, la red detrás de Bluesky y Blacksky, es una red social abierta; si no lo es, elige “No es una herramienta social”.',
   bpConnects: 'Cómo encaja:', bpReceipt: 'Licencia verificada en el commit', bpSeeded: 'Del catálogo', bpAddedByYou: 'Añadido por ti',
   bpRemove: 'Quitar', bpKeep: 'Volver a añadir', 
   bpEmpty: 'Primero dime qué quieres construir — vuelve y descríbelo en una o dos frases.',
@@ -161,7 +161,7 @@ es: {
   lead2: 'Un conjunto pequeño de herramientas elegidas para lo que describiste. Déjalo así, o cambia cualquier pieza. Cada opción pasó nuestro filtro de política, y su etiqueta indica si su licencia está verificada o sigue en revisión.',
   pieceMore: 'Detalles y otras opciones', instead: 'Usar esta en su lugar:', licenseIs: 'Licencia:', addMore: 'Añade más, si quieres',
   teach: 'Enseña a tu IA un método que solo tú conoces', ready: 'Agrega una habilidad lista para usar', searchAll: 'Busca en todo el catálogo',
-  bringBack: 'Trae las sugerencias de tu agente', leftOne: '1 pieza de tu plan no pasó', leftMany: '{n} piezas de tu plan no pasaron',
+  allFits: 'Cómo se une todo', bringBack: 'Trae las sugerencias de tu agente', leftOne: '1 pieza de tu plan no se incluyó', leftMany: '{n} piezas de tu plan no se incluyeron',
   left: { blocked: 'bloqueada por la política', unmatched_dependency: 'no está en el catálogo, una persona debe revisarla', rule_conflict: 'rompe una regla que tú pusiste', matched_advisory: 'tiene una advertencia que no aceptaste', matched_under_review: 'revisión sin terminar, y no la aceptaste así', unchecked: 'no se pudo revisar' },
   replaceHead: '¿Reemplazar tu proyecto actual?',
   replaceBody: 'Las palabras, herramientas y habilidades que tienes ahora se borrarán de este dispositivo y se usará este plan.',
@@ -177,7 +177,7 @@ ar: {
   why: 'لماذا يهمّ هذا؟ التغيير الحقيقي الذي تريده — وليس مجرد «إطلاق تطبيق».',
   protocols: 'على أي شبكة يعمل؟',
   tenq: 'ابدأ بالـ«لماذا». أجب كأنك تشرح المشروع لصديق — كلما كنت أوضح، بنى وكيل الذكاء الاصطناعي بشكل أفضل.',
-  protoHelp: 'الـ«شبكة» (البروتوكول) هي القواعد المفتوحة المشتركة التي تتصل بها أداتك — لا يملكها طرف واحد. AT Protocol، الشبكة التي يقوم عليها Bluesky وBlacksky، شبكة اجتماعية مفتوحة؛ اختر «general» إن لم تكن أداة اجتماعية.',
+  protoHelp: 'الـ«شبكة» (البروتوكول) هي القواعد المفتوحة المشتركة التي تتصل بها أداتك — لا يملكها طرف واحد. AT Protocol، الشبكة التي يقوم عليها Bluesky وBlacksky، شبكة اجتماعية مفتوحة؛ وإلا فاختر «ليست أداة اجتماعية».',
   bpConnects: 'كيف تتكامل:', bpReceipt: 'الترخيص مُتحقَّق عند الـcommit', bpSeeded: 'من الكتالوج', bpAddedByYou: 'أضفته أنت',
   bpRemove: 'إزالة', bpKeep: 'إعادة الإضافة', 
   bpEmpty: 'أخبرني أولاً بما تريد بناءه — ارجع وصِفه في جملة أو جملتين.',
@@ -227,7 +227,7 @@ ar: {
   next1: 'اعرض مخططي', next2: 'ابنِه', back2: 'رجوع', h2: 'مخططك',
   lead2: 'مجموعة صغيرة من الأدوات اختيرت لما وصفته. اتركها كما هي، أو غيّر أي قطعة. اجتاز كل خيار فحص السياسة لدينا، وتوضّح علامته هل ترخيصه مُتحقَّق أم ما زال قيد المراجعة.',
   pieceMore: 'التفاصيل وخيارات أخرى', instead: 'استخدم هذه بدلاً منها:', licenseIs: 'الترخيص:', addMore: 'أضِف المزيد إن أردت',
-  teach: 'علّم وكيلك طريقة تعرفها أنت وحدك', ready: 'أضِف مهارة جاهزة', searchAll: 'ابحث في الكتالوج كاملاً', bringBack: 'أحضِر اقتراحات وكيلك',
+  teach: 'علّم وكيلك طريقة تعرفها أنت وحدك', ready: 'أضِف مهارة جاهزة', searchAll: 'ابحث في الكتالوج كاملاً', allFits: 'كيف يتكامل كل شيء', bringBack: 'أحضِر اقتراحات وكيلك',
   leftOne: 'قطعة واحدة من خطتك لم تنتقل', leftMany: 'عدد قطع خطتك التي لم تنتقل: {n}',
   left: { blocked: 'تحظرها السياسة', unmatched_dependency: 'ليست في الكتالوج، ويجب أن يراجعها شخص', rule_conflict: 'تخالف قاعدة وضعتها', matched_advisory: 'عليها تحذير لم تقبله', matched_under_review: 'المراجعة لم تكتمل، ولم تقبل ذلك', unchecked: 'تعذّر فحصها' },
   replaceHead: 'هل تستبدل مشروعك الحالي؟',

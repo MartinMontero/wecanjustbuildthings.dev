@@ -297,7 +297,7 @@ export function isStarted(s: BuildSession): boolean {
   const i = s.intent;
   return Boolean(
     i.projectName.trim() || i.problem.trim() || i.goal.trim() || i.success.trim() ||
-    s.adjustments.extra.length || s.skills.length || s.plan,
+    s.adjustments.extra.length || s.adjustments.removed.length || Object.keys(s.adjustments.swaps).length || s.skills.length || s.plan,
   );
 }
 

@@ -99,3 +99,13 @@ export function receiptLine(r: ReceiptFacts, style: 'markdown' | 'plain'): strin
   if (style === 'markdown' && r.licenseUrl) return ` — [${label}](${r.licenseUrl})`;
   return ` — ${label}`;
 }
+
+/** Names as the Studio uses them, by catalog page address. The Studio tells tools
+ *  apart by name, so where two entries share one, the later says which language it
+ *  is for: "atproto" and "atproto (dart)". An npm name is never altered, because it
+ *  goes into package.json. */
+export function uniqueNames(items: { name: string; url: string; ecosystem?: string | null }[]): Map<string, string> {
+  const owner = new Map<string, string>();
+  for (const it of items) if (!owner.has(it.name) || it.ecosystem === 'js') owner.set(it.name, it.url);
+  return new Map(items.map((it) => [it.url, owner.get(it.name) === it.url ? it.name : `${it.name} (${it.ecosystem ?? it.url})`]));
+}

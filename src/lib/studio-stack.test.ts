@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { eligibleForStack, autoPickable, advisoryRank, pinnedDependencies, receiptLine, hasVerifiedReceipt } from './studio-stack.ts';
+import { eligibleForStack, autoPickable, advisoryRank, pinnedDependencies, receiptLine, hasVerifiedReceipt, uniqueNames } from './studio-stack.ts';
 
 test('pinnedDependencies pins to each entry\'s recorded version, not "latest" (#3)', () => {
   const deps = [
@@ -152,4 +152,11 @@ test('only a finished review with a recorded commit counts as a verified licence
 test('receiptLine never says verified for a tool still under review', () => {
   const r = { license: 'MIT', commit: 'abc1234def', licenseUrl: 'https://example.org/LICENSE', verification: 'under_review' };
   for (const style of ['markdown', 'plain'] as const) assert.equal(receiptLine(r, style), ' — license MIT (verification pending)');
+});
+
+test('uniqueNames tells same-named entries apart, and leaves an npm name alone', () => {
+  const names = uniqueNames([
+    { name: 'a', url: '/1', ecosystem: 'dart' }, { name: 'a', url: '/2', ecosystem: 'js' }, { name: 'b', url: '/3', ecosystem: 'py' },
+  ]);
+  assert.deepEqual([...names], [['/1', 'a (dart)'], ['/2', 'a'], ['/3', 'b']]);
 });

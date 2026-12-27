@@ -6,7 +6,7 @@
   import type { ExcludedOrg, Ecosystem } from '../../enforcement/types.ts';
   import { detectSignals, pickQuestions, reflect, reflectFromResponse, type ConstraintId } from '../lib/mentor-engine.ts';
   import { chemistry, partnersOf } from '../lib/chemistry.ts';
-  import { eligibleForStack, advisoryRank, autoPickable, pinnedDependencies, receiptLine, hasVerifiedReceipt } from '../lib/studio-stack.ts';
+  import { eligibleForStack, advisoryRank, autoPickable, pinnedDependencies, receiptLine, hasVerifiedReceipt, uniqueNames } from '../lib/studio-stack.ts';
   import { slugifySkill, skillToMd, type DraftSkill } from '../lib/skill-doc.ts';
   import { mentorPersonaSkill } from '../lib/mentor-persona.ts';
   import { buildGooseRecipe, recipeToYaml, skillToSubRecipe, skillSubRecipePath, type ExtensionAllowlist } from '../lib/goose-recipe.ts';
@@ -31,6 +31,7 @@
   // ---------- i18n ----------
   const t = $derived(STR[lang]);
   const rtl = $derived(lang === 'ar');
+  const home = $derived(lang === 'en' ? '' : `/${lang}`);
 
   // Interpolated/derived labels (house pattern — cf. CatalogExplorer's usedIn):
   // word order differs per locale, so these are functions, not flat keys.
@@ -81,6 +82,8 @@
     atproto: ['@atproto/api', '@atcute/client'],
   };
 
+  let restoredReflection: SessionMentorReflection | null = null;
+
   onMount(async () => {
     // Resume the persisted build session (the connective tissue): restore the
     // builder's intent + blueprint edits across reloads, and pick up a tool
@@ -88,7 +91,6 @@
     // Done BEFORE the catalog fetch so a late-resolving await can never clobber
     // restored input, and before the builder can type. The persistence $effect
     // stays inert until `loading` flips false, so this hydration is not echoed.
-    let restoredReflection: SessionMentorReflection | null = null;
     if (hasSession()) {
       const s = loadSession();
       if (s.intent.projectName) projectName = s.intent.projectName;
@@ -117,13 +119,16 @@
       plan = s.plan ?? null;
       if (isStarted(s)) { step = Math.min(s.movement, 3) as 1 | 2 | 3; view = 'steps'; }
     }
-    openFromAddress();
-    window.addEventListener('hashchange', openFromAddress);
+    openFromSearch();
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
 
     // Only fully verified tool entries are eligible for a generated stack (#4):
     // the catalog shows under_review / blocked / dataset entries, but the Studio
     // must never fold those into a stack it calls verified + policy-clean.
-    try { const res = await fetch('/catalog.json'); items = (await res.json()).filter((i: Item & { kind?: string }) => eligibleForStack(i)); } catch { /* offline */ }
+    try { const res = await fetch('/catalog.json'); const all: (Item & { kind?: string })[] = await res.json();
+      const names = uniqueNames(all);
+      items = all.filter(eligibleForStack).map((i) => ({ ...i, name: names.get(i.url) ?? i.name })); } catch { /* offline */ }
     // Load the same excluded-org policy the dependency checker uses, so the
     // Studio can re-verify its own assembled stack in-browser (Movement 4).
     try { const pr = await fetch('/policy.json'); policyOrgs = (await pr.json()).orgs ?? []; } catch { /* offline: stack stays unverified in-browser, flow still works */ }
@@ -139,11 +144,13 @@
       aiReflected = aiProposals.length > 0;
     }
     loading = false;
+    // Saving starts now, so a reload no longer needs the tool in the address.
+    if (new URLSearchParams(location.search).has('seed')) cleanAddress();
   });
 
   /** Links that open the Studio at a certain place. Read before the catalog loads,
    *  so nothing the builder does in the meantime is overwritten. */
-  function openFromAddress() {
+  function openFromSearch() {
     const params = new URLSearchParams(location.search);
     const gh = params.get('gh');
     if (gh === 'connected' || gh === 'error' || gh === 'unconfigured') {
@@ -153,18 +160,21 @@
       else ghConfigured = false;
     }
     // "Build with this" in the Catalog lands here as ?seed=<tool>: add the tool,
-    // open at the blueprint, and clean the address.
+    // and open at the blueprint. The address is cleaned once the tool is saved.
     const seed = params.get('seed');
     if (seed) {
       extra = new Set(extra).add(seed);
       seededTool = seed; step = 2; view = 'steps';
-      history.replaceState(null, '', location.pathname);
     }
+  }
+  function openFromHash() {
     if (planImport && location.hash === '#handoff-head') {
       view = 'plan';
       history.replaceState(null, '', location.pathname + location.search);
     }
   }
+
+  function cleanAddress() { if (location.search) history.replaceState(null, '', location.pathname); }
 
   // Persist intent + blueprint edits to the build session on every change, so
   // the builder's progress survives reloads and travels to the other movements.
@@ -342,18 +352,21 @@
     protocols = new Set(['atproto']); swaps = {}; removed = new Set(); extra = new Set();
     seededTool = null; mentorAnswers = {}; authoredSkills = []; customSkills = {}; sessionExtensions = [];
     aiProposals = []; aiApplied = new Set(); aiReflected = false; aiError = ''; agentResponse = '';
-    handoff = 'zip'; step = 1; plan = null; ghResult = '';
+    handoff = 'zip'; step = 1; plan = null; ghResult = ''; restoredReflection = null;
+    addQuery = ''; skName = ''; skDesc = ''; skSteps = ''; skSource = '';
     // Files kept for a GitHub sign-in belong to the project that was just cleared.
     try { sessionStorage.removeItem('wcb_files'); sessionStorage.removeItem('wcb_slug'); } catch { /* storage off */ }
-    if (location.search) history.replaceState(null, '', location.pathname);
+    cleanAddress();
   }
 
   // ---------- moving between screens ----------
-  const started = $derived(Boolean(problem.trim() || projectName.trim() || goal.trim() || success.trim() || extra.size || authoredSkills.length || plan));
+  const started = $derived(Boolean(problem.trim() || projectName.trim() || goal.trim() || success.trim() || extra.size || removed.size || Object.keys(swaps).length || authoredSkills.length || Object.keys(customSkills).length || plan));
   let root = $state<HTMLElement | null>(null);
   /** Show the new screen from its top and tell screen readers what it is. */
   async function show(v: typeof view, n: 1 | 2 | 3 = step) {
     view = v; step = n; ask = null;
+    // ?gh= says "open step 3". Once the builder moves on, a reload must not.
+    if (v !== 'steps' || n !== 3) { if (!loading) cleanAddress(); }
     await tick();
     root?.scrollIntoView({ block: 'start' });
     root?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
@@ -364,7 +377,10 @@
     root?.querySelector<HTMLElement>('.ask h3')?.focus();
   }
   function takePlan(p: CarriedPlan) {
-    if (started && ask?.kind !== 'replace') { askFirst({ kind: 'replace', plan: p }); return; }
+    if (started) askFirst({ kind: 'replace', plan: p });
+    else usePlan(p);
+  }
+  function usePlan(p: CarriedPlan) {
     clearAll();
     ({ projectName, problem, goal, success } = p.intent);
     extra = new Set(p.tools);
@@ -372,8 +388,14 @@
     show('steps', 1);
   }
   function answerYes() {
-    if (ask?.kind === 'replace') takePlan(ask.plan);
+    if (ask?.kind === 'replace') usePlan(ask.plan);
     else { clearAll(); show(planImport ? 'begin' : 'steps', 1); }
+  }
+  async function answerKeep() {
+    if (ask?.kind === 'replace') { show('steps'); return; }
+    ask = null;
+    await tick();
+    root?.querySelector<HTMLElement>('.start-over')?.focus();
   }
   const leftHead = $derived(plan ? (plan.leftOut.length === 1 ? t.leftOne : t.leftMany.replace('{n}', plan.leftOut.length.toLocaleString(lang))) : '');
   const leftWhy = (s: string) => (t.left as Record<string, string>)[s] ?? t.left.unchecked;
@@ -817,7 +839,7 @@ manuals with the knowledge-to-skills-pipeline).
       <h3 id="ask-head" tabindex="-1">{head}</h3>
       <p>{body}</p>
       <div class="row">
-        <button type="button" class="btn btn--secondary keep" onclick={() => (ask?.kind === 'replace' ? show('steps') : (ask = null))}>{t.keep}</button>
+        <button type="button" class="btn btn--secondary keep" onclick={answerKeep}>{t.keep}</button>
         <button type="button" class="btn btn--secondary yes" onclick={answerYes}>{yes}</button>
       </div>
     </div>
@@ -849,14 +871,14 @@ manuals with the knowledge-to-skills-pipeline).
       <button type="button" class="choice" id="handoff-head" onclick={() => show('plan')}><strong>{t.bringHead}</strong><span>{t.bringBody}</span></button>
     </div>
   {:else if view === 'plan'}
-    <HandoffImport {lang} oncarry={takePlan} onback={() => show(started ? 'steps' : 'begin')} />
+    <HandoffImport {lang} oncarry={takePlan} onedit={() => (ask = null)} onback={() => show(started ? 'steps' : 'begin')} />
     {#if ask?.kind === 'replace'}{@render question(t.replaceHead, t.replaceBody, t.replaceYes)}{/if}
   {:else if step === 1}
     <h2 tabindex="-1">{t.h1}</h2>
     {#if plan}
       <p class="from-plan"><strong>{t.fromPlan}</strong> {t.fromPlanBody}</p>
     {:else}
-      <p class="hint">{t.tenq} <a href="/method/ten-questions/">{t.tenqLink}</a></p>
+      <p class="hint">{t.tenq} <a href={`${home}/method/ten-questions/`}>{t.tenqLink}</a></p>
     {/if}
     <label class="field"><span>{t.problemQ}</span><textarea id="studio-problem" bind:value={problem} use:grow={problem} rows="3" placeholder={t.problemPh}></textarea></label>
     <label class="field"><span>{t.diffQ}</span><textarea id="studio-success" bind:value={success} use:grow={success} rows="2" placeholder={t.diffPh}></textarea></label>
@@ -897,7 +919,7 @@ manuals with the knowledge-to-skills-pipeline).
       <details open={!!plan}>
         <summary>{t.nameWhy}</summary>
         <div class="fold">
-          <label class="field"><span>{t.name}</span><input id="studio-name" bind:value={projectName} placeholder={t.namePh} /></label>
+          <label class="field"><span>{t.name}</span><textarea id="studio-name" bind:value={projectName} use:grow={projectName} oninput={() => (projectName = projectName.replace(/\s*\n\s*/g, ' '))} rows="1" placeholder={t.namePh}></textarea></label>
           <label class="field"><span>{t.why}</span><textarea id="studio-goal" bind:value={goal} use:grow={goal} rows="2"></textarea></label>
         </div>
       </details>
@@ -976,6 +998,11 @@ manuals with the knowledge-to-skills-pipeline).
       </div>
     {/if}
 
+    <details class="all-fits">
+      <summary>{t.allFits}</summary>
+      <p class="fold">{#each [...blueprint.filter((p) => !removed.has(p.capId)).map((p) => ({ item: p.item, role: p.role })), ...extraItems.map((item) => ({ item, role: t.bpAddedByYou }))] as p, i (p.item.name)}{i > 0 ? (rtl ? ' ← ' : ' → ') : ''}<span><a href={p.item.url}><bdi>{p.item.name}</bdi></a> ({p.role.toLowerCase()})</span>{/each}</p>
+    </details>
+
     <div class="folds">
       <h3>{t.addMore}</h3>
       <details class="skill-capture">
@@ -1013,7 +1040,7 @@ manuals with the knowledge-to-skills-pipeline).
               </li>
             {/each}
           </ul>
-          <p><a href="/guides/knowledge-to-skills/">{t.skillsHint}</a></p>
+          <p><a href={`${home}/guides/knowledge-to-skills/`}>{t.skillsHint}</a></p>
         </div>
       </details>
       <details class="advanced">
@@ -1084,7 +1111,7 @@ manuals with the knowledge-to-skills-pipeline).
       {:else if handoff === 'github'}
         {#if ghConfigured === null}<p class="hint">{t.ghChecking}</p><div class="row">{@render copyPrompt()}</div>
         {:else if !ghConfigured}
-          <p>{t.ghNotReady} <a href="/guides/connect-github/">{t.ghGuide}</a></p>
+          <p>{t.ghNotReady} <a href={`${home}/guides/connect-github/`}>{t.ghGuide}</a></p>
           <div class="row"><button type="button" class="btn btn--primary" onclick={downloadZip}>{t.dlzip}</button>{@render copyPrompt()}</div>
         {:else if ghResult.startsWith('created:')}
           <p role="status">{t.ghSuccess} <a href={ghResult.slice(8)}>{ghResult.slice(8)}</a></p>
@@ -1095,7 +1122,7 @@ manuals with the knowledge-to-skills-pipeline).
             {:else}<button type="button" class="btn btn--primary" onclick={ghConnect}>{t.ghConnectBtn}</button>{/if}
             {@render copyPrompt()}
           </div>
-          <p class="hint"><a href="/guides/connect-github/">{t.ghGuide}</a></p>
+          <p class="hint"><a href={`${home}/guides/connect-github/`}>{t.ghGuide}</a></p>
         {/if}
         {#if ghResult.startsWith('error:')}<p class="err" role="alert">{ghResult.slice(6)}</p>{/if}
       {:else}
@@ -1128,7 +1155,7 @@ manuals with the knowledge-to-skills-pipeline).
           <div class="row"><button type="button" class="btn btn--primary" onclick={() => blobDownload(`${slug}.goose-recipe.yaml`, gooseRecipe, 'text/yaml')}>{t.gooseDl}</button>{@render command()}{@render copyPrompt()}</div>
           <pre dir="ltr"><code>goose run --recipe {slug}.goose-recipe.yaml</code></pre>
         {/if}
-        <p class="hint">{t.gooseDesc} <a href="/guides/get-started-with-goose/">{t.runLocal}</a></p>
+        <p class="hint">{t.gooseDesc} <a href={`${home}/guides/get-started-with-goose/`}>{t.runLocal}</a></p>
       {/if}
 
       <details class="inside">
@@ -1143,7 +1170,7 @@ manuals with the knowledge-to-skills-pipeline).
           {@render artifact(t.artPkg, 'pkg', packageJson)}
         </div>
       </details>
-      <p class="hint"><a href="/guides/knowledge-to-skills/">{t.skillsHint}</a></p>
+      <p class="hint"><a href={`${home}/guides/knowledge-to-skills/`}>{t.skillsHint}</a></p>
     {/if}
     <div class="nav"><button type="button" class="btn btn--text" onclick={() => show('steps', 2)}>{t.back2}</button></div>
   {/if}

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parseHandoff, type Handoff } from './schema.ts';
 import { reconcile, type CatalogItem } from './reconcile.ts';
 import { carryPlan } from './carry.ts';
+import { uniqueNames } from '../studio-stack.ts';
 
 const brief = (file: string): Handoff => {
   const r = parseHandoff(readFileSync(fileURLToPath(new URL(`../../../spec/handoff/fixtures/${file}`, import.meta.url)), 'utf8'));
@@ -90,4 +91,28 @@ test('the name is one line, and characters that hide or reorder text are removed
   const c = carry(h);
   assert.equal(c.intent.projectName, 'A ## B');
   assert.equal(c.intent.problem, 'xyz\nsecond line');
+});
+
+test('no invisible character survives, but joiners that spell words do', () => {
+  const h = brief('valid-minimal.json');
+  const hidden = [0xad, 0x34f, 0x61c, 0x115f, 0x180e, 0x200b, 0x200c, 0x200d, 0x200e, 0x200f, 0x2028, 0x2061, 0x2064, 0x206a, 0x2800, 0x3164, 0xfe00, 0xfe0f, 0xffa0, 0xfff9, 0xe0041, 0xe0100];
+  h.project = { ...h.project, goal: hidden.map((c) => `a${String.fromCodePoint(c)}b`).join('') };
+  assert.equal(carry(h).intent.problem, 'ab'.repeat(hidden.length));
+  // Persian "I want" needs a zero-width non-joiner between its letters. One, not a run of them.
+  const word = '\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645';
+  h.project = { ...h.project, goal: word };
+  assert.equal(carry(h).intent.problem, word);
+  h.project = { ...h.project, goal: word.replace('\u200C', '\u200C\u200D\u200C') };
+  assert.equal(carry(h).intent.problem, word.replace('\u200C', ''));
+});
+
+test('a tool that shares its name with another carries under its own name', () => {
+  const h = brief('valid-mixed-statuses.json');
+  const py = { ...CATALOG[0]!, name: 'same', ecosystem: 'py' };
+  const dart = { ...CATALOG[2]!, name: 'same', ecosystem: 'dart' };
+  const catalog = [py, dart, CATALOG[1]!, CATALOG[3]!, CATALOG[4]!];
+  const names = uniqueNames(catalog);
+  const at = (ack: string[]) => carryPlan(h, reconcile({ handoff: h, catalog, policy: POLICY, acknowledged: new Set(ack) }), names).tools;
+  assert.deepEqual(at([]), ['same']);
+  assert.deepEqual(at(['review-tool']), ['same', 'same (dart)']);
 });

@@ -21,11 +21,13 @@
   import { parseHandoff, HANDOFF_LIMITS, type Handoff } from '../lib/handoff/schema.ts';
   import { reconcile, type CatalogItem, type ReconciliationReport, type PieceRow, STATUS_ORDER } from '../lib/handoff/reconcile.ts';
   import { carries, carryPlan, type CarriedPlan } from '../lib/handoff/carry.ts';
+  import { uniqueNames } from '../lib/studio-stack.ts';
   import { IMPORT_STR, type Outcome } from './studio/import-strings.ts';
   import type { Lang } from './studio/strings.ts';
   import type { ExcludedOrg, ProviderSignals } from '../../enforcement/types.ts';
 
-  let { lang, oncarry, onback }: { lang: Lang; oncarry: (plan: CarriedPlan) => void; onback: () => void } = $props();
+  /** onedit: the plan on screen changed, so any question about the old one is void. */
+  let { lang, oncarry, onedit, onback }: { lang: Lang; oncarry: (plan: CarriedPlan) => void; onedit: () => void; onback: () => void } = $props();
   const t = $derived(IMPORT_STR[lang]);
   const num = (n: number) => n.toLocaleString(lang);
 
@@ -55,6 +57,7 @@
   }
 
   async function onFile(e: Event) {
+    onedit();
     const file = (e.currentTarget as HTMLInputElement).files?.[0];
     errors = []; tooBig = false; report = null; handoff = null; unknownFields = []; acknowledged = new Set();
     if (!file) return;
@@ -75,6 +78,7 @@
   }
 
   function toggleAck(id: string, on: boolean) {
+    onedit();
     const next = new Set(acknowledged);
     if (on) next.add(id); else next.delete(id);
     acknowledged = next;
@@ -82,6 +86,7 @@
   }
 
   async function reset() {
+    onedit();
     report = null; handoff = null; errors = []; tooBig = false; unknownFields = []; acknowledged = new Set();
     await tick(); // the file picker mounts again once the report is cleared
     if (input) { input.value = ''; input.focus(); }
@@ -242,12 +247,12 @@
         <p class="meta">{t.checkedAgainst(num(report.catalog.entries), report.policy.generated_at?.slice(0, 10) ?? null)}</p>
       </div>
     </details>
-    <div><button type="button" class="btn btn--text" onclick={reset}>{t.again}</button></div>
+    <div><button type="button" class="btn btn--text again" onclick={reset}>{t.again}</button></div>
   {/if}
 
   <div class="nav">
     <button type="button" class="btn btn--text" onclick={onback}>{t.back}</button>
-    {#if report && handoff}<button type="button" class="btn btn--primary" onclick={() => oncarry(carryPlan(handoff!, report!))}>{t.carryOn}</button>{/if}
+    {#if report && handoff}<button type="button" class="btn btn--primary" onclick={() => oncarry(carryPlan(handoff!, report!, uniqueNames(sources?.catalog ?? [])))}>{t.carryOn}</button>{/if}
   </div>
 </section>
 
