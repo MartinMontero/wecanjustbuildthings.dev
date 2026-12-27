@@ -8,7 +8,9 @@ sidebar:
   label: Build Studio
 ---
 
-import BuildStudio from '../../../components/BuildStudio.svelte';
+import BuildPage from '../../../components/BuildPage.astro';
+
+<BuildPage>
 
 أخبر الـ Studio بما تبنيه. يختار من الفهرس مجموعة صغيرة من الأدوات —
 لا شيء منها مملوك لـ Meta أو OpenAI أو xAI، وكلٌّ منها يحمل علامة «موثّق» أو «قيد المراجعة» — ثم يسلّمك كل ما يحتاجه وكيل الذكاء
@@ -16,4 +18,4 @@ import BuildStudio from '../../../components/BuildStudio.svelte';
 و**محفّزًا** جاهزًا للّصق، و**مستودع بداية يمكنك تنزيله**، موصولًا بالفحوص
 نفسها التي تجري في CI.
 
-<BuildStudio client:load lang="ar" />
+</BuildPage>

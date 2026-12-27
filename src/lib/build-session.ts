@@ -74,7 +74,8 @@ export interface SessionMentorReflection {
 /** A piece of a Workbench plan that did not make it into the build, and why. */
 export interface SessionLeftOut {
   title: string;
-  status: ReconcileStatus;
+  /** 'unchecked': the policy or the catalog did not load, so nobody can say more. */
+  status: ReconcileStatus | 'unchecked';
 }
 
 export interface BuildSession {
@@ -197,7 +198,7 @@ const asExtensions = (v: unknown): SessionExtension[] => {
   return out;
 };
 
-const LEFT_OUT_STATUSES = ['blocked', 'unmatched_dependency', 'rule_conflict', 'matched_advisory', 'matched_under_review', 'matched_eligible'] as const satisfies readonly ReconcileStatus[];
+const LEFT_OUT_STATUSES = ['blocked', 'unmatched_dependency', 'rule_conflict', 'matched_advisory', 'matched_under_review', 'unchecked'] as const satisfies readonly SessionLeftOut['status'][];
 const asPlan = (v: unknown): BuildSession['plan'] => {
   if (!v || typeof v !== 'object') return null;
   const p = v as Record<string, unknown>;
@@ -206,7 +207,7 @@ const asPlan = (v: unknown): BuildSession['plan'] => {
   for (const x of p.leftOut as unknown[]) {
     if (!x || typeof x !== 'object') continue;
     const { title, status } = x as Record<string, unknown>;
-    if (typeof title === 'string' && (LEFT_OUT_STATUSES as readonly unknown[]).includes(status)) leftOut.push({ title, status: status as ReconcileStatus });
+    if (typeof title === 'string' && (LEFT_OUT_STATUSES as readonly unknown[]).includes(status)) leftOut.push({ title, status: status as SessionLeftOut['status'] });
   }
   return { briefId: p.briefId, leftOut };
 };

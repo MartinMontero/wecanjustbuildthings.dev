@@ -37,12 +37,14 @@ export function carries(p: PieceRow, report: ReconciliationReport): boolean {
 export function carryPlan(handoff: Handoff, report: ReconciliationReport): CarriedPlan {
   const tools = new Set<string>();
   const leftOut: SessionLeftOut[] = [];
+  const checked = report.policy.loaded && report.catalog.loaded;
   for (const p of report.pieces) {
     if (p.status === 'reference_only') continue;
     if (carries(p, report)) tools.add(p.match!.name);
-    else leftOut.push({ title: oneLine(p.title), status: p.status });
+    else leftOut.push({ title: oneLine(p.title), status: checked || p.status === 'blocked' ? p.status : 'unchecked' });
   }
-  leftOut.sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
+  const rank = (l: SessionLeftOut) => (l.status === 'unchecked' ? STATUS_ORDER.length : STATUS_ORDER.indexOf(l.status));
+  leftOut.sort((a, b) => rank(a) - rank(b));
   return {
     briefId: handoff.brief_id,
     intent: {

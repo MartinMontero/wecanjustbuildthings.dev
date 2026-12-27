@@ -71,6 +71,13 @@ export interface ReceiptFacts {
   license?: string | null;
   commit?: string | null;
   licenseUrl?: string | null;
+  verification?: string;
+}
+
+/** A licence counts as verified at a commit only when a person finished the
+ *  review. Some entries still under review already have a commit recorded. */
+export function hasVerifiedReceipt(r: ReceiptFacts): boolean {
+  return r.verification === 'verified' && Boolean(r.commit?.trim());
 }
 
 /**
@@ -85,7 +92,7 @@ export interface ReceiptFacts {
 export function receiptLine(r: ReceiptFacts, style: 'markdown' | 'plain'): string {
   const license = r.license?.trim();
   const sha = r.commit?.trim();
-  if (!sha) return license ? ` — license ${license} (verification pending)` : '';
+  if (!sha || !hasVerifiedReceipt(r)) return license ? ` — license ${license} (verification pending)` : '';
   const label = license
     ? `license ${license} verified at ${sha.slice(0, 7)}`
     : `license verified at ${sha.slice(0, 7)}`;

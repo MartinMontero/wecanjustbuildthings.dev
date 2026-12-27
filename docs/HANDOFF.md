@@ -4,17 +4,25 @@ The [AI Research Workbench](https://fire.wecanjustbuildthings.dev) is the hearth
 
 This page covers what WeCan does with a brief. The format itself, `aiw.handoff/1.0`, is defined by the contract in `spec/handoff/` (CC0), which includes its own decision log. That folder is meant to move to its own neutral repository, `MartinMontero/wecan-handoff`; until it does, it is the canonical copy.
 
-## What ships in this slice
+## What it does
 
-Only the check. The import screen reads a brief and shows the reconciliation report. It does not prefill Build Studio, generate a constitution or starter, or write a receipt. Those come after the pilot.
+Build Studio opens with two choices: "Start fresh" or "Bring a plan from the workbench". The second opens a handoff file, shows what WeCan found, and offers "Carry on with this plan". It is in English, Spanish and Arabic.
 
-The screen is off by default. It appears at the top of `/build/` only when the site is built with:
+What carries over (`src/lib/handoff/carry.ts`):
+
+- **Words.** The project name, goal, reason and what good looks like fill in step 1. The builder reads them there, in full, and can change them. They are told that these words become instructions for their AI. This is rule D10 in the contract's decision log.
+- **Tools.** Only pieces found in the catalog that passed the policy, under their catalog names. A piece with a warning, or still under review, carries only if the builder ticked its box.
+- **Nothing else.** Notes, piece titles, the written plan, open questions and custom rules never reach a generated file.
+
+Pieces that did not carry are listed on steps 2 and 3, with the reason. If the policy or the catalog did not load, no tool carries. If the builder already has a project, WeCan asks before replacing it.
+
+The choice appears only when the site is built with:
 
 ```
 PUBLIC_HANDOFF_IMPORT=on
 ```
 
-Any other value, or no value, renders nothing, and Build Studio is unchanged. To roll back, unset the flag and rebuild. There is no data to migrate. The screen's text is English only; Spanish and Arabic should be added through the translation ledger before the flag is turned on for everyone.
+Any other value, or no value, opens Build Studio at step 1. To roll back, unset the flag and rebuild. There is no data to migrate.
 
 ## What happens to the file
 
@@ -23,7 +31,7 @@ Any other value, or no value, renders nothing, and Build Studio is unchanged. To
 - The file is refused if two pieces share an id. Acknowledgements are recorded by piece id, so a shared id could let one tick acknowledge two pieces.
 - Fields are copied by an allowlist into fresh objects. Fields WeCan does not know are counted and ignored.
 - Every address must be `https`. WeCan shows only the domain and never fetches or links a brief's addresses.
-- All brief text, including notes and the written plan, is shown as text. It is never rendered as markup and never treated as instructions.
+- All brief text, including notes and the written plan, is shown as text. It is never rendered as markup. Only the four fields above can become instructions, and only after the builder has seen them.
 
 ## Reconciliation statuses
 
@@ -58,9 +66,10 @@ These are enforced in `src/lib/handoff/reconcile.ts` and tested in `src/lib/hand
 
 - `src/lib/handoff/schema.ts`: types and the parser.
 - `src/lib/handoff/reconcile.ts`: the reconciler.
-- `src/components/HandoffImport.svelte`: the screen. `src/components/HandoffImportGate.astro` mounts it behind the flag.
+- `src/lib/handoff/carry.ts`: what a checked plan may bring into Build Studio.
+- `src/components/HandoffImport.svelte`: the screen, with its text in `src/components/studio/import-strings.ts`. `src/components/BuildPage.astro` reads the flag.
 - `spec/handoff/`: the contract. Change it here, run `node spec/handoff/scripts/check.mjs`, then copy `schema/`, `fixtures/` and `scripts/validator.mjs` with `validator.d.mts` into the Workbench's `spec/handoff/`.
-- `npm run handoff:test` runs the two handoff test files. `npm run test`, and so `npm run verify:all`, already includes them.
+- `npm run handoff:test` runs the three handoff test files. `npm run test`, and so `npm run verify:all`, already includes them.
 
 ## Compatibility
 

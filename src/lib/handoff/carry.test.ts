@@ -54,6 +54,8 @@ test('no tools carry when the policy or the catalog did not load, but the words 
     const c = carry(h, ['review-tool', 'advisory-tool'], over);
     assert.deepEqual(c.tools, []);
     assert.equal(c.leftOut.length, 7);
+    // "Not in the catalog" would be false here: nothing was looked up. A policy block still stands.
+    assert.ok(c.leftOut.every((l) => l.status === 'unchecked' || l.status === 'blocked'));
     assert.equal(c.intent.problem, h.project.goal);
   }
 });

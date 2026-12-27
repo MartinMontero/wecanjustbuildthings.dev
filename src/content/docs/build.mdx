@@ -8,8 +8,9 @@ sidebar:
   label: Build Studio
 ---
 
-import BuildStudio from '../../components/BuildStudio.svelte';
-import HandoffImportGate from '../../components/HandoffImportGate.astro';
+import BuildPage from '../../components/BuildPage.astro';
+
+<BuildPage>
 
 Tell the Studio what you're building. It picks a small stack of tools from the catalog —
 nothing owned by Meta, OpenAI, or xAI, and each marked verified or under review —
@@ -18,6 +19,4 @@ needs to start: the project's rules (a **constitution**), the plan (a **spec**),
 a ready-to-paste **prompt**, and a **starter repo you can download**, wired to
 the same checks that run in CI.
 
-<HandoffImportGate />
-
-<BuildStudio client:load />
+</BuildPage>
