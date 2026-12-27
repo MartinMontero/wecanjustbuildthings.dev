@@ -8,7 +8,9 @@ sidebar:
   label: Build Studio
 ---
 
-import BuildStudio from '../../../components/BuildStudio.svelte';
+import BuildPage from '../../../components/BuildPage.astro';
+
+<BuildPage>
 
 Dile al Studio qué estás construyendo. Elige del catálogo un conjunto pequeño de
 herramientas — ninguna propiedad de Meta, OpenAI o xAI, y cada una marcada como
@@ -18,4 +20,4 @@ todo lo que un agente de IA necesita para empezar: las reglas del proyecto (la
 pegar y un **repositorio inicial que puedes descargar**, conectado a las mismas
 comprobaciones que corren en CI.
 
-<BuildStudio client:load lang="es" />
+</BuildPage>

@@ -15,9 +15,8 @@ const build = sectionHref('build', lang);
 
 const starts = [
   { ...t.starts.idea, href: build },
-  // Only where the import screen is (see HandoffImportGate.astro), and English
-  // only until that screen is translated (Stage 2).
-  ...(lang === 'en' && import.meta.env.PUBLIC_HANDOFF_IMPORT === 'on' ? [{ ...t.starts.plan, href: `${build}#handoff-head` }] : []),
+  // Only where Build Studio offers it (see BuildPage.astro).
+  ...(import.meta.env.PUBLIC_HANDOFF_IMPORT === 'on' ? [{ ...t.starts.plan, href: `${build}#handoff-head` }] : []),
   { ...t.starts.tool, href: sectionHref('catalog', lang) },
   { ...t.starts.project, href: sectionHref('check', lang) },
 ];

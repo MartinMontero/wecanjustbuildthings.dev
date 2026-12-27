@@ -1,0 +1,32 @@
+/* Shared by Build Studio and the plan check inside it. Buttons are the site's own .btn
+   classes. Not in a layer: the reading styles for long articles would win otherwise. */
+.studio { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); scroll-margin-block-start: 5rem; color: var(--ink); }
+.studio :is(h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; }
+.studio h2 { padding: 0; font-size: clamp(var(--step-3), 1.2rem + 1.4vw, var(--step-5)); line-height: 1.15; color: var(--ink); }
+.studio :is(h2, h3)::before { content: none; }
+.studio h2:focus { outline: none; }
+.studio h3 { padding: 0; border: 0; font-size: var(--step-1); line-height: 1.25; color: var(--ink); }
+.studio p { line-height: 1.6; }
+.studio a:not(.btn) { color: var(--structure); text-decoration: underline; text-underline-offset: 0.15em; }
+.studio .btn { min-block-size: 2.75rem; }
+
+/* Fold-outs: the mark sits beside its label. */
+.studio details, .leave-with { border-block-start: 1px solid var(--edge); }
+.studio details + details { margin-block-start: 0; }
+.studio summary, .leave-with > summary { display: flex; align-items: center; gap: var(--space-xs); min-block-size: 2.75rem; padding: 0; cursor: pointer; font-weight: var(--weight-bold); color: var(--ink); list-style: none; }
+.studio summary::-webkit-details-marker, .leave-with > summary::-webkit-details-marker { display: none; }
+.studio summary::before, .leave-with > summary::before { content: '+' / ''; flex: none; inline-size: 1ch; font-size: 1.2em; color: var(--structure); }
+.studio details[open] > summary::before, .leave-with[open] > summary::before { content: '−' / ''; }
+
+.studio .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); padding-block-start: var(--space-sm); border-block-start: 1px solid var(--edge); }
+.studio .nav > .btn--primary { margin-inline-start: auto; }
+
+.leave-with { margin-block-start: var(--space-md); }
+.leave-with > :not(summary) { margin-block: 0 var(--space-sm); }
+.no-js { border-inline-start: 4px solid var(--warn-edge); padding: var(--space-xs) var(--space-sm); background: var(--verdict-warn-bg); border-radius: var(--radius); }
+
+/* The step's question is the big heading here, so the page's own title steps back. */
+.main-pane:has(.studio) .content-panel h1#_top { margin: 0; font-family: inherit; font-size: var(--step-0); font-weight: var(--weight-bold); line-height: 1.4; color: var(--ink-soft); }
+main:has(.studio) .content-panel:first-child { padding-block: var(--space-sm) 0; border: 0; }
+.main-pane:has(.studio) h1#_top::before { content: none; }
+main:has(.studio) .content-panel + .content-panel { border: 0; padding-block-start: var(--space-sm); }

@@ -5,10 +5,24 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 
 ## 2026-12-27
 
+### Added
+- A plan from the AI Research Workbench now carries on into Build Studio, in English,
+  Spanish and Arabic. Your goal, reason and what good looks like fill in the first step,
+  where you read and change them. Blocked or unchecked pieces never carry over, and the
+  page lists what was left behind.
+
 ### Changed
+- **Build** is one path: Describe, Blueprint, Build it. It opens with "Start fresh" or
+  "Bring a plan", shows less at once, and keeps every warning in view.
+- Build Studio remembers your step after a reload or a change of language, and asks
+  before it clears your project.
 - Build Studio shows "verified" or "under review" beside every tool you can swap in.
 
 ### Fixed
+- Tools still under review no longer show "License verified" in Build Studio or in the
+  starter files.
+- Connecting GitHub from the Spanish or Arabic Build page returns to that language.
+- The GitHub and Goose guides name the Build page's current buttons, in all three languages.
 - Pages no longer say or imply that the whole catalog is verified or license-checked.
   450 of the 2,160 entries are verified; the rest are under review. The Catalog,
   Build and guide pages now say that every entry is screened against the exclusion

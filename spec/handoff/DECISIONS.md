@@ -103,3 +103,11 @@ The Workbench leaves the builder's notes and learning reflections out of the han
 Decided 2026-12-24.
 
 The Workbench export ships first. The WeCan import ships second, behind `PUBLIC_HANDOFF_IMPORT`, which is off unless set to `on`. Turning the import on, or removing the export button, needs no data migration and leaves both products working on their own.
+
+## D10. Text a builder adopts
+
+Decided 2026-12-27.
+
+The project name, goal, reason and definition of success may fill in WeCan's first step. They appear in full, in boxes the builder can edit, with a line saying these words become instructions for their AI. They reach a generated file only after the builder moves on from that step. Characters that hide or reorder text are removed first, so what the builder reads is all there is.
+
+Nothing else from a brief is ever placed in a generated file: not notes, piece titles, the written plan, open questions or custom rules. This is the one exception to the last line of D7, and it exists because the builder has read the words and made them their own.

@@ -38,6 +38,8 @@ speaker's pass for tone and idiom before being considered final:
 - Catalog-status wording, rewritten 2026-12-27 on the About, Security, Build, Catalog,
   Goose, skills, Pie and Start pages and in the Catalog and Build Studio islands: check
   how "screened", "verified" and "under review" read in both languages.
+- Build Studio and its plan check (`src/components/studio/strings.ts`, `import-strings.ts`,
+  `src/components/BuildPage.astro`): new text written 2026-12-27.
 - `index` (home) and `src/components/home/strings.ts`: rewritten 2026-12-26, so
   the earlier review no longer covers them
 - `start/how-it-works`, `start/index`, `start/vs-harness`, `start/quickstart`

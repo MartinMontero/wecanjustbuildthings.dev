@@ -11,6 +11,7 @@ import {
   subscribeSession,
   toggleExtraTool,
   restorableProtocols,
+  isStarted,
   STUDIO_PROTOCOLS,
 } from './build-session.ts';
 
@@ -295,4 +296,27 @@ test('a saved session mixing an unoffered protocol with general restores only ge
 test('restorableProtocols keeps offered values in saved order without duplicates', () => {
   assert.deepEqual(restorableProtocols(['general', 'atproto', 'general', 'x']), ['general', 'atproto']);
   assert.deepEqual([...STUDIO_PROTOCOLS], ['atproto', 'lightning', 'cashu', 'general']);
+});
+
+test('migrate keeps a well-formed plan record and drops anything else', () => {
+  assert.equal(migrate({ v: 1 }).plan, null, 'sessions saved before plans existed still open');
+  const plan = { briefId: 'b1', leftOut: [{ title: 'Map tool', status: 'unmatched_dependency' }] };
+  assert.deepEqual(migrate({ v: 1, plan }).plan, plan);
+  assert.deepEqual(
+    migrate({ v: 1, plan: { briefId: 'b1', leftOut: [{ title: 'x', status: 'matched_fine' }, { title: 3, status: 'blocked' }, null, { title: 'y', status: 'blocked', extra: 1 }] } }).plan,
+    { briefId: 'b1', leftOut: [{ title: 'y', status: 'blocked' }] },
+  );
+  for (const bad of ['x', 7, [], {}, { briefId: 4, leftOut: [] }]) assert.equal(migrate({ v: 1, plan: bad }).plan, null);
+});
+
+test('isStarted is true only when there is work to come back to', () => {
+  const s = defaultSession();
+  assert.equal(isStarted(s), false);
+  assert.equal(isStarted({ ...s, intent: { ...s.intent, protocols: ['atproto'] } }), false, 'the default network is not work');
+  assert.equal(isStarted({ ...s, intent: { ...s.intent, protocols: ['made-up'] } }), false, 'a network the Studio does not offer is not restored');
+  assert.equal(isStarted({ ...s, intent: { ...s.intent, protocols: ['cashu'] } }), true, 'a changed network is work');
+  assert.equal(isStarted({ ...s, intent: { ...s.intent, protocols: ['atproto', 'cashu'] } }), true);
+  assert.equal(isStarted({ ...s, intent: { ...s.intent, problem: 'x' } }), true);
+  assert.equal(isStarted({ ...s, adjustments: { ...s.adjustments, extra: ['openmls'] } }), true);
+  assert.equal(isStarted({ ...s, plan: { briefId: 'b', leftOut: [] } }), true);
 });

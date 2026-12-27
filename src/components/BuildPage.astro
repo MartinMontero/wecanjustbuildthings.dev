@@ -1,0 +1,27 @@
+---
+/**
+ * The Build page's working part. Reads PUBLIC_HANDOFF_IMPORT at build time: with
+ * the setting unset or anything but "on", Build Studio opens at step 1 and never
+ * offers a plan (contract DECISIONS.md D9). Rollback is unsetting it and
+ * rebuilding; there is no data to migrate. The slot is the page's own prose.
+ */
+import BuildStudio from './BuildStudio.svelte';
+import './studio/studio.css';
+import { langOf, sectionHref } from '../lib/nav-sections.ts';
+
+const lang = langOf(Astro.url.pathname);
+const planImport = import.meta.env.PUBLIC_HANDOFF_IMPORT === 'on';
+const T = {
+  en: { leave: 'What you leave with', noJs: 'Build Studio runs in your browser and needs JavaScript. You can still', guides: 'read the guides' },
+  es: { leave: 'Lo que te llevas', noJs: 'Build Studio funciona en tu navegador y necesita JavaScript. Aun así puedes', guides: 'leer las guías' },
+  ar: { leave: 'ما ستخرج به', noJs: 'يعمل Build Studio في متصفحك ويحتاج إلى JavaScript. ما زال بإمكانك', guides: 'قراءة الأدلة' },
+}[lang];
+---
+<div class="build-page not-content">
+  <noscript><p class="no-js">{T.noJs} <a href={sectionHref('learn', lang)}>{T.guides}</a>.</p></noscript>
+  <BuildStudio client:load lang={lang} planImport={planImport} />
+  <details class="leave-with">
+    <summary>{T.leave}</summary>
+    <slot />
+  </details>
+</div>

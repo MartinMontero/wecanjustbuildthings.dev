@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { eligibleForStack, autoPickable, advisoryRank, pinnedDependencies, receiptLine } from './studio-stack.ts';
+import { eligibleForStack, autoPickable, advisoryRank, pinnedDependencies, receiptLine, hasVerifiedReceipt, uniqueNames } from './studio-stack.ts';
 
 test('pinnedDependencies pins to each entry\'s recorded version, not "latest" (#3)', () => {
   const deps = [
@@ -63,14 +63,14 @@ test('advisoryRank orders advisory tools last', () => {
 // ---- Movement 2: receipts travel into the DOWNLOADED artifacts ----
 
 test('receiptLine renders the license-at-commit claim, sha shortened to 7', () => {
-  const r = { license: 'MIT', commit: '58b5ca6f00e30a9d1c9e2b7d', licenseUrl: 'https://x.example/LICENSE' };
+  const r = { license: 'MIT', commit: '58b5ca6f00e30a9d1c9e2b7d', licenseUrl: 'https://x.example/LICENSE', verification: 'verified' };
   assert.equal(receiptLine(r, 'plain'), ' — license MIT verified at 58b5ca6');
   assert.equal(receiptLine(r, 'markdown'), ' — [license MIT verified at 58b5ca6](https://x.example/LICENSE)');
 });
 
 test('receiptLine markdown without a source URL falls back to unlinked text', () => {
   assert.equal(
-    receiptLine({ license: 'MIT', commit: 'abcdef1234' }, 'markdown'),
+    receiptLine({ license: 'MIT', commit: 'abcdef1234', verification: 'verified' }, 'markdown'),
     ' — license MIT verified at abcdef1',
   );
 });
@@ -85,7 +85,7 @@ test('receiptLine never fabricates: no commit → honest pending note (or nothin
 });
 
 test('receiptLine tolerates a missing license on a pinned commit', () => {
-  assert.equal(receiptLine({ commit: '1234567890' }, 'plain'), ' — license verified at 1234567');
+  assert.equal(receiptLine({ commit: '1234567890', verification: 'verified' }, 'plain'), ' — license verified at 1234567');
 });
 
 // ---- Phase 5: an encrypted-messaging stack assembles in Build Studio ----
@@ -140,4 +140,23 @@ test('Build Studio: an atproto secure-messaging intent finds an auto-pickable ML
 test('Build Studio: the connect piece is atproto-tagged', () => {
   assert.equal(CLUSTER.atprotoApi.name, '@atproto/api'); // named by the connect capability
   assert.ok(CLUSTER.atprotoApi.protocols.includes('atproto'));
+});
+
+test('only a finished review with a recorded commit counts as a verified licence', () => {
+  assert.equal(hasVerifiedReceipt({ verification: 'verified', commit: 'abc1234' }), true);
+  assert.equal(hasVerifiedReceipt({ verification: 'under_review', commit: 'abc1234' }), false);
+  assert.equal(hasVerifiedReceipt({ verification: 'verified', commit: null }), false);
+  assert.equal(hasVerifiedReceipt({ commit: 'abc1234' }), false);
+});
+
+test('receiptLine never says verified for a tool still under review', () => {
+  const r = { license: 'MIT', commit: 'abc1234def', licenseUrl: 'https://example.org/LICENSE', verification: 'under_review' };
+  for (const style of ['markdown', 'plain'] as const) assert.equal(receiptLine(r, style), ' — license MIT (verification pending)');
+});
+
+test('uniqueNames tells same-named entries apart, and leaves an npm name alone', () => {
+  const names = uniqueNames([
+    { name: 'a', url: '/1', ecosystem: 'dart' }, { name: 'a', url: '/2', ecosystem: 'js' }, { name: 'b', url: '/3', ecosystem: 'py' },
+  ]);
+  assert.deepEqual([...names], [['/1', 'a (dart)'], ['/2', 'a'], ['/3', 'b']]);
 });

@@ -71,6 +71,13 @@ export interface ReceiptFacts {
   license?: string | null;
   commit?: string | null;
   licenseUrl?: string | null;
+  verification?: string;
+}
+
+/** A licence counts as verified at a commit only when a person finished the
+ *  review. Some entries still under review already have a commit recorded. */
+export function hasVerifiedReceipt(r: ReceiptFacts): boolean {
+  return r.verification === 'verified' && Boolean(r.commit?.trim());
 }
 
 /**
@@ -85,10 +92,20 @@ export interface ReceiptFacts {
 export function receiptLine(r: ReceiptFacts, style: 'markdown' | 'plain'): string {
   const license = r.license?.trim();
   const sha = r.commit?.trim();
-  if (!sha) return license ? ` — license ${license} (verification pending)` : '';
+  if (!sha || !hasVerifiedReceipt(r)) return license ? ` — license ${license} (verification pending)` : '';
   const label = license
     ? `license ${license} verified at ${sha.slice(0, 7)}`
     : `license verified at ${sha.slice(0, 7)}`;
   if (style === 'markdown' && r.licenseUrl) return ` — [${label}](${r.licenseUrl})`;
   return ` — ${label}`;
+}
+
+/** Names as the Studio uses them, by catalog page address. The Studio tells tools
+ *  apart by name, so where two entries share one, the later says which language it
+ *  is for: "atproto" and "atproto (dart)". An npm name is never altered, because it
+ *  goes into package.json. */
+export function uniqueNames(items: { name: string; url: string; ecosystem?: string | null }[]): Map<string, string> {
+  const owner = new Map<string, string>();
+  for (const it of items) if (!owner.has(it.name) || it.ecosystem === 'js') owner.set(it.name, it.url);
+  return new Map(items.map((it) => [it.url, owner.get(it.name) === it.url ? it.name : `${it.name} (${it.ecosystem ?? it.url})`]));
 }
