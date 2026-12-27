@@ -99,6 +99,8 @@
     /* The site menu at 600px and wider, clear of a sideways phone's notch. */
     --rail-inset: env(safe-area-inset-left, 0px);
     --rail-size: calc(6rem + var(--rail-inset));
+    /* The room the same menu takes at the bottom of a phone. */
+    --bar-size: calc(3.75rem + env(safe-area-inset-bottom, 0px));
     --radius-lg: 1rem;      /* 16 */
     --radius-pill: 999px;
 

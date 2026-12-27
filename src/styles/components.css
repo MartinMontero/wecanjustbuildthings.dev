@@ -44,7 +44,9 @@
     header.header .right-group { display: none; }
   }
   @media (max-width: 37.49em) {
-    body { padding-block-end: calc(3.75rem + env(safe-area-inset-bottom)); }
+    body { padding-block-end: var(--bar-size); }
+    /* Scroll focused controls and #links clear of the bar, not behind it. */
+    html { scroll-padding-block-end: calc(var(--bar-size) + var(--space-xs)); }
   }
   @media print {
     body { padding: 0; }

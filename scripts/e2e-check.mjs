@@ -394,6 +394,61 @@ const TESTS = [
     },
   },
   {
+    name: 'Keyboard focus never lands behind the phone bar',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 375, height: 812 } }, async (page) => {
+        for (const path of ['/', '/ar/', '/catalog/']) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          if (path === '/catalog/') await page.locator('.card-build').first().waitFor({ state: 'visible', timeout: 15000 });
+          const hidden = [];
+          for (let i = 0; i < 70; i++) {
+            await page.keyboard.press('Tab');
+            const name = await page.evaluate(() => {
+              const el = document.activeElement;
+              const bar = document.querySelector('nav.wcb-nav');
+              if (!el || el === document.body || bar.contains(el)) return null;
+              const box = el.getBoundingClientRect();
+              return box.height > 0 && box.bottom > bar.getBoundingClientRect().top + 1 && box.height < 400
+                ? (el.textContent || el.id || el.tagName).trim().slice(0, 40)
+                : null;
+            });
+            if (name) hidden.push(name);
+          }
+          assert.deepEqual(hidden, [], `${path}: focused controls sit behind the bar`);
+        }
+      });
+    },
+  },
+  {
+    name: 'The build tray sits above the phone bar',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 375, height: 812 } }, async (page) => {
+        await page.goto(`${BASE}/catalog/`, { waitUntil: 'load' });
+        const add = page.locator('.card-build').first();
+        await add.waitFor({ state: 'visible', timeout: 15000 });
+        await add.click();
+        const tray = await page.locator('.build-tray').boundingBox();
+        const bar = await page.locator('nav.wcb-nav').boundingBox();
+        assert.ok(tray.y + tray.height <= bar.y, `tray ends at ${tray.y + tray.height}, bar starts at ${bar.y}`);
+      });
+    },
+  },
+  {
+    name: 'Build Studio labels the status of every swap option',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/build/`, { waitUntil: 'load' });
+        const step = page.locator('ol.steps li:nth-child(2) button:enabled');
+        await step.waitFor({ timeout: 20000 });
+        await step.click();
+        await page.locator('details.swap').first().waitFor({ state: 'attached' });
+        const options = page.locator('details.swap li');
+        assert.ok((await options.count()) > 0, 'the blueprint offers alternatives');
+        assert.equal(await page.locator('details.swap li .vbadge').count(), await options.count());
+      });
+    },
+  },
+  {
     name: 'Phone visitors can change language and theme, and sign in',
     async run(browser) {
       for (const width of [320, 375]) await withPage(browser, { viewport: { width, height: 700 } }, async (page) => {

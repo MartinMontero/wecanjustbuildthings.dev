@@ -3,6 +3,21 @@
 All notable changes to wecanjustbuildthings.dev, MVP → v1 (2026-09-07).
 Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 
+## 2026-12-27
+
+### Changed
+- Build Studio shows "verified" or "under review" beside every tool you can swap in.
+
+### Fixed
+- Pages no longer say or imply that the whole catalog is verified or license-checked.
+  450 of the 2,160 entries are verified; the rest are under review. The Catalog,
+  Build and guide pages now say that every entry is screened against the exclusion
+  policy and shows its own status, in all three languages. A test keeps it that way.
+- On phones and narrow windows, the Catalog's filters no longer slide over the tools
+  and block "Add to build".
+- On phones, controls reached with a keyboard no longer hide behind the bottom menu,
+  and neither does the Catalog's "in your build" bar.
+
 ## 2026-12-26
 
 ### Added

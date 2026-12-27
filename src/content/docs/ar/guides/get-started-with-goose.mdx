@@ -10,7 +10,7 @@ import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 [Goose](https://block.github.io/goose/) وكيل ذكاء اصطناعي مجاني ومفتوح المصدر يعمل
 على جهازك **أنت** — لذا يمكنه فعلًا إنشاء الملفات وتشغيل الشيفرة، وهو ما لا يستطيعه تطبيق
 الويب. يصدّر [Build Studio](/ar/build/) **وصفة Goose** تهيّئه
-بدستور مشروعك، والحزمة التقنية المُتحقَّق منها، والمقصد.
+بدستور مشروعك، والحزمة التقنية المختارة، والمقصد.
 
 <Aside type="caution" title="أحضِر مزوّدًا مسموحًا به">
 هيّئ Goose بمزوّد نماذج مسموح به، من نوع bring-your-own-key — **Anthropic،
@@ -58,7 +58,7 @@ import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
    ```sh
    goose run --recipe my-app.goose-recipe.yaml
    ```
-3. يقرأ Goose دستور الوصفة ومقصدها، ويستخدم الحزمة التقنية المُتحقَّق منها فقط،
+3. يقرأ Goose دستور الوصفة ومقصدها، ويستخدم الحزمة التقنية التي اخترتها فقط،
    ويبدأ البناء. أبقِ كل تغيير نظيفًا:
    ```sh
    npx tsx ./enforcement/cli.ts all --tree .

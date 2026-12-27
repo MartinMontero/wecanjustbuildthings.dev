@@ -8,7 +8,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, Aside, Code } from '@astrojs/starlight/components';
 
-Esto te lleva desde cero hasta un punto de partida revisado y limpio de políticas para una herramienta de AT
+Esto te lleva desde cero hasta un punto de partida que cumple la política para una herramienta de AT
 Protocol o de código abierto en general, usando un agente de IA como colaborador competente. No asume nada
 más allá de una terminal.
 
@@ -43,8 +43,8 @@ excluidos. Cuando configures tu agente, usa un proveedor de modelos permitido
 ## 2. Elige componentes del catálogo, no de la memoria
 
 No le preguntes al agente "¿qué librería debería usar para AT Protocol?" — pregúntale al catálogo.
-Cada entrada está [verificada por licencia en un commit](/es/policies/) y filtrada contra la
-[política de exclusión](/es/policies/enforcement/).
+Cada entrada está filtrada según la [política de exclusión](/es/policies/enforcement/), y su
+página dice si su licencia está verificada en un commit o sigue en revisión.
 
 <Steps>
 
@@ -83,7 +83,7 @@ recetas describen una comprobación de observación de red de 5 minutos; el prin
 ```
 
 <Aside type="tip" title="Con qué acabas">
-Un artefacto estable que alguien puede auditar: dependencias fijadas y con licencia verificada; una
+Un artefacto estable que alguien puede auditar: dependencias fijadas, con el estado de su licencia registrado; una
 postura limpia respecto a proveedores; una licencia real; y un build que falla ruidosamente si algo
 de eso regresa. Esa es la diferencia entre "un agente escribió algo de código" y
 "lanzamos algo del que podemos rendir cuentas."

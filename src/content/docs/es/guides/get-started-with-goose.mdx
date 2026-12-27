@@ -10,7 +10,7 @@ import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 [Goose](https://block.github.io/goose/) es un agente de IA gratuito y de código abierto que se ejecuta
 en **tu** máquina — así puede crear archivos y ejecutar código de verdad, algo que una
 app web no puede. El [Build Studio](/es/build/) exporta una **receta de Goose** que lo configura
-con la constitución, el stack verificado y la intención de tu proyecto.
+con la constitución, el stack elegido y la intención de tu proyecto.
 
 <Aside type="caution" title="Trae un proveedor permitido">
 Configura Goose con un proveedor de modelos permitido, de tipo bring-your-own-key — **Anthropic,
@@ -58,7 +58,7 @@ rompería la propia política bajo la que estás construyendo.
    ```sh
    goose run --recipe my-app.goose-recipe.yaml
    ```
-3. Goose lee la constitución y la intención de la receta, usa solo el stack verificado,
+3. Goose lee la constitución y la intención de la receta, usa solo el stack que elegiste,
    y empieza a construir. Mantén cada cambio limpio:
    ```sh
    npx tsx ./enforcement/cli.ts all --tree .
