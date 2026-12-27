@@ -17,10 +17,15 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - Build Studio remembers your step after a reload or a change of language, and asks
   before it clears your project.
 - Build Studio shows "verified" or "under review" beside every tool you can swap in.
+- Home and How it works describe the builder as the architect who directs AI agents and
+  works with their community, in English, Spanish and Arabic. The first menu item is "Home".
 
 ### Fixed
 - Tools still under review no longer show "License verified" in Build Studio or in the
   starter files.
+- Header controls no longer run off the edge on windows between 896 and 1,030 pixels wide
+  when you are signed in, or in Arabic.
+- A returning builder no longer sees Build's first question flash by.
 - Connecting GitHub from the Spanish or Arabic Build page returns to that language.
 - The GitHub and Goose guides name the Build page's current buttons, in all three languages.
 - Pages no longer say or imply that the whole catalog is verified or license-checked.

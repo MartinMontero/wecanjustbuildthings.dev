@@ -18,6 +18,18 @@ const T = {
 }[lang];
 ---
 <div class="build-page not-content">
+  {/* The page is built with the first choice showing. A returning builder has a
+      saved project, so keep it out of sight until the Studio opens at their step.
+      It always comes back after 4 seconds, in case the Studio never starts. */}
+  <script is:inline>
+    try {
+      if (localStorage.getItem('wcb.build-session.v1')) {
+        const page = document.currentScript.parentElement;
+        page.dataset.resuming = '';
+        setTimeout(() => delete page.dataset.resuming, 4000);
+      }
+    } catch { /* storage is off: show the first choice */ }
+  </script>
   <noscript><p class="no-js">{T.noJs} <a href={sectionHref('learn', lang)}>{T.guides}</a>.</p></noscript>
   <BuildStudio client:load lang={lang} planImport={planImport} />
   <details class="leave-with">
@@ -25,3 +37,8 @@ const T = {
     <slot />
   </details>
 </div>
+
+<style>
+  /* Astro marks its island with ssr until the Studio has started. */
+  .build-page[data-resuming] :global(astro-island[ssr]) { visibility: hidden; }
+</style>

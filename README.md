@@ -6,10 +6,10 @@ agent doing the heavy lifting and safeguards that have your back.**
 
 > A harness gives the agent hands. This gives it judgment.
 
-It's built for the organizer, the nonprofit, the collective — people who know what
-their community needs and deserve to ship something professional-grade without
-first becoming developers, and without their work being quietly co-opted by
-surveillance infrastructure.
+It's built for the organizer, the nonprofit, the collective — people who work with
+their community to build what it needs. You are the architect and the staff engineer:
+you set the direction, manage the AI agents and decide what ships, without the work
+being quietly co-opted by surveillance infrastructure.
 
 Goose, Claude Code, and Aider are *harnesses* — they connect an AI model to your
 tools so it can execute, but they don't know what you should build, which

@@ -43,7 +43,7 @@ interface Step extends Card {
 export const HOME: Record<Lang, HomeStrings> = {
   en: {
     eyebrow: 'Open-source agentic development · community-owned',
-    reassure: { strong: 'You don’t need a computer science degree.', rest: 'You need to know the problem.' },
+    reassure: { strong: 'You are the architect and the staff engineer.', rest: 'You set the direction, manage the AI agents and decide what ships.' },
     loop: {
       alt: 'You give WeCan a goal and rules. WeCan gives your AI a checked plan. Your AI brings a working version back to you.',
       you: 'You', youDo: 'decide',
@@ -56,7 +56,7 @@ export const HOME: Record<Lang, HomeStrings> = {
     leaveTitle: 'What you leave with',
     leaveWith: 'You leave with:',
     steps: [
-      { title: 'Describe', body: 'Say what your community needs, in plain words.', leave: 'a clear goal, and rules your AI must follow.' },
+      { title: 'Describe', body: 'Work out with your community what it needs, in plain words.', leave: 'a clear goal, and rules your AI must follow.' },
       { title: 'Blueprint', body: 'Get a short list of open-source tools, checked against the policy.', leave: 'parts you can inspect, each with its receipt.' },
       { title: 'Build it', body: 'Hand everything to an agent such as Goose or Claude Code.', leave: 'a prompt, a plan and a starter project to download.' },
     ],
@@ -82,7 +82,7 @@ export const HOME: Record<Lang, HomeStrings> = {
   },
   es: {
     eyebrow: 'Desarrollo agéntico de código abierto · de la comunidad',
-    reassure: { strong: 'No necesitas un título en informática.', rest: 'Necesitas conocer el problema.' },
+    reassure: { strong: 'La arquitectura y la dirección técnica son tuyas.', rest: 'Tú marcas el rumbo, diriges a los agentes de IA y decides qué se lanza.' },
     loop: {
       alt: 'Tú le das a WeCan un objetivo y unas reglas. WeCan le da a tu IA un plan revisado. Tu IA te devuelve una versión que funciona.',
       you: 'Tú', youDo: 'decides',
@@ -95,7 +95,7 @@ export const HOME: Record<Lang, HomeStrings> = {
     leaveTitle: 'Lo que te llevas',
     leaveWith: 'Te llevas:',
     steps: [
-      { title: 'Describe', body: 'Di lo que tu comunidad necesita, en palabras sencillas.', leave: 'un objetivo claro y reglas que tu IA debe seguir.' },
+      { title: 'Describe', body: 'Define con tu comunidad lo que necesita, en palabras sencillas.', leave: 'un objetivo claro y reglas que tu IA debe seguir.' },
       { title: 'Plano', body: 'Recibe una lista corta de herramientas de código abierto, cotejadas con la política.', leave: 'piezas que puedes inspeccionar, cada una con su comprobante.' },
       { title: 'Constrúyelo', body: 'Entrégaselo todo a un agente como Goose o Claude Code.', leave: 'un prompt, un plan y un proyecto inicial para descargar.' },
     ],
@@ -121,7 +121,7 @@ export const HOME: Record<Lang, HomeStrings> = {
   },
   ar: {
     eyebrow: 'تطوير مفتوح المصدر بوكلاء الذكاء الاصطناعي · ملك للمجتمع',
-    reassure: { strong: 'لا تحتاج إلى شهادة في علوم الحاسوب.', rest: 'يكفي أن تعرف المشكلة.' },
+    reassure: { strong: 'أنت المهندس المعماري وكبير المهندسين.', rest: 'أنت تحدّد الاتجاه وتدير وكلاء الذكاء الاصطناعي وتقرّر ما يُطلَق.' },
     loop: {
       alt: 'أنت تعطي WeCan هدفاً وقواعد. وWeCan يعطي وكيلك الذكي خطة مفحوصة. ووكيلك الذكي يعيد إليك نسخة تعمل.',
       you: 'أنت', youDo: 'تقرّر',
@@ -134,7 +134,7 @@ export const HOME: Record<Lang, HomeStrings> = {
     leaveTitle: 'ما الذي تخرج به',
     leaveWith: 'تخرج بـ:',
     steps: [
-      { title: 'صِف', body: 'قل ما يحتاجه مجتمعك بكلمات بسيطة.', leave: 'هدف واضح، وقواعد على وكيلك الذكي أن يتبعها.' },
+      { title: 'صِف', body: 'حدّد مع مجتمعك ما يحتاجه، بكلمات بسيطة.', leave: 'هدف واضح، وقواعد على وكيلك الذكي أن يتبعها.' },
       { title: 'المخطط', body: 'احصل على قائمة قصيرة من الأدوات مفتوحة المصدر، مفحوصة وفق السياسة.', leave: 'أجزاء يمكنك فحصها، ومع كل منها إثباته.' },
       { title: 'ابنِه', body: 'سلّم كل شيء إلى وكيل مثل Goose أو Claude Code.', leave: 'موجّه وخطة ومشروع بداية يمكنك تنزيله.' },
     ],
