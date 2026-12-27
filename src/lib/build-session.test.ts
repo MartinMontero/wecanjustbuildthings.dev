@@ -313,6 +313,9 @@ test('isStarted is true only when there is work to come back to', () => {
   const s = defaultSession();
   assert.equal(isStarted(s), false);
   assert.equal(isStarted({ ...s, intent: { ...s.intent, protocols: ['atproto'] } }), false, 'the default network is not work');
+  assert.equal(isStarted({ ...s, intent: { ...s.intent, protocols: ['made-up'] } }), false, 'a network the Studio does not offer is not restored');
+  assert.equal(isStarted({ ...s, intent: { ...s.intent, protocols: ['cashu'] } }), true, 'a changed network is work');
+  assert.equal(isStarted({ ...s, intent: { ...s.intent, protocols: ['atproto', 'cashu'] } }), true);
   assert.equal(isStarted({ ...s, intent: { ...s.intent, problem: 'x' } }), true);
   assert.equal(isStarted({ ...s, adjustments: { ...s.adjustments, extra: ['openmls'] } }), true);
   assert.equal(isStarted({ ...s, plan: { briefId: 'b', leftOut: [] } }), true);

@@ -373,6 +373,46 @@ const TESTS = [
     },
   },
   {
+    name: 'Build keeps the step when only the network was changed',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/build/`, { waitUntil: 'load' });
+        if (HAS_IMPORT) await page.locator('#start-fresh').click();
+        await railReady(page);
+        for (const net of ['AT Protocol', 'Cashu']) await page.locator('.studio .chips .chip', { hasText: net }).first().click();
+        // Still on step 1: the choice itself is work to come back to.
+        await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k) ?? '{}').intent?.protocols?.join() === 'cashu', SESSION_KEY);
+        await page.reload({ waitUntil: 'load' });
+        await railReady(page);
+        assert.equal(await page.locator('#start-fresh').count(), 0, 'a changed network skips the first choice');
+        await railTo(page, 2);
+        await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).movement === 2, SESSION_KEY);
+        await page.reload({ waitUntil: 'load' });
+        await railReady(page);
+        assert.equal(await onStep(page), 2);
+        await page.locator('starlight-lang-select select:visible').first().selectOption({ label: 'Español' });
+        await page.waitForURL('**/es/build/');
+        await railReady(page);
+        assert.equal(await onStep(page), 2);
+        assert.deepEqual((await readSession(page)).intent.protocols, ['cashu']);
+      });
+    },
+  },
+  {
+    name: 'Build keeps the step with nothing changed, and still offers a way back to the start',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await seedSession(page, { movement: 2, intent: { projectName: '', problem: '', goal: '', success: '', protocols: ['atproto'], answers: {} } });
+        await page.goto(`${BASE}/build/`, { waitUntil: 'load' });
+        await railReady(page);
+        assert.equal(await onStep(page), 2);
+        await page.locator('.start-over').click();
+        await page.locator('.ask .yes').click();
+        await page.locator(HAS_IMPORT ? '#start-fresh' : '#studio-problem').waitFor();
+      });
+    },
+  },
+  {
     name: 'Build links from the catalog and GitHub open the right step',
     async run(browser) {
       await withPage(browser, {}, async (page) => {
@@ -639,6 +679,30 @@ const TESTS = [
         });
         await page.reload({ waitUntil: 'load' });
         await page.locator('.studio [role="alert"]').waitFor({ timeout: 20000 });
+        assert.equal(await page.locator('.way, .studio .btn--primary, .copy-prompt, .inside, .studio a[href^="goose:"]').count(), 0);
+      });
+    },
+  },
+  {
+    name: 'A policy rule still matches a tool shown under a longer name',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        // The catalog has two tools called "atproto". The Dart one is shown as "atproto (dart)".
+        await seedSession(page, { movement: 4, adjustments: { swaps: {}, removed: [], extra: ['atproto (dart)'] } });
+        let rule = [];
+        await page.route('**/policy.json', async (r) => {
+          const p = await (await r.fetch()).json();
+          p.orgs[0].pub_packages = [...(p.orgs[0].pub_packages ?? []), ...rule];
+          await r.fulfill({ json: p });
+        });
+        await page.goto(`${BASE}/build/`, { waitUntil: 'load' });
+        await railReady(page);
+        assert.ok((await readSession(page)).stack.some((x) => x.name === 'atproto (dart)'), 'the Dart tool is in the project');
+        assert.equal(await page.locator('.way').count(), 3, 'no rule, nothing paused');
+        rule = ['atproto'];
+        await page.reload({ waitUntil: 'load' });
+        await railReady(page);
+        assert.ok((await page.locator('.studio [role="alert"]').innerText()).includes('atproto (dart)'));
         assert.equal(await page.locator('.way, .studio .btn--primary, .copy-prompt, .inside, .studio a[href^="goose:"]').count(), 0);
       });
     },

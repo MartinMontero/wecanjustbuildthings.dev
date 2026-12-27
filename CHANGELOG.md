@@ -22,6 +22,7 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - Tools still under review no longer show "License verified" in Build Studio or in the
   starter files.
 - Connecting GitHub from the Spanish or Arabic Build page returns to that language.
+- The GitHub and Goose guides name the Build page's current buttons, in all three languages.
 - Pages no longer say or imply that the whole catalog is verified or license-checked.
   450 of the 2,160 entries are verified; the rest are under review. The Catalog,
   Build and guide pages now say that every entry is screened against the exclusion

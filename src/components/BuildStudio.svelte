@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { zipSync, strToU8 } from 'fflate';
-  import { loadSession, updateSession, hasSession, isStarted, clearSession, restorableProtocols, STUDIO_PROTOCOLS, type BuildSession, type SessionStackItem, type SessionExtension, type SessionMentorReflection } from '../lib/build-session.ts';
+  import { loadSession, updateSession, hasSession, isStarted, networksChanged, clearSession, restorableProtocols, STUDIO_PROTOCOLS, type BuildSession, type SessionStackItem, type SessionExtension, type SessionMentorReflection } from '../lib/build-session.ts';
   import { matchDependency } from '../../enforcement/matcher.ts';
   import type { ExcludedOrg, Ecosystem } from '../../enforcement/types.ts';
   import { detectSignals, pickQuestions, reflect, reflectFromResponse, type ConstraintId } from '../lib/mentor-engine.ts';
@@ -21,7 +21,11 @@
   let { lang, planImport }: { lang: Lang; planImport: boolean } = $props();
 
   interface Item {
-    name: string; url: string; ecosystem: string; category: string;
+    /** What the Studio calls the tool: unique, so not always its package name. */
+    name: string;
+    /** The package name exactly as the catalog has it. Policy rules match on this. */
+    packageName: string;
+    url: string; ecosystem: string; category: string;
     protocols: string[]; license: string; verification: string; uses: number; desc: string; repo: string | null;
     licenseUrl?: string | null; commit?: string | null; verifiedAt?: string | null;
     advisory?: string | null; blockedReason?: string | null; providerAgnostic?: boolean;
@@ -117,7 +121,7 @@
       sessionExtensions = s.extensions ?? [];
       restoredReflection = s.mentorReflection;
       plan = s.plan ?? null;
-      if (isStarted(s)) { step = Math.min(s.movement, 3) as 1 | 2 | 3; view = 'steps'; }
+      if (isStarted(s) || s.movement > 1) { step = Math.min(s.movement, 3) as 1 | 2 | 3; view = 'steps'; }
     }
     openFromSearch();
     openFromHash();
@@ -126,9 +130,9 @@
     // Only fully verified tool entries are eligible for a generated stack (#4):
     // the catalog shows under_review / blocked / dataset entries, but the Studio
     // must never fold those into a stack it calls verified + policy-clean.
-    try { const res = await fetch('/catalog.json'); const all: (Item & { kind?: string })[] = await res.json();
+    try { const res = await fetch('/catalog.json'); const all: (Omit<Item, 'packageName'> & { kind?: string })[] = await res.json();
       const names = uniqueNames(all);
-      items = all.filter(eligibleForStack).map((i) => ({ ...i, name: names.get(i.url) ?? i.name })); } catch { /* offline */ }
+      items = all.filter(eligibleForStack).map((i) => ({ ...i, packageName: i.name, name: names.get(i.url) ?? i.name })); } catch { /* offline */ }
     // Load the same excluded-org policy the dependency checker uses, so the
     // Studio can re-verify its own assembled stack in-browser (Movement 4).
     try { const pr = await fetch('/policy.json'); policyOrgs = (await pr.json()).orgs ?? []; } catch { /* offline: stack stays unverified in-browser, flow still works */ }
@@ -324,7 +328,7 @@
     if (!policyOrgs.length) return [] as Array<{ name: string; org: string }>;
     const hits: Array<{ name: string; org: string }> = [];
     for (const it of chosenItems) {
-      for (const m of matchDependency({ name: it.name, ecosystem: it.ecosystem as Ecosystem, source_file: 'studio' }, policyOrgs)) {
+      for (const m of matchDependency({ name: it.packageName, ecosystem: it.ecosystem as Ecosystem, source_file: 'studio' }, policyOrgs)) {
         hits.push({ name: it.name, org: m.org_key });
       }
     }
@@ -360,7 +364,7 @@
   }
 
   // ---------- moving between screens ----------
-  const started = $derived(Boolean(problem.trim() || projectName.trim() || goal.trim() || success.trim() || extra.size || removed.size || Object.keys(swaps).length || authoredSkills.length || Object.keys(customSkills).length || plan));
+  const started = $derived(Boolean(problem.trim() || projectName.trim() || goal.trim() || success.trim() || extra.size || removed.size || Object.keys(swaps).length || authoredSkills.length || Object.keys(customSkills).length || plan || networksChanged([...protocols])));
   let root = $state<HTMLElement | null>(null);
   /** Show the new screen from its top and tell screen readers what it is. */
   async function show(v: typeof view, n: 1 | 2 | 3 = step) {
@@ -1175,7 +1179,7 @@ manuals with the knowledge-to-skills-pipeline).
     <div class="nav"><button type="button" class="btn btn--text" onclick={() => show('steps', 2)}>{t.back2}</button></div>
   {/if}
 
-  {#if view === 'steps' && started}
+  {#if view === 'steps' && (started || step > 1)}
     {#if ask?.kind === 'over'}{@render question(t.overHead, t.overBody, t.overYes)}
     {:else}<div><button type="button" class="btn btn--text start-over" onclick={() => askFirst({ kind: 'over' })}>{t.startOver}</button></div>{/if}
   {/if}

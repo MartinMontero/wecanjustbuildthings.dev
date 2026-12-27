@@ -291,13 +291,20 @@ export function migrate(parsed: unknown): BuildSession {
   };
 }
 
+/** Whether the builder chose networks other than the one the Studio starts with. */
+export function networksChanged(protocols: readonly string[]): boolean {
+  const p = restorableProtocols(protocols);
+  return p.length > 0 && !(p.length === 1 && p[0] === 'atproto');
+}
+
 /** Whether there is work to come back to. Opening the Studio saves a session with
  *  only the default network in it, which does not count. */
 export function isStarted(s: BuildSession): boolean {
   const i = s.intent;
   return Boolean(
     i.projectName.trim() || i.problem.trim() || i.goal.trim() || i.success.trim() ||
-    s.adjustments.extra.length || s.adjustments.removed.length || Object.keys(s.adjustments.swaps).length || s.skills.length || s.plan,
+    s.adjustments.extra.length || s.adjustments.removed.length || Object.keys(s.adjustments.swaps).length || s.skills.length || s.plan ||
+    networksChanged(i.protocols),
   );
 }
 
