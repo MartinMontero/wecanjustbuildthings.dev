@@ -18,6 +18,12 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - On phones, controls reached with a keyboard no longer hide behind the bottom menu,
   and neither does the Catalog's "in your build" bar.
 
+### Security
+- Bluesky sign-in reads at most 64 KB of any one response.
+- Updated packages used to build, test and deploy the site, including Wrangler 4.177.0.
+  This clears known security problems in `brace-expansion`, `compression`, `devalue`,
+  `fast-uri`, `ip-address`, `semver`, `sharp`, `undici` and `ws`.
+
 ## 2026-12-26
 
 ### Added
