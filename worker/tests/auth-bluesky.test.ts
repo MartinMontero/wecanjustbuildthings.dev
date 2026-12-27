@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { JoseKey } from '@atproto/jwk-jose';
 import {
   isValidHandle, normalizeHandle, blueskyClientMetadata, newOAuthState,
-  sanitizeEdgeRequestInit, installEdgeRequestShim, edgeFetch, type BlueskyEnv,
+  sanitizeEdgeRequestInit, installEdgeRequestShim, edgeFetch, blueskyAuthorizeUrl,
+  MAX_SIGN_IN_RESPONSE_BYTES, type BlueskyEnv,
 } from '../auth/bluesky.ts';
 import type { KVNamespace } from '../auth/cf.ts';
 
@@ -132,6 +133,91 @@ test('edgeFetch routes direct fetch(url, init) calls through the sanitizer', asy
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+// --- Sign-in reads documents from servers we don't control, so their size is capped ---
+
+/** Run `fn` with globalThis.fetch answering from `reply`, then restore it. */
+async function withFetch(reply: (url: string) => Response, fn: () => Promise<void>) {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL | Request) =>
+    reply(input instanceof Request ? input.url : String(input))) as typeof fetch;
+  try {
+    await fn();
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+
+/** A body of `chunks` x 16 KB that records how much was read and whether it was dropped. */
+function countedBody(chunks: number) {
+  const seen = { bytes: 0, cancelled: false };
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (seen.bytes >= chunks * 16384) return controller.close();
+      seen.bytes += 16384;
+      controller.enqueue(new Uint8Array(16384).fill(32));
+    },
+    cancel() { seen.cancelled = true; },
+  });
+  return { stream, seen };
+}
+
+test('edgeFetch stops reading a response that passes the size limit', async () => {
+  const { stream, seen } = countedBody(1000);
+  await withFetch(() => new Response(stream), async () => {
+    await assert.rejects(edgeFetch('https://x/'), /response is too large/);
+  });
+  assert.ok(seen.cancelled, 'the rest of the body is dropped');
+  assert.ok(seen.bytes <= MAX_SIGN_IN_RESPONSE_BYTES + 3 * 16384, `read ${seen.bytes} bytes`);
+});
+
+test('edgeFetch refuses a response that declares itself too large', async () => {
+  const { stream, seen } = countedBody(1000);
+  const headers = { 'content-length': String(MAX_SIGN_IN_RESPONSE_BYTES + 1) };
+  await withFetch(() => new Response(stream, { headers }), async () => {
+    await assert.rejects(edgeFetch('https://x/'), /response is too large/);
+  });
+  assert.ok(seen.cancelled && seen.bytes <= 16384, 'nothing beyond the first buffered chunk is read');
+});
+
+test('edgeFetch hands back a normal response intact, up to exactly the limit', async () => {
+  const body = JSON.stringify({ pad: 'x'.repeat(MAX_SIGN_IN_RESPONSE_BYTES - 10) });
+  assert.equal(body.length, MAX_SIGN_IN_RESPONSE_BYTES);
+  const reply = () => {
+    const res = new Response(body, { status: 401, statusText: 'Nope', headers: { 'dpop-nonce': 'n1', 'content-type': 'application/json' } });
+    Object.defineProperty(res, 'url', { value: 'https://x/final' });
+    return res;
+  };
+  await withFetch(reply, async () => {
+    const res = await edgeFetch('https://x/');
+    assert.deepEqual([res.status, res.statusText, res.url], [401, 'Nope', 'https://x/final']);
+    assert.equal(res.headers.get('dpop-nonce'), 'n1');
+    assert.equal(res.headers.get('content-type'), 'application/json');
+    assert.equal(await res.clone().text(), body);
+    assert.equal(await res.text(), body);
+  });
+  await withFetch(() => new Response(null, { status: 204 }), async () => {
+    assert.equal((await edgeFetch('https://x/')).status, 204);
+  });
+});
+
+test('sign-in gives up on an oversized identity document instead of reading it all', async () => {
+  const NativeRequest = globalThis.Request;
+  const { stream, seen } = countedBody(1000);
+  const asked: string[] = [];
+  try {
+    await withFetch((url) => {
+      asked.push(url);
+      return new Response(stream, { headers: { 'content-type': 'application/did+ld+json' } });
+    }, async () => {
+      await assert.rejects(blueskyAuthorizeUrl(await envWithKey(), 'did:web:example.com'));
+    });
+  } finally {
+    globalThis.Request = NativeRequest;
+  }
+  assert.deepEqual(asked, ['https://example.com/.well-known/did.json']);
+  assert.ok(seen.cancelled && seen.bytes <= MAX_SIGN_IN_RESPONSE_BYTES + 3 * 16384, `read ${seen.bytes} bytes`);
 });
 
 test('blueskyClientMetadata publishes ONLY the public key (never the private "d")', async () => {

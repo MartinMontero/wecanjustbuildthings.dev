@@ -104,6 +104,51 @@ export function installEdgeRequestShim(): void {
 }
 
 /**
+ * The most we read from any one response during sign-in. Identity documents and
+ * server metadata are normally a few KB, and they come from servers we don't
+ * control, so an oversized one is refused rather than loaded into memory.
+ */
+export const MAX_SIGN_IN_RESPONSE_BYTES = 64 * 1024;
+
+/** Read `response` up to the limit and return an equivalent one, or throw. */
+async function limitResponseSize(response: Response): Promise<Response> {
+  if (!response.body) return response;
+  const tooLarge = () => new Error('sign-in response is too large');
+  if (Number(response.headers.get('content-length') ?? 0) > MAX_SIGN_IN_RESPONSE_BYTES) {
+    await response.body.cancel();
+    throw tooLarge();
+  }
+  // Count the bytes that actually arrive: the header can be missing or wrong, and
+  // it describes the compressed size.
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_SIGN_IN_RESPONSE_BYTES) {
+      await reader.cancel();
+      throw tooLarge();
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  // The body is already decompressed, so these two no longer describe it.
+  const headers = new Headers(response.headers);
+  headers.delete('content-encoding');
+  headers.delete('content-length');
+  const limited = new Response(body, { status: response.status, statusText: response.statusText, headers });
+  Object.defineProperty(limited, 'url', { value: response.url });
+  return limited;
+}
+
+/**
  * The SECOND seam for the same sanitizer. The Request shim above covers call sites
  * that build a Request explicitly before fetching (the DID + metadata resolvers, via
  * @atproto-labs/fetch's asRequest → `new Request`). But XrpcHandleResolver calls
@@ -112,9 +157,12 @@ export function installEdgeRequestShim(): void {
  * which the global shim can't reach. Injecting this as the client's Fetch routes
  * those direct calls through the same sanitizer. Two seams, one sanitizer, so every
  * call site reachable from authorize()/callback() is covered.
+ *
+ * Every sign-in request passes through here, so this is also where response size is
+ * capped (see limitResponseSize).
  */
-export const edgeFetch = (input: string | URL | Request, init?: RequestInit): Promise<Response> =>
-  globalThis.fetch(input as RequestInfo | URL, sanitizeEdgeRequestInit(init));
+export const edgeFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> =>
+  limitResponseSize(await globalThis.fetch(input as RequestInfo | URL, sanitizeEdgeRequestInit(init)));
 
 /**
  * KV store whose value embeds a live `dpopKey: Key`. We persist the key as its
