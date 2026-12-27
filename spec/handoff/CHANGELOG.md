@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 (draft, 2026-12-27)
+
+- D10: the project name, goal, reason and definition of success may fill in WeCan's first step, where the builder reads and adopts them. The schema and fixtures do not change.
+
 ## 1.0.0 (draft, review fix, 2026-12-24)
 
 - D7 gains a rule: a piece's `source_id` is unique within a brief. `scripts/validator.mjs` enforces it, and the new fixture `invalid-duplicate-source-id.json` must be refused.

@@ -16,6 +16,7 @@
  * event (same document) and the storage event (other tabs).
  */
 
+import type { ReconcileStatus } from './handoff/reconcile.ts';
 import type { UsageProfile, CostEstimate } from '../modules/cost-estimator/core/types.ts';
 
 export interface SessionReceipt {
@@ -70,6 +71,12 @@ export interface SessionMentorReflection {
   proposals: Array<{ action: 'add' | 'remove'; name: string; why: string }>;
 }
 
+/** A piece of a Workbench plan that did not make it into the build, and why. */
+export interface SessionLeftOut {
+  title: string;
+  status: ReconcileStatus;
+}
+
 export interface BuildSession {
   v: 1;
   updatedAt: string;
@@ -110,6 +117,9 @@ export interface BuildSession {
   extensions: SessionExtension[];
   /** Deterministic structured-reflection result (Slice D); null until a run returns. */
   mentorReflection: SessionMentorReflection | null;
+  /** The Workbench plan this build started from, if any. Titles here are shown on
+   *  the page only and never reach a generated file (contract D10). */
+  plan?: { briefId: string; leftOut: SessionLeftOut[] } | null;
 }
 
 const KEY = 'wcb.build-session.v1';
@@ -131,6 +141,7 @@ export function defaultSession(): BuildSession {
     costEstimate: null,
     extensions: [],
     mentorReflection: null,
+    plan: null,
   };
 }
 
@@ -184,6 +195,20 @@ const asExtensions = (v: unknown): SessionExtension[] => {
     out.push({ catalogId: x.catalogId, name: x.name, kind: x.kind as SessionExtension['kind'] });
   }
   return out;
+};
+
+const LEFT_OUT_STATUSES = ['blocked', 'unmatched_dependency', 'rule_conflict', 'matched_advisory', 'matched_under_review', 'matched_eligible'] as const satisfies readonly ReconcileStatus[];
+const asPlan = (v: unknown): BuildSession['plan'] => {
+  if (!v || typeof v !== 'object') return null;
+  const p = v as Record<string, unknown>;
+  if (typeof p.briefId !== 'string' || !Array.isArray(p.leftOut)) return null;
+  const leftOut: SessionLeftOut[] = [];
+  for (const x of p.leftOut as unknown[]) {
+    if (!x || typeof x !== 'object') continue;
+    const { title, status } = x as Record<string, unknown>;
+    if (typeof title === 'string' && (LEFT_OUT_STATUSES as readonly unknown[]).includes(status)) leftOut.push({ title, status: status as ReconcileStatus });
+  }
+  return { briefId: p.briefId, leftOut };
 };
 
 const PROPOSAL_ACTIONS = ['add', 'remove'] as const;
@@ -261,7 +286,18 @@ export function migrate(parsed: unknown): BuildSession {
     costEstimate: p.costEstimate ?? null,
     extensions: asExtensions(p.extensions),
     mentorReflection: asMentorReflection(p.mentorReflection),
+    plan: asPlan(p.plan),
   };
+}
+
+/** Whether there is work to come back to. Opening the Studio saves a session with
+ *  only the default network in it, which does not count. */
+export function isStarted(s: BuildSession): boolean {
+  const i = s.intent;
+  return Boolean(
+    i.projectName.trim() || i.problem.trim() || i.goal.trim() || i.success.trim() ||
+    s.adjustments.extra.length || s.skills.length || s.plan,
+  );
 }
 
 export function loadSession(): BuildSession {
