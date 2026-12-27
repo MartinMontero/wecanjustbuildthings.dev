@@ -37,11 +37,18 @@
       inset-inline-start: calc(var(--rail-size) + var(--sl-content-inline-start, 0rem));
     }
   }
+  /* Starlight's desktop header starts at 50rem, but the rail leaves it 6rem
+     less room. Keep using the footer controls until the header has the width
+     its desktop grid expects; Footer.astro uses the matching 56rem breakpoint. */
+  @media (min-width: 50rem) and (max-width: 55.99rem) {
+    header.header .right-group { display: none; }
+  }
   @media (max-width: 37.49em) {
     body { padding-block-end: calc(3.75rem + env(safe-area-inset-bottom)); }
   }
   @media print {
     body { padding: 0; }
+    header.header { inset-inline-start: 0; width: 100%; }
   }
 
   /* Starlight widens the text column on pages with no sidebar. Catalog entries

@@ -333,6 +333,42 @@ const TESTS = [
     },
   },
   {
+    name: 'Header controls fit at every rail breakpoint',
+    async run(browser) {
+      for (const width of [600, 640, 800, 895, 896]) {
+        await withPage(browser, { viewport: { width, height: 900 } }, async (page) => {
+          for (const path of ['/start/', '/ar/start/']) {
+            await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+            const at = `${path} at ${width}px`;
+            const headerControls = page.locator('header.header a:visible, header.header button:visible, header.header select:visible');
+            for (const control of await headerControls.all()) {
+              const box = await control.boundingBox();
+              assert.ok(box.x >= -1 && box.x + box.width <= width + 1, `${at}: ${await control.evaluate((el) => el.outerHTML.slice(0, 160))} is clipped`);
+            }
+            const headerLang = page.locator('header.header starlight-lang-select select');
+            const footerLang = page.locator('.wcb-footer starlight-lang-select select');
+            if (width < 896) assert.ok(await footerLang.isVisible(), `${at}: language control remains available in the footer`);
+            else assert.ok(await headerLang.isVisible(), `${at}: desktop language control is visible`);
+          }
+        });
+      }
+    },
+  },
+  {
+    name: 'Print does not keep the rail offset',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 1280, height: 900 } }, async (page) => {
+        await page.emulateMedia({ media: 'print' });
+        for (const path of ['/start/', '/ar/start/']) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          const header = await page.locator('header.header').boundingBox();
+          assert.ok(header.x >= -1 && header.x + header.width <= 1281, `${path}: printed header keeps the rail offset`);
+          assert.equal(await page.locator('nav.wcb-nav').isVisible(), false, `${path}: menu is hidden in print`);
+        }
+      });
+    },
+  },
+  {
     name: 'Bar on phones',
     async run(browser) {
       await withPage(browser, { viewport: { width: 320, height: 700 } }, async (page) => {

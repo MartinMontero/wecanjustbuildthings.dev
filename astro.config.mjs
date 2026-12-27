@@ -157,7 +157,7 @@ export default defineConfig({
         Hero: './src/components/overrides/Hero.astro',
         PageTitle: './src/components/overrides/PageTitle.astro',
         SocialIcons: './src/components/overrides/SocialIcons.astro',
-        // Appends the persistent compact-viewport bottom nav on every page.
+        // Adds the five-destination site menu (rail or phone bar) on every page.
         Header: './src/components/overrides/Header.astro',
         // The designed workshop footer (promise, trust links, license/fork
         // identity) — the last stock chrome, replaced (DESIGN §3, D6).
