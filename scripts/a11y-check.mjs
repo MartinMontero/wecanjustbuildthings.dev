@@ -64,7 +64,7 @@ async function waitForServer(url, tries = 60) {
   return false;
 }
 
-const server = spawn('npm', ['run', 'preview', '--', '--port', String(PORT)], {
+const server = spawn(process.execPath, ['node_modules/astro/bin/astro.mjs', 'preview', '--port', String(PORT)], {
   stdio: 'ignore',
   detached: false,
 });

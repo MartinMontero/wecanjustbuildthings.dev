@@ -1,0 +1,179 @@
+---
+/**
+ * Home below the opening: what you leave with, how claims are checked, where to
+ * start, and the thinking behind it. The last part's prose is the slot, so it
+ * stays editable in each language's index.mdx.
+ */
+import Receipt from '../Receipt.astro';
+import HomeSeal from './HomeSeal.astro';
+import { HOME } from './strings.ts';
+import { langOf, sectionHref } from '../../lib/nav-sections.ts';
+
+const lang = langOf(Astro.url.pathname);
+const t = HOME[lang];
+const build = sectionHref('build', lang);
+
+const starts = [
+  { ...t.starts.idea, href: build },
+  // Only where the import screen is (see HandoffImportGate.astro), and English
+  // only until that screen is translated (Stage 2).
+  ...(lang === 'en' && import.meta.env.PUBLIC_HANDOFF_IMPORT === 'on' ? [{ ...t.starts.plan, href: `${build}#handoff-head` }] : []),
+  { ...t.starts.tool, href: sectionHref('catalog', lang) },
+  { ...t.starts.project, href: sectionHref('check', lang) },
+];
+---
+
+<div class="home not-content">
+  <section aria-labelledby="leave">
+    <h2 id="leave">{t.leaveTitle}</h2>
+    <ol class="steps">
+      {t.steps.map((step) => (
+        <li class="tile">
+          <h3>{step.title}</h3>
+          <p>{step.body}</p>
+          <p class="leave"><strong>{t.leaveWith}</strong> {step.leave}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="band" aria-labelledby="receipts">
+    <div class="band__copy">
+      <h2 id="receipts">{t.receiptsTitle}</h2>
+      <p>{t.receiptsBody}</p>
+      <p>{t.receiptsPolicy}</p>
+      <a href={sectionHref('check', lang)}>{t.receiptsLink}</a>
+      <HomeSeal />
+    </div>
+    <div class="band__receipts">
+      <Receipt status="ok" title={t.receipts.ok.title} action={t.receipts.ok.body} />
+      <Receipt status="warn" title={t.receipts.warn.title} action={t.receipts.warn.body} />
+      <Receipt status="danger" title={t.receipts.danger.title} action={t.receipts.danger.body} />
+    </div>
+    <dl>
+      {t.facts.map(([name, value]) => (
+        <div><dt>{name}</dt><dd>{value}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section aria-labelledby="where">
+    <h2 id="where">{t.startTitle}</h2>
+    <ul class:list={['starts', { 'starts--three': starts.length === 3 }]}>
+      {starts.map((s) => (
+        <li>
+          <a class="tile" href={s.href}>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="thinking">
+    <h2 id="thinking">{t.thinkTitle}</h2>
+    <div class="thinking"><slot /></div>
+    <p class="workbench">
+      {t.workbench.lead} <a href="https://fire.wecanjustbuildthings.dev">{t.workbench.link}</a>
+    </p>
+  </section>
+</div>
+
+<style>
+  .home { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3xl); padding-block-end: var(--space-xl); }
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+  h2, h3, p, ol, ul, dl, dd { margin: 0; padding: 0; }
+  ol, ul { list-style: none; }
+  h2 { padding: 0; font-size: clamp(var(--step-3), 1.2rem + 1.4vw, var(--step-5)); line-height: 1.15; color: var(--ink); }
+  h3 { padding: 0; border: 0; font-size: var(--step-1); line-height: 1.25; color: var(--ink); }
+  /* The reading layer's heading marks belong to long articles, not this page. */
+  h2::before { content: none; }
+  p { line-height: 1.6; color: var(--ink-soft); }
+
+  .steps, .starts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+  .steps { counter-reset: step; }
+  .tile {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    block-size: 100%;
+    padding: var(--space-md);
+    background: var(--surface);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+  }
+  .steps .tile { grid-template-rows: auto auto 1fr auto; }
+  .steps .tile::before {
+    counter-increment: step;
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 50%;
+    background: var(--structure);
+    color: var(--on-structure);
+    font-weight: var(--weight-bold);
+  }
+  .leave {
+    align-self: end;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--structure) 12%, var(--surface));
+    color: var(--ink);
+  }
+  a.tile { transition: border-color var(--dur-2) var(--ease-out); }
+  a.tile:hover { border-color: var(--structure); }
+  a.tile h3 { color: var(--structure); }
+
+  .band {
+    gap: var(--space-lg);
+    padding: clamp(var(--space-md), 4vw, var(--space-xl));
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-lg);
+    background: var(--night);
+    --ring: var(--on-night); /* the usual green ring is too dark to see here */
+  }
+  .band h2 { color: var(--on-night); }
+  .band p { color: var(--on-night); }
+  .band__copy { display: grid; gap: var(--space-sm); align-content: start; justify-items: start; }
+  .band__copy a { color: var(--on-night); font-weight: var(--weight-bold); min-block-size: 3rem; display: flex; align-items: center; }
+  .band__receipts { display: grid; gap: var(--space-xs); align-content: start; }
+  .band__receipts :global(.receipt__action) { color: var(--ink); }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); border-block-start: 1px solid var(--on-night-soft); padding-block-start: var(--space-md); }
+  dt { color: var(--on-night-soft); font-size: var(--step--1); }
+  dd { color: var(--on-night); font-weight: var(--weight-bold); }
+
+  .thinking { border-block-end: 1px solid var(--edge); }
+  .thinking :global(details) { border-block-start: 1px solid var(--edge); }
+  .thinking :global(summary) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-block-size: 3.5rem;
+    font-weight: var(--weight-bold);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .thinking :global(summary)::-webkit-details-marker { display: none; }
+  .thinking :global(summary)::before { content: '+' / ''; inline-size: 1rem; font-size: var(--step-2); color: var(--structure); }
+  .thinking :global(details[open] > summary)::before { content: '\2013' / ''; }
+  .thinking :global(details > :not(summary)) { max-inline-size: 44rem; margin-inline-start: calc(1rem + var(--space-xs)); }
+  .thinking :global(p), .thinking :global(li) { margin-block: 0 var(--space-sm); line-height: 1.65; color: var(--ink-soft); }
+  .thinking :global(strong) { color: var(--ink); }
+  .home :global(a:not(.tile)) { color: var(--structure); }
+  .home .band__copy a { color: var(--on-night); }
+
+  @media (min-width: 48rem) {
+    .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .starts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .starts--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    dl { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    a.tile { transition: none; }
+  }
+</style>

@@ -1,0 +1,130 @@
+---
+/**
+ * PrimaryNav — the one site menu: a side rail at 600px and wider, a bottom bar
+ * on phones (Material 3 window classes). Five destinations, the same on every
+ * page; src/lib/nav-sections.ts decides which one a page belongs to. Plain
+ * links, so it works without JavaScript.
+ */
+import logo from '../assets/logo.svg';
+import { SECTIONS, langOf, sectionHref, sectionOf, type Lang, type Section } from '../lib/nav-sections.ts';
+
+const lang = langOf(Astro.url.pathname);
+const current = sectionOf(Astro.url.pathname);
+
+const L: Record<Lang, Record<Section | 'label', string>> = {
+  en: { label: 'Main menu', start: 'Start', learn: 'Learn', catalog: 'Catalog', check: 'Check', build: 'Build' },
+  es: { label: 'Menú principal', start: 'Inicio', learn: 'Aprender', catalog: 'Catálogo', check: 'Verificar', build: 'Construir' },
+  ar: { label: 'القائمة الرئيسية', start: 'الرئيسية', learn: 'تعلّم', catalog: 'الكتالوج', check: 'افحص', build: 'ابنِ' },
+};
+const t = L[lang];
+
+const ICONS: Record<Section, string> = {
+  start: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/>',
+  learn: '<path d="M12 6.5C10 5 7.5 4.5 3.5 4.5v13c4 0 6.5.5 8.5 2 2-1.5 4.5-2 8.5-2v-13c-4 0-6.5.5-8.5 2z"/><path d="M12 6.5v13"/>',
+  catalog: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/>',
+  check: '<path d="M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
+  build: '<path d="M14.5 6.5l3 3"/><path d="M5 19l4-1L18 8.5a2.12 2.12 0 0 0-3-3L6 15l-1 4z"/>',
+};
+---
+
+<nav class="wcb-nav" aria-label={t.label}>
+  <img class="wcb-nav__mark" src={logo.src} width={logo.width} height={logo.height} alt="" />
+  <ul>
+    {SECTIONS.map((section) => (
+      <li>
+        <a
+          class="wcb-nav__link"
+          href={sectionHref(section, lang)}
+          aria-current={section === current ? 'page' : undefined}
+        >
+          <span class="wcb-nav__label">
+            {t[section]}
+          </span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[section]} />
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  /* The room this menu needs on the page is set in components.css. */
+  .wcb-nav {
+    position: fixed;
+    background: var(--surface);
+  }
+  ul {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wcb-nav__link {
+    display: flex;
+    flex-direction: column-reverse; /* icon above its label */
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3xs);
+    min-block-size: 3.5rem;
+    color: var(--ink-soft);
+    font-weight: var(--weight-medium);
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+  }
+  svg {
+    box-sizing: content-box;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding: var(--space-3xs) var(--space-xs);
+    border-radius: 999px;
+  }
+  .wcb-nav__link:hover { color: var(--ink); }
+  .wcb-nav__link:hover svg { background: color-mix(in srgb, var(--structure) 8%, transparent); }
+  .wcb-nav__link[aria-current] { color: var(--structure); font-weight: var(--weight-bold); }
+  .wcb-nav__link[aria-current] svg { background: color-mix(in srgb, var(--structure) 18%, transparent); }
+  :global(:lang(ar)) .wcb-nav__link { line-height: 1.5; }
+
+  @media (min-width: 37.5em) {
+    .wcb-nav {
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: var(--rail-size);
+      padding-inline-start: var(--rail-inset);
+      overflow-y: auto;
+      border-inline-end: 1px solid var(--edge);
+    }
+    .wcb-nav__mark {
+      display: block;
+      block-size: 2.75rem;
+      inline-size: auto;
+      margin: var(--space-xs) auto var(--space-md);
+      border-radius: var(--radius-sm);
+    }
+    ul { flex-direction: column; gap: var(--space-2xs); }
+    .wcb-nav__link { font-size: var(--step--1); }
+  }
+  /* A phone held sideways: the five links need all the height there is. */
+  @media (min-width: 37.5em) and (max-height: 26em) {
+    .wcb-nav__mark { display: none; }
+    ul { gap: 0; }
+  }
+
+  @media (max-width: 37.49em) {
+    .wcb-nav {
+      inset-inline: 0;
+      inset-block-end: 0;
+      border-block-start: 1px solid var(--edge-strong);
+      padding-block-end: env(safe-area-inset-bottom);
+      padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    }
+    .wcb-nav__mark { display: none; }
+    li { flex: 1 1 0; min-inline-size: 0; }
+    .wcb-nav__link { font-size: 0.75rem; }
+  }
+
+  @media print {
+    .wcb-nav { display: none; }
+  }
+</style>

@@ -50,7 +50,7 @@ test('the ar input placeholder is localized (not the English "you.bsky.social")'
 
 test('every label key the widget markup localizes exists in the table', () => {
   const markup = readFileSync(fileURLToPath(new URL('./AccountWidget.astro', import.meta.url)), 'utf8');
-  const keys = [...markup.matchAll(/data-t(?:ph)?="([^"]+)"/g)].map((m) => m[1]!);
+  const keys = [...markup.matchAll(/\{t\.(\w+)\}/g)].map((m) => m[1]!);
   assert.ok(keys.length > 0, 'expected localized labels in the markup');
   for (const k of keys) assert.ok(k in ACCOUNT_STRINGS.en, `markup uses missing key "${k}"`);
 });

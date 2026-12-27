@@ -1,27 +1,25 @@
 ---
 title: We Can Just Build Things
-description: Build the tools your community needs — production-grade, privacy-respecting open-source software, made with an AI agent and grounded in a verified, values-aligned catalog (general open source, AT Protocol, and Mozilla's open AI tools and data).
+description: Build the tools your community needs — production-grade, privacy-respecting open-source software, made with an AI agent and grounded in a values-aligned catalog you can check for yourself (general open source, AT Protocol, and Mozilla's open AI tools and data).
 template: splash
 hero:
-  tagline: You can just build things. Tools that protect your community — made with an AI agent, grounded in verified open-source tools, and accountable to the people who depend on them.
+  tagline: You know what your community needs. Your AI agent writes the code. WeCan checks the parts, so you can trust what you ship.
   actions:
-    - text: Open the Build Studio
+    - text: Start building
       link: /build/
-      icon: rocket
-      variant: primary
-    - text: Browse the catalog
-      link: /catalog/
-      icon: open-book
-      variant: minimal
-    - text: New here? Start with the basics
-      link: /start/
       icon: right-arrow
+      variant: primary
+    - text: First, show me how it works
+      link: /start/
       variant: minimal
 ---
 
-import WorkOrderGrid from '../../components/WorkOrderGrid.astro';
+import HomeBody from '../../components/home/HomeBody.astro';
 
-## For the people who build to protect their communities
+<HomeBody>
+
+<details>
+<summary>Who this is for</summary>
 
 An organizer who needs to document evictions without exposing tenants. A
 collective building a tool their members can actually trust. A nonprofit shipping
@@ -29,104 +27,74 @@ something real with a tiny team. You bring the intent and the knowledge of what
 your community needs — an AI agent and this project bring everything else, so what
 you ship is indistinguishable from the work of a professional team.
 
-**A harness like Goose or Claude Code gives the agent hands. This gives it
-judgment:** a verified catalog of open-source tools, a guided flow from idea to
-shipped, reusable agent skills, and safeguards that have your back — so when the
-agent runs, it builds on decisions already made, verified, and documented.
-
-**What the catalog covers:** general open-source building blocks; AT Protocol,
-the open network behind Bluesky and Blacksky, with its SDKs, sync tools and
-community services; and Mozilla's open AI tools for running models on your own
-machine, with the community-owned datasets of the Mozilla Data Collective.
-
-<WorkOrderGrid
-  stagger
-  items={[
-    {
-      title: 'Build what your community needs',
-      body: 'You don’t need a CS degree — only to know the problem. Say it in plain words, and the guided flow plus an AI agent take you from “my community needs this” to a shipped, production-grade tool.',
-      href: '/pie/about/',
-    },
-    {
-      title: 'Check every claim yourself',
-      body: 'Every tool’s license is verified at a specific commit, with the receipt right on the page. You never take a vendor’s — or a README’s — word for what you depend on.',
-    },
-    {
-      title: 'Your values, kept by default',
-      body: 'The tools you build to protect your people can’t be quietly wired into surveillance-ad stacks. Anything owned by Meta, OpenAI, or xAI is kept out — automatically — so solidarity is the default, not a chore.',
-      href: '/policies/enforcement/',
-    },
-    {
-      title: 'Built to outlast its makers',
-      body: 'Made for month six, not demo day. Weekly checks keep the catalog honest, and anyone can fork the whole project and keep going — the infrastructure belongs to the movement, not one maintainer.',
-    },
-  ]}
-/>
-
-## Built for you, not for the platform
-
 This is **not** built for the founder who already owns the agent network and sets
 the norms. It's built for the organizer, the nonprofit, the collective — the
 people who have to *trust* a system without being able to see inside it, and who
 deserve to make the calls about what they depend on with their eyes open. The
 safeguards exist to serve them, never to fence them in.
 
-<WorkOrderGrid
-  items={[
-    {
-      title: 'The first-time builder',
-      body: 'You have an idea and a community problem, not a CS degree. Follow the guided flow from intent to a shortlist of vetted tools — and on to something shipped.',
-      href: '/start/',
-    },
-    {
-      title: 'The builder-operator',
-      body: 'You already ship. Check a license, find adjacent libraries, grab a configuration recipe — and save an afternoon of due diligence.',
-      href: '/catalog/',
-    },
-  ]}
-/>
+**[The first-time builder](/start/).** You have an idea and a community problem,
+not a CS degree. Follow the guided flow from intent to a shortlist of open-source tools
+— and on to something shipped.
 
-## Use the tools
+**[The builder-operator](/catalog/).** You already ship. Check a license, find
+adjacent libraries, grab a configuration recipe — and save an afternoon of due
+diligence.
 
-<WorkOrderGrid
-  items={[
-    {
-      title: 'Build Studio →',
-      body: 'Describe your project; get a policy-clean stack, a constitution, an agent prompt, and a starter repo you can download.',
-      href: '/build/',
-    },
-    {
-      title: 'Catalog explorer →',
-      body: 'Search a thousand-plus verified tools and 800+ datasets — by what they do, the network they run on, and their license.',
-      href: '/catalog/',
-    },
-    {
-      title: 'Check a dependency →',
-      body: 'Paste your dependency list; we check it against the blocklist right here on your device — nothing is uploaded. License details are looked up live; only the package names travel.',
-      href: '/check/',
-    },
-    {
-      title: 'The build flow →',
-      body: 'From “my community has a problem” to a plan you can actually ship.',
-      href: '/pie/about/',
-    },
-  ]}
-/>
+</details>
 
-## Start where you are
+<details>
+<summary>Why not just use an agent on its own?</summary>
 
-<WorkOrderGrid
-  items={[
-    { title: 'What this is →', body: 'The 3-minute orientation.', href: '/start/' },
-    {
-      title: 'Why not just use Goose? →',
-      body: 'The harness vs. the layer that gives it judgment.',
-      href: '/start/vs-harness/',
-    },
-    {
-      title: 'How we keep our promise →',
-      body: 'The safeguards that protect what you build, in plain language.',
-      href: '/policies/enforcement/',
-    },
-  ]}
-/>
+**A harness like Goose or Claude Code gives the agent hands. This gives it
+judgment:** a catalog of open-source tools you can check for yourself, a guided flow from idea to
+shipped, reusable agent skills, and safeguards that have your back — so when the
+agent runs, it builds on decisions already made, verified, and documented.
+[Read how the two fit together](/start/vs-harness/).
+
+**[The build flow](/pie/about/)** takes you from “my community has a problem” to a
+plan you can actually ship. Say the problem in plain words, and the guided flow
+plus an AI agent take you to a production-grade tool.
+
+**[The Build Studio](/build/)** turns your description into a policy-clean stack, a
+constitution, an agent prompt, and a starter repo you can download.
+
+</details>
+
+<details>
+<summary>What the catalog covers</summary>
+
+General open-source building blocks; AT Protocol, the open network behind Bluesky
+and Blacksky, with its SDKs, sync tools and community services; and Mozilla's open
+AI tools for running models on your own machine, with the community-owned datasets
+of the Mozilla Data Collective.
+
+**[Search the catalog](/catalog/):** a thousand-plus open-source tools and 800+
+datasets — by what they do, the network they run on, and their license.
+
+**[Check a dependency](/check/):** paste your dependency list; we check it against
+the blocklist right here on your device — nothing is uploaded. License details are
+looked up live; only the package names travel.
+
+</details>
+
+<details>
+<summary>How we keep our promise, even if we go away</summary>
+
+**Check every claim yourself.** When a tool is marked verified, its license was
+confirmed at a specific commit, with the receipt right on the page. Many entries are
+still under review, and their pages say so. You never have to take a vendor’s — or a
+README’s — word for what you depend on.
+
+**Your values, kept by default.** The tools you build to protect your people can’t
+be quietly wired into surveillance-ad stacks. Anything owned by Meta, OpenAI, or
+xAI is kept out — automatically — so solidarity is the default, not a chore.
+[See how the safeguards work](/policies/enforcement/), in plain language.
+
+**Built to outlast its makers.** Made for month six, not demo day. Weekly checks
+keep the catalog honest, and anyone can fork the whole project and keep going — the
+infrastructure belongs to the movement, not one maintainer.
+
+</details>
+
+</HomeBody>

@@ -92,7 +92,7 @@ function overflowSweep() {
   return { scrollW: document.documentElement.scrollWidth, clientW: docW, rtl, pageOverflow, elements: out.slice(0, 25) };
 }
 
-const server = spawn('npm', ['run', 'preview', '--', '--port', String(PORT)], { stdio: 'ignore' });
+const server = spawn(process.execPath, ['node_modules/astro/bin/astro.mjs', 'preview', '--port', String(PORT)], { stdio: 'ignore' });
 const report = { generatedAt: new Date().toISOString(), overflow: [], targetSize: [], otherA11y: [] };
 let exitCode = 0;
 
