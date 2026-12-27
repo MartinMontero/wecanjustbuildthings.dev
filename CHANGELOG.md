@@ -20,9 +20,9 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 
 ### Security
 - Bluesky sign-in reads at most 64 KB of any one response.
-- Updated 15 packages used to build and test the site, which clears open alerts for
-  `brace-expansion`, `compression`, `devalue`, `fast-uri`, `ip-address`, `semver`,
-  `sharp` and `undici`.
+- Updated packages used to build, test and deploy the site, including Wrangler 4.177.0.
+  This clears known security problems in `brace-expansion`, `compression`, `devalue`,
+  `fast-uri`, `ip-address`, `semver`, `sharp`, `undici` and `ws`.
 
 ## 2026-12-26
 
