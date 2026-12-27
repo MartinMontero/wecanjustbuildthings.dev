@@ -554,6 +554,27 @@ const TESTS = [
       });
     },
   },
+  {
+    // The footer sits inside the article area, so rewriting its labels on load
+    // makes the browser restyle the whole article (about 200 ms on a slow phone).
+    name: 'Sign-in labels arrive in the right language and are not rewritten',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.addInitScript(() => {
+          window.rewrites = 0;
+          new MutationObserver((list) => {
+            // Replaced text removes a node; the page arriving only ever adds them.
+            for (const m of list) if (m.removedNodes.length && m.target.closest?.('.wcb-footer [data-acct]')) window.rewrites += 1;
+          }).observe(document, { subtree: true, childList: true });
+        });
+        for (const [path, label] of [['/start/', 'Sign in'], ['/es/start/', 'Entrar'], ['/ar/start/', 'تسجيل الدخول']]) {
+          const html = await (await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' })).text();
+          assert.equal(html.match(/data-toggle[^>]*>([^<]*)</)?.[1].trim(), label, `${path}: label in the page itself`);
+          assert.equal(await page.evaluate(() => window.rewrites), 0, `${path}: labels rewritten on load`);
+        }
+      });
+    },
+  },
 ];
 
 const server = spawn(process.execPath, ['node_modules/astro/bin/astro.mjs', 'preview', '--port', String(PORT)], { stdio: 'ignore', detached: false });

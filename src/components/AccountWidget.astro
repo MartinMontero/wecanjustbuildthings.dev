@@ -12,35 +12,43 @@
  * Note: this component can render more than once per page (desktop header +
  * mobile menu footer both use SocialIcons), so the script wires every instance,
  * keeps them in sync, and uses data-attributes — never ids — to stay safe.
+ *
+ * Labels are written here, in the page's language, not by the script. The
+ * footer copy sits inside the article area, where changing text on load makes
+ * the browser restyle the whole article.
  */
+import { ACCOUNT_STRINGS } from './account-widget-strings.ts';
+import { langOf } from '../lib/nav-sections.ts';
+
+const t = ACCOUNT_STRINGS[langOf(Astro.url.pathname)];
 ---
 
 <div class="wcb-acct" data-acct hidden>
   <!-- signed out: a trigger that opens the provider popover -->
   <div class="wcb-acct__out" data-out hidden>
-    <button type="button" class="wcb-acct__link" data-toggle data-t="signIn"
-            aria-expanded="false" aria-haspopup="dialog">Sign in</button>
+    <button type="button" class="wcb-acct__link" data-toggle
+            aria-expanded="false" aria-haspopup="dialog">{t.signIn}</button>
     <div class="wcb-acct__panel" data-form hidden role="dialog" aria-label="Sign in">
-      <p class="wcb-acct__head" data-t="heading">Sign in</p>
+      <p class="wcb-acct__head">{t.heading}</p>
 
       <form class="wcb-acct__bsky" data-bsky hidden>
-        <span class="wcb-acct__lbl" data-t="bsky">Continue with Bluesky</span>
+        <span class="wcb-acct__lbl">{t.bsky}</span>
         <div class="wcb-acct__row">
           <input class="wcb-acct__input" data-handle type="text" name="handle"
                  inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false"
-                 placeholder="you.bsky.social" data-tph="placeholder" aria-label="Bluesky handle" />
-          <button type="submit" class="wcb-acct__go" data-t="go">Continue</button>
+                 placeholder={t.placeholder} aria-label="Bluesky handle" />
+          <button type="submit" class="wcb-acct__go">{t.go}</button>
         </div>
       </form>
 
-      <p class="wcb-acct__hint" data-hint data-t="hint" hidden>You’ll authorize on your own server, then come back here.</p>
+      <p class="wcb-acct__hint" data-hint hidden>{t.hint}</p>
     </div>
   </div>
 
   <!-- signed in: display name + sign out -->
   <div class="wcb-acct__in" data-in hidden>
     <span class="wcb-acct__who" data-who></span>
-    <button type="button" class="wcb-acct__link" data-signout data-t="signOut">Sign out</button>
+    <button type="button" class="wcb-acct__link" data-signout>{t.signOut}</button>
   </div>
 
   <!-- transient result of the Bluesky OAuth round-trip -->
@@ -57,10 +65,6 @@
   let applyAll: (authed: boolean, name: string | null) => void = () => {};
 
   function setup(root: HTMLElement, t: Strings) {
-    // Localize static labels + the input placeholder (hidden until reveal → no flash).
-    root.querySelectorAll<HTMLElement>('[data-t]').forEach((el) => { const v = t[el.dataset.t!]; if (v) el.textContent = v; });
-    root.querySelectorAll<HTMLInputElement>('[data-tph]').forEach((el) => { const v = t[el.dataset.tph!]; if (v) el.placeholder = v; });
-
     const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const out = q('[data-out]'), inEl = q('[data-in]'), who = q('[data-who]'), note = q('[data-note]');
     const toggle = q<HTMLButtonElement>('[data-toggle]'), form = q<HTMLFormElement>('[data-form]'), hint = q('[data-hint]');

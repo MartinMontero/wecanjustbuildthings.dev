@@ -19,6 +19,9 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 
 ### Fixed
 - The sign-in panel's Continue button no longer runs off small phone screens.
+- Home no longer says or implies that every tool in the catalog is verified. It now
+  explains what "Verified" and "Under review" mean.
+- Sign-in labels arrive in the page's language instead of being swapped in on load.
 
 ## 2026-12-24
 
