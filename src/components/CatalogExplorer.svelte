@@ -83,9 +83,9 @@
       ctaBold: 'New here? Don’t browse — let the Build Studio choose for you.',
       ctaRest: 'Tell it what you want to build in a sentence, and it picks the few tools you need and shows how they fit together.',
       ctaGo: 'Open the Build Studio →',
-      intro1: 'Think of this as a vetted shelf of',
+      intro1: 'Think of this as a shelf of',
       introBlocks: 'building blocks',
-      intro2: '— ready-made tools, libraries, and services your project (and your AI agent) can use instead of building from scratch. Every entry here has already been checked two ways: nothing owned by Meta, OpenAI, or xAI gets in, and each one’s license was confirmed. Search by what it does, or use the filters to narrow things down. Not sure what something is? Open it — each page explains it in plain terms.',
+      intro2: '— ready-made tools, libraries, and services your project (and your AI agent) can use instead of building from scratch. Nothing owned by Meta, OpenAI, or xAI gets in. Each entry also says whether its license is verified or still under review. Search by what it does, or use the filters to narrow things down. Not sure what something is? Open it — each page explains it in plain terms.',
       legendVerified: 'verified',
       legendVerifiedText: 'license confirmed at a specific version',
       legendUnderReview: 'under review',
@@ -125,9 +125,9 @@
       ctaBold: '¿Nuevo por aquí? No explores — deja que el Build Studio elija por ti.',
       ctaRest: 'Cuéntale en una frase qué quieres construir y elige las pocas herramientas que necesitas y te muestra cómo encajan.',
       ctaGo: 'Abrir el Build Studio →',
-      intro1: 'Piensa en esto como un estante verificado de',
+      intro1: 'Piensa en esto como un estante de',
       introBlocks: 'bloques de construcción',
-      intro2: '— herramientas, librerías y servicios ya hechos que tu proyecto (y tu agente de IA) pueden usar en vez de construir desde cero. Cada entrada ya ha sido revisada de dos maneras: no entra nada propiedad de Meta, OpenAI o xAI, y se confirmó la licencia de cada una. Busca por lo que hace, o usa los filtros para acotar. ¿No sabes qué es algo? Ábrelo — cada página lo explica en términos sencillos.',
+      intro2: '— herramientas, librerías y servicios ya hechos que tu proyecto (y tu agente de IA) pueden usar en vez de construir desde cero. No entra nada propiedad de Meta, OpenAI o xAI. Además, cada entrada indica si su licencia está verificada o sigue en revisión. Busca por lo que hace, o usa los filtros para acotar. ¿No sabes qué es algo? Ábrelo — cada página lo explica en términos sencillos.',
       legendVerified: 'verificado',
       legendVerifiedText: 'licencia confirmada en una versión concreta',
       legendUnderReview: 'en revisión',
@@ -167,9 +167,9 @@
       ctaBold: 'جديد هنا؟ لا تتصفّح — دع Build Studio يختار لك.',
       ctaRest: 'أخبره في جملة بما تريد بناءه، فيختار الأدوات القليلة التي تحتاجها ويُظهر كيف تتكامل معاً.',
       ctaGo: 'افتح Build Studio ←',
-      intro1: 'اعتبر هذا رفّاً مُدقَّقاً من',
+      intro1: 'اعتبر هذا رفّاً من',
       introBlocks: 'اللبنات',
-      intro2: '— أدوات ومكتبات وخدمات جاهزة يمكن لمشروعك (ولوكيل الذكاء الاصطناعي) استخدامها بدل البناء من الصفر. كل مدخل هنا فُحص بطريقتين: لا يدخل أي شيء تملكه Meta أو OpenAI أو xAI، وتُؤكَّد ترخيص كلٍّ منها. ابحث بحسب ما تفعله، أو استخدم المرشّحات لتضييق النتائج. لا تعرف ما هو شيء ما؟ افتحه — كل صفحة تشرحه بعبارات بسيطة.',
+      intro2: '— أدوات ومكتبات وخدمات جاهزة يمكن لمشروعك (ولوكيل الذكاء الاصطناعي) استخدامها بدل البناء من الصفر. لا يدخل أي شيء تملكه Meta أو OpenAI أو xAI. ويوضّح كل مدخل أيضاً هل ترخيصه مُتحقَّق أم ما زال قيد المراجعة. ابحث بحسب ما تفعله، أو استخدم المرشّحات لتضييق النتائج. لا تعرف ما هو شيء ما؟ افتحه — كل صفحة تشرحه بعبارات بسيطة.',
       legendVerified: 'مُتحقَّق',
       legendVerifiedText: 'الترخيص مؤكَّد عند إصدار محدّد',
       legendUnderReview: 'قيد المراجعة',
@@ -537,6 +537,8 @@
   .layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
   @media (max-width: 50rem) { .layout { grid-template-columns: 1fr; } }
   .facets { position: sticky; top: 1rem; }
+  /* In one column the filters come first; sticky, they would slide over the tools. */
+  @media (max-width: 50rem) { .facets { position: static; } }
   .facets-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-xs); font-size: var(--step--1); color: var(--ink); }
   /* Designed facet groups (D3): token-native rows with a count pill, a clear
      selected state (edge + wash, never colour alone — the checkbox is the icon),
@@ -606,6 +608,10 @@
     background: var(--bg); color: var(--ink);
     border: 1px solid var(--structure); border-radius: var(--radius);
     box-shadow: var(--shadow-1); /* the one sanctioned shadow (tokens.css) */
+  }
+  /* Phones: clear of the site menu's bottom bar. */
+  @media (max-width: 37.49em) {
+    .build-tray { bottom: calc(var(--bar-size) + 0.6rem); }
   }
   .build-tray__count { font-size: 0.92rem; }
   .build-tray__count strong { color: var(--structure); }

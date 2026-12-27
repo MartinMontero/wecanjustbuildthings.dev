@@ -58,7 +58,7 @@
       bpHead: 'Here’s how I’d build', bpPieces: 'The pieces you’ll need', bpWhyFor: 'Why this, for you:', bpConnects: 'How it fits in:', bpReceipt: 'License verified at commit', bpAdded: 'Added to your blueprint', bpSeeded: 'From the catalog', bpAddedByYou: 'Added by you',
       bpSwap: 'Swap', bpUse: 'Use this instead', bpRemove: 'Remove', bpKeep: 'Add back', bpFits: 'How it all comes together',
       bpAdvanced: 'Power user? Browse and add tools yourself', bpEmpty: 'Tell me what you want to build first — go back and describe it in a sentence or two.',
-      bpLead: 'You don’t need to know any of these by name. I picked a small, proven set for what you described and wired them together. Keep it as-is, or swap any piece — every option is safe and license-checked.',
+      bpLead: 'You don’t need to know any of these by name. I picked a small set for what you described and wired them together. Keep it as-is, or swap any piece. Every option passed our policy screening, and its label says whether its license is verified or still under review.',
       examples: 'Not sure where to start? Try one:',
       add: 'Need something specific? Search the full catalog', selected: 'building blocks chosen', loading: 'Loading the catalog…',
       handoff: 'How do you want to get started?', zip: 'Download a starter folder', github: 'Save it to GitHub',
@@ -72,7 +72,7 @@
       gooseDl: '⬇ Download the Goose recipe', gooseCopy: 'Copy the run command',
       gooseDesc: 'A recipe is a one-file set of instructions Goose follows to build your project. Download it, then run the command below.',
       gooseExplainIntro: 'Here’s exactly what happens when you open this in Goose:',
-      gooseExplainPrompt: 'Goose receives your plan, your rules, and the vetted tool list — nothing else.',
+      gooseExplainPrompt: 'Goose receives your plan, your rules, and the tool list you chose — nothing else.',
       gooseExplainSkills: 'Your own captured skills are folded into this recipe, so the agent follows your methods even from a one-click link.',
       gooseExplainConsent: 'Goose asks your permission before it runs anything (its “Trust & Execute” step). You stay in control.',
       gooseOpen: 'Open in Goose →', gooseCopyLink: 'Copy the link',
@@ -81,7 +81,7 @@
       ghNotReady: 'Saving straight to GitHub isn’t switched on for this site yet — download the folder instead, or read',
       ghConnectBtn: 'Connect GitHub & save my project', ghSuccess: '✓ Your project is on GitHub:',
       refineTitle: 'Bring back your agent’s suggestions (optional)',
-      refineIntro: 'Run your build in Goose, then paste the structured suggestions it produced. We check each against the verified catalog — you decide what to keep. Nothing leaves your browser.',
+      refineIntro: 'Run your build in Goose, then paste the structured suggestions it produced. We check each against the catalog — you decide what to keep. Nothing leaves your browser.',
       refinePasteLabel: 'Paste your agent’s suggestions (JSON)',
       refinePastePh: 'Paste the JSON your Goose run produced…',
       refineApplyResponse: 'Apply suggestions',
@@ -117,7 +117,7 @@
       bpHead: 'Así lo construiría', bpPieces: 'Las piezas que necesitarás', bpWhyFor: 'Por qué esta, para ti:', bpConnects: 'Cómo encaja:', bpReceipt: 'Licencia verificada en el commit', bpAdded: 'Añadido a tu plano', bpSeeded: 'Del catálogo', bpAddedByYou: 'Añadido por ti',
       bpSwap: 'Cambiar', bpUse: 'Usar esta', bpRemove: 'Quitar', bpKeep: 'Volver a añadir', bpFits: 'Cómo se une todo',
       bpAdvanced: '¿Experto? Explora y añade herramientas tú mismo', bpEmpty: 'Primero dime qué quieres construir — vuelve y descríbelo en una o dos frases.',
-      bpLead: 'No necesitas conocer ninguna de estas por su nombre. Elegí un conjunto pequeño y probado para lo que describiste y las conecté entre sí. Déjalo así, o cambia cualquier pieza — cada opción es segura y con licencia verificada.',
+      bpLead: 'No necesitas conocer ninguna de estas por su nombre. Elegí un conjunto pequeño para lo que describiste y las conecté entre sí. Déjalo así, o cambia cualquier pieza. Cada opción pasó nuestro filtro de política, y su etiqueta indica si su licencia está verificada o sigue en revisión.',
       examples: '¿No sabes por dónde empezar? Prueba una:',
       add: '¿Necesitas algo específico? Busca en todo el catálogo', selected: 'bloques elegidos', loading: 'Cargando el catálogo…',
       handoff: '¿Cómo quieres empezar?', zip: 'Descargar una carpeta inicial', github: 'Guardarlo en GitHub',
@@ -131,7 +131,7 @@
       gooseDl: '⬇ Descargar la receta de Goose', gooseCopy: 'Copiar el comando',
       gooseDesc: 'Una receta es un archivo con instrucciones que Goose sigue para construir tu proyecto. Descárgala y ejecuta el comando de abajo.',
       gooseExplainIntro: 'Esto es exactamente lo que pasa cuando lo abres en Goose:',
-      gooseExplainPrompt: 'Goose recibe tu plan, tus reglas y la lista de herramientas verificadas — nada más.',
+      gooseExplainPrompt: 'Goose recibe tu plan, tus reglas y la lista de herramientas que elegiste — nada más.',
       gooseExplainSkills: 'Tus propias habilidades capturadas se integran en esta receta, para que el agente siga tus métodos incluso desde un enlace de un clic.',
       gooseExplainConsent: 'Goose pide tu permiso antes de ejecutar nada (su paso “Trust & Execute”). Mantienes el control.',
       gooseOpen: 'Abrir en Goose →', gooseCopyLink: 'Copiar el enlace',
@@ -140,7 +140,7 @@
       ghNotReady: 'Guardar directo en GitHub aún no está activado en este sitio — descarga la carpeta, o lee',
       ghConnectBtn: 'Conectar GitHub y guardar mi proyecto', ghSuccess: '✓ Tu proyecto está en GitHub:',
       refineTitle: 'Trae las sugerencias de tu agente (opcional)',
-      refineIntro: 'Ejecuta tu proyecto en Goose y pega las sugerencias estructuradas que produjo. Comprobamos cada una contra el catálogo verificado — tú decides qué conservar. Nada sale de tu navegador.',
+      refineIntro: 'Ejecuta tu proyecto en Goose y pega las sugerencias estructuradas que produjo. Comprobamos cada una contra el catálogo — tú decides qué conservar. Nada sale de tu navegador.',
       refinePasteLabel: 'Pega las sugerencias de tu agente (JSON)',
       refinePastePh: 'Pega el JSON que produjo tu ejecución de Goose…',
       refineApplyResponse: 'Aplicar sugerencias',
@@ -176,7 +176,7 @@
       bpHead: 'هكذا سأبنيه', bpPieces: 'القطع التي ستحتاجها', bpWhyFor: 'لماذا هذه، لك:', bpConnects: 'كيف تتكامل:', bpReceipt: 'الترخيص مُتحقَّق عند الـcommit', bpAdded: 'أُضيف إلى مخطّطك', bpSeeded: 'من الكتالوج', bpAddedByYou: 'أضفته أنت',
       bpSwap: 'تبديل', bpUse: 'استخدم هذه', bpRemove: 'إزالة', bpKeep: 'إعادة الإضافة', bpFits: 'كيف يتكامل كل شيء',
       bpAdvanced: 'خبير؟ تصفّح وأضف الأدوات بنفسك', bpEmpty: 'أخبرني أولاً بما تريد بناءه — ارجع وصِفه في جملة أو جملتين.',
-      bpLead: 'لا حاجة لأن تعرف أيّاً منها بالاسم. اخترتُ مجموعة صغيرة ومُجرَّبة لما وصفته وربطتها معاً. اتركها كما هي، أو بدّل أي قطعة — كل خيار آمن ومُتحقَّق من ترخيصه.',
+      bpLead: 'لا حاجة لأن تعرف أيّاً منها بالاسم. اخترتُ مجموعة صغيرة لما وصفته وربطتها معاً. اتركها كما هي، أو بدّل أي قطعة. اجتاز كل خيار فحص السياسة لدينا، وتوضّح علامته هل ترخيصه مُتحقَّق أم ما زال قيد المراجعة.',
       examples: 'لا تعرف من أين تبدأ؟ جرّب واحدة:',
       add: 'تحتاج شيئاً محدداً؟ ابحث في الكتالوج كاملاً', selected: 'لبنات مختارة', loading: 'جارٍ تحميل الكتالوج…',
       handoff: 'كيف تريد أن تبدأ؟', zip: 'تنزيل مجلد بداية', github: 'احفظه في GitHub',
@@ -190,7 +190,7 @@
       gooseDl: '⬇ تنزيل وصفة Goose', gooseCopy: 'انسخ أمر التشغيل',
       gooseDesc: 'الوصفة ملف واحد فيه تعليمات يتبعها Goose لبناء مشروعك. نزّلها ثم شغّل الأمر أدناه.',
       gooseExplainIntro: 'إليك بالضبط ما يحدث عند فتحه في Goose:',
-      gooseExplainPrompt: 'يتلقّى Goose خطتك وقواعدك وقائمة الأدوات الموثوقة — لا أكثر.',
+      gooseExplainPrompt: 'يتلقّى Goose خطتك وقواعدك وقائمة الأدوات التي اخترتها — لا أكثر.',
       gooseExplainSkills: 'مهاراتك التي التقطتها مُدمجة في هذه الوصفة، فيتّبع الوكيل أساليبك حتى من رابط بنقرة واحدة.',
       gooseExplainConsent: 'يطلب Goose إذنك قبل تشغيل أي شيء (خطوة «Trust & Execute»). تبقى أنت المتحكم.',
       gooseOpen: 'افتح في Goose ←', gooseCopyLink: 'انسخ الرابط',
@@ -199,7 +199,7 @@
       ghNotReady: 'الحفظ المباشر إلى GitHub غير مُفعّل في هذا الموقع بعد — نزّل المجلد بدلاً من ذلك، أو اقرأ',
       ghConnectBtn: 'اربط GitHub واحفظ مشروعي', ghSuccess: '✓ مشروعك على GitHub:',
       refineTitle: 'أحضِر اقتراحات وكيلك (اختياري)',
-      refineIntro: 'شغّل مشروعك في Goose ثم الصق الاقتراحات المنظَّمة التي أنتجها. نتحقق من كلٍّ منها مقابل الكتالوج المُوثَّق — أنت تقرّر ما تُبقيه. لا شيء يغادر متصفحك.',
+      refineIntro: 'شغّل مشروعك في Goose ثم الصق الاقتراحات المنظَّمة التي أنتجها. نتحقق من كلٍّ منها مقابل الكتالوج — أنت تقرّر ما تُبقيه. لا شيء يغادر متصفحك.',
       refinePasteLabel: 'الصق اقتراحات وكيلك (JSON)',
       refinePastePh: 'الصق JSON الذي أنتجته جلسة Goose…',
       refineApplyResponse: 'طبّق الاقتراحات',
@@ -342,7 +342,7 @@
 
     // Re-surface the structured reflection imported in a previous session (it persisted
     // in the session object). Mapped here, AFTER `items` resolves, so proposals gate
-    // against the same verified catalog the live paste flow uses. Keeps the "survives
+    // against the same catalog the live paste flow uses. Keeps the "survives
     // reload" promise whole; the applied-state checkmarks reset, but the stack edits
     // those clicks produced (removed/extra) were themselves persisted.
     if (restoredReflection && restoredReflection.proposals.length) {
@@ -719,8 +719,8 @@ ${protoList.length ? protoList.map((p) => `- ${p}: follow its spec; surface auth
 - Minimize user data; store keys client-side; never route user content through a third-party model.
 
 ## Article V — Verifiability
-Ship a stable, auditable artifact: pinned, license-verified dependencies, a real
-license, and a green enforcement run.
+Ship a stable, auditable artifact: pinned dependencies with their license status
+on record, a real license, and a green enforcement run.
 
 ## Article VI — The builder's methods (skills)
 Read every \`skills/*.SKILL.md\` before acting. These encode the builder's own
@@ -747,14 +747,14 @@ ${reflection.constraints.map((c) => `- ${m.c[c]}`).join('\n')}
 ## Protocols
 ${protoList.length ? protoList.join(', ') : 'general'}
 
-## Stack (policy-clean — no Meta/OpenAI/xAI; ★ = human-verified, the rest passed automated screening and are pending verification)
+## Stack (policy-clean — no Meta/OpenAI/xAI; ★ = license verified at a commit; the rest passed the same policy screening and are still under review)
 ${chosenItems.map((it) => `- ${it.verification === 'verified' ? '★ ' : ''}${it.name} (${it.ecosystem}, ${it.license}${it.commit ? `, license @ ${it.commit.slice(0, 7)}` : ''})${it.advisory ? ` [${it.advisory}-origin advisory; permissively licensed]` : ''} — ${it.desc}`).join('\n') || '- <select tools>'}
 `);
 
   const jsDeps = $derived(chosenItems.filter((it) => it.ecosystem === 'js'));
   const otherDeps = $derived(chosenItems.filter((it) => it.ecosystem !== 'js'));
 
-  // #3 — pin each JS dep to the concrete, license-verified version recorded on its
+  // #3 — pin each JS dep to the concrete version recorded on its
   // catalog entry (frontmatter `version`) instead of unbounded `latest`. This is a
   // pure client-side read of already-loaded catalog data — no per-dependency
   // network call, so the user's stack composition never leaves the browser.
@@ -817,7 +817,7 @@ PROTOCOLS: ${protoList.length ? protoList.join(', ') : 'general'}
 RULES (binding — see constitution.md):
 - Read .specify/memory/constitution.md FIRST and never violate it.
 - Read skills/*.SKILL.md and follow the builder's own methods exactly; if a skill conflicts with a task, surface it and ask.
-- Use ONLY these policy-clean dependencies (no Meta/OpenAI/xAI, screened by enforcement). ★ = human-verified; the rest passed automated policy screening and are pending verification — prefer ★ where a choice exists:
+- Use ONLY these policy-clean dependencies (no Meta/OpenAI/xAI, screened by enforcement). ★ = license verified at a commit; the rest passed the same policy screening and are still under review — prefer ★ where a choice exists:
 ${chosenItems.map((it) => `    - ${it.verification === 'verified' ? '★ ' : ''}${it.name} (${it.ecosystem})${it.advisory ? ` [${it.advisory}-origin advisory]` : ''}${receiptLine(it, 'plain')}`).join('\n') || '    - <none selected>'}
 ${protocols.has('atproto') ? '- For AT Protocol, use @atproto/api as the primary SDK; prefer OAuth (DPoP) over App Passwords.\n' : ''}- No dependency or provider owned by Meta, OpenAI, or xAI — directly or transitively.
 - Run \`npm run enforce\` before every commit. Add rate
@@ -1178,7 +1178,7 @@ manuals with the knowledge-to-skills-pipeline).
                 <summary>{t.bpSwap} ▾</summary>
                 <ul>
                   {#each p.alts as alt (alt.name)}
-                    <li><button class="link" onclick={() => swapPiece(p.capId, alt.name)}>{t.bpUse}: <strong>{alt.name}</strong></button> <span class="tool-meta">{alt.ecosystem} · {alt.license}</span></li>
+                    <li><button class="link" onclick={() => swapPiece(p.capId, alt.name)}>{t.bpUse}: <strong>{alt.name}</strong></button> <span class="tool-meta">{alt.ecosystem} · {alt.license}</span> <span class="vbadge vbadge--{alt.verification}">{verificationLabel(alt.verification)}</span></li>
                   {/each}
                 </ul>
               </details>

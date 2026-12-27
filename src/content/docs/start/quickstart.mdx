@@ -8,7 +8,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, Aside, Code } from '@astrojs/starlight/components';
 
-This walks you from zero to a vetted, policy-clean starting point for an AT
+This walks you from zero to a policy-clean starting point for an AT
 Protocol or general open-source tool, using an AI agent as a skilled collaborator. It assumes nothing
 beyond a terminal.
 
@@ -43,8 +43,8 @@ providers. When you configure your agent, use a permitted model provider
 ## 2. Pick components from the catalog, not from memory
 
 Don't ask the agent "what library should I use for AT Protocol?" — ask the catalog.
-Every entry is [license-verified at a commit](/policies/) and screened against
-the [exclusion policy](/policies/enforcement/).
+Every entry is screened against the [exclusion policy](/policies/enforcement/), and
+its page says whether its license is verified at a commit or still under review.
 
 <Steps>
 
@@ -83,7 +83,7 @@ recipes describe a 5-minute network-observation check; the principle is simple:
 ```
 
 <Aside type="tip" title="What you end up with">
-A stable artifact someone can audit: pinned, license-verified dependencies; a
+A stable artifact someone can audit: pinned dependencies with their license status on record; a
 clean provider posture; a real license; and a build that fails loudly if any of
 that regresses. That is the difference between "an agent wrote some code" and
 "we shipped something accountable."
