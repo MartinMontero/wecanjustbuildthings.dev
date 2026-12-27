@@ -471,6 +471,89 @@ const TESTS = [
       });
     },
   },
+  {
+    name: 'A missing page does not show the Home pitch',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/404.html`, { waitUntil: 'load' });
+        assert.equal(await page.locator('main h1').count(), 1);
+        assert.equal(await page.locator('main .loop, main .eyebrow, main .reassure').count(), 0);
+      });
+    },
+  },
+  {
+    name: 'Catalog entries keep a readable line length',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 1920, height: 900 } }, async (page) => {
+        for (const path of ['/catalog/atproto-api/', '/ar/catalog/atproto-api/']) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          const box = await page.locator('main .sl-markdown-content').boundingBox();
+          assert.ok(box.width <= 45 * 16 + 1, `${path}: text is ${Math.round(box.width)}px wide`);
+        }
+      });
+    },
+  },
+  {
+    name: 'Home offers a plan import only when the import screen is there',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/build/`, { waitUntil: 'load' });
+        const screen = await page.locator('#handoff-head').count();
+        await page.goto(`${BASE}/`, { waitUntil: 'load' });
+        assert.equal(await page.locator('main a[href$="#handoff-head"]').count(), screen);
+      });
+    },
+  },
+  {
+    name: 'Every menu item is in reach on a phone held sideways',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 844, height: 340 } }, async (page) => {
+        for (const path of ['/', '/ar/']) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          for (const link of await page.locator('a.wcb-nav__link').all()) {
+            const box = await link.boundingBox();
+            assert.ok(box.y >= 0 && box.y + box.height <= 340, `${path}: ${(await link.innerText()).trim()} ends at ${Math.round(box.y + box.height)}px`);
+            assert.ok(box.height >= 48, `${path}: ${box.height}px tall`);
+          }
+        }
+      });
+    },
+  },
+  {
+    name: 'The sidebar shows only the current destination',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 1280, height: 900 } }, async (page) => {
+        await page.goto(`${BASE}/catalog/`, { waitUntil: 'load' });
+        assert.equal(await page.locator('.sidebar-content').count(), 0, '/catalog/ has no sidebar');
+        await page.goto(`${BASE}/build/`, { waitUntil: 'load' });
+        const hrefs = await page.locator('.sidebar-content a').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+        assert.ok(hrefs.length > 1, '/build/ lists its pages');
+        assert.deepEqual(hrefs.filter((h) => /^\/(start|learn|pie|catalog|check|policies|method)\//.test(h)), []);
+        assert.equal(await page.locator('.pagination-links a').count(), 0, '/build/ has no previous/next');
+      });
+    },
+  },
+  {
+    name: 'Keyboard focus shows on the dark band',
+    async run(browser) {
+      for (const colorScheme of ['light', 'dark']) await withPage(browser, { colorScheme }, async (page) => {
+        await page.goto(`${BASE}/`, { waitUntil: 'load' });
+        await page.locator('.starts a').first().focus();
+        await page.keyboard.press('Shift+Tab');
+        const [ring, band] = await page.evaluate(() => [
+          getComputedStyle(document.activeElement).outlineColor,
+          getComputedStyle(document.activeElement.closest('.band')).backgroundColor,
+        ]);
+        const light = (rgb) => {
+          const [r, g, b] = rgb.match(/[\d.]+/g).map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const [hi, lo] = [light(ring), light(band)].sort((a, b) => b - a);
+        const ratio = (hi + 0.05) / (lo + 0.05);
+        assert.ok(ratio >= 3, `${colorScheme}: focus ring contrast is ${ratio.toFixed(2)}`);
+      });
+    },
+  },
 ];
 
 const server = spawn(process.execPath, ['node_modules/astro/bin/astro.mjs', 'preview', '--port', String(PORT)], { stdio: 'ignore', detached: false });

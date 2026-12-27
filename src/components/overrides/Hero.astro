@@ -2,25 +2,27 @@
 /**
  * Hero override — the Home page's opening: one promise, one main button, and a
  * picture of how you, WeCan and your AI work together. Title, promise and
- * buttons come from the page's own hero frontmatter.
+ * buttons come from the page's own hero frontmatter. The "page not found" page
+ * uses the same component, so it gets the title and message only.
  */
 import { LinkButton } from '@astrojs/starlight/components';
 import HomeLoop from '../home/HomeLoop.astro';
 import { HOME } from '../home/strings.ts';
-import { langOf } from '../../lib/nav-sections.ts';
+import { langOf, sectionOf } from '../../lib/nav-sections.ts';
 
 const { data } = Astro.locals.starlightRoute.entry;
 const { title = data.title, tagline, actions = [] } = data.hero || {};
 const lang = langOf(Astro.url.pathname);
 const t = HOME[lang];
+const home = sectionOf(Astro.url.pathname) === 'start';
 ---
 
-<section class="hero" aria-labelledby="_top">
+<section class:list={['hero', { 'hero--home': home }]} aria-labelledby="_top">
   <div class="copy">
-    <p class="eyebrow">{t.eyebrow}</p>
+    {home && <p class="eyebrow">{t.eyebrow}</p>}
     <h1 id="_top" data-page-title set:html={title} />
     {tagline && <p class="promise" set:html={tagline} />}
-    <p class="reassure"><strong>{t.reassure.strong}</strong> {t.reassure.rest}</p>
+    {home && <p class="reassure"><strong>{t.reassure.strong}</strong> {t.reassure.rest}</p>}
     {
       actions.length > 0 && (
         <div class="actions">
@@ -33,7 +35,7 @@ const t = HOME[lang];
       )
     }
   </div>
-  <HomeLoop lang={lang} />
+  {home && <HomeLoop lang={lang} />}
 </section>
 
 <style>
@@ -69,6 +71,6 @@ const t = HOME[lang];
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
   :global([dir='rtl']) .actions :global(svg) { transform: scaleX(-1); }
   @media (min-width: 60rem) {
-    .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .hero--home { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
   }
 </style>

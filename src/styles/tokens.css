@@ -96,7 +96,9 @@
     --night: #0F241B;
     --on-night: #E7ECE4;
     --on-night-soft: #A9BAB0;
-    --rail-size: 6rem; /* the site menu at 600px and wider */
+    /* The site menu at 600px and wider, clear of a sideways phone's notch. */
+    --rail-inset: env(safe-area-inset-left, 0px);
+    --rail-size: calc(6rem + var(--rail-inset));
     --radius-lg: 1rem;      /* 16 */
     --radius-pill: 999px;
 
@@ -170,6 +172,8 @@
       --shadow-1: 0 6px 24px rgb(20 33 27 / 0.14);
     }
   }
+
+  :root[dir='rtl'] { --rail-inset: env(safe-area-inset-right, 0px); }
 
   :root[data-theme='light'] {
     /* ============================ COLOR — LIGHT =========================== */

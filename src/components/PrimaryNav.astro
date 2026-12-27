@@ -91,6 +91,7 @@ const ICONS: Record<Section, string> = {
       inset-block: 0;
       inset-inline-start: 0;
       inline-size: var(--rail-size);
+      padding-inline-start: var(--rail-inset);
       overflow-y: auto;
       border-inline-end: 1px solid var(--edge);
     }
@@ -103,6 +104,11 @@ const ICONS: Record<Section, string> = {
     }
     ul { flex-direction: column; gap: var(--space-2xs); }
     .wcb-nav__link { font-size: var(--step--1); }
+  }
+  /* A phone held sideways: the five links need all the height there is. */
+  @media (min-width: 37.5em) and (max-height: 26em) {
+    .wcb-nav__mark { display: none; }
+    ul { gap: 0; }
   }
 
   @media (max-width: 37.49em) {

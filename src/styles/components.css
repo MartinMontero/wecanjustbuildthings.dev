@@ -44,6 +44,11 @@
     body { padding: 0; }
   }
 
+  /* Starlight widens the text column on pages with no sidebar. Catalog entries
+     are for reading, so they keep the normal line length. Set on body because
+     Starlight's own rule on html is outside any layer and would win there. */
+  html:not([data-has-sidebar]):not([data-has-hero]) body { --sl-content-width: 45rem; }
+
   /* Search trigger reads as a real control, not a faint pill. */
   .header [data-open-modal],
   .header button.sl-flex[aria-keyshortcuts] {

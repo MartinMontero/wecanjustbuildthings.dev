@@ -15,8 +15,9 @@ const build = sectionHref('build', lang);
 
 const starts = [
   { ...t.starts.idea, href: build },
-  // English only until the import screen itself is translated (Stage 2).
-  ...(lang === 'en' ? [{ ...t.starts.plan, href: `${build}#handoff-head` }] : []),
+  // Only where the import screen is (see HandoffImportGate.astro), and English
+  // only until that screen is translated (Stage 2).
+  ...(lang === 'en' && import.meta.env.PUBLIC_HANDOFF_IMPORT === 'on' ? [{ ...t.starts.plan, href: `${build}#handoff-head` }] : []),
   { ...t.starts.tool, href: sectionHref('catalog', lang) },
   { ...t.starts.project, href: sectionHref('check', lang) },
 ];
@@ -133,6 +134,7 @@ const starts = [
     border: 1px solid var(--edge);
     border-radius: var(--radius-lg);
     background: var(--night);
+    --ring: var(--on-night); /* the usual green ring is too dark to see here */
   }
   .band h2 { color: var(--on-night); }
   .band p { color: var(--on-night); }
