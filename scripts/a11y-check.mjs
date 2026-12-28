@@ -32,6 +32,7 @@ const PATHS = [
   '/ar/',
   '/start/',
   '/start/vs-harness/',
+  '/start/quickstart/',
   '/method/',
   '/method/ten-questions/',
   '/pie/about/',

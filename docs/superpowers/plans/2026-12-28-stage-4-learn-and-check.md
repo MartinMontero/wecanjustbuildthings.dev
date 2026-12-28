@@ -121,6 +121,7 @@ Reference holds PIE, recipes, privacy, security, contribute and about.
 ### Task 5: Check gets the new layout
 
 - [ ] Write failing browser checks: box and button both on the first phone screen; blocked rows first; every blocked row offers "Find another in the Catalog"; focus moves to the result.
+- [ ] Say when a clean package was first made by an excluded company, such as React, as the Catalog does.
 - [ ] Rebuild the layout with the Catalog's cards and labels. Put language and license lookup under "Options".
 - [ ] Run the checks. Expected: PASS. Commit.
 
