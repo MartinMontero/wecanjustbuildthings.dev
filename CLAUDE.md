@@ -4,7 +4,7 @@ Astro Starlight site on Cloudflare that guides builders who direct AI agents,
 whatever their background, through agentic software development. Four components share ONE client-side build-session
 object: Build Studio, Mentor Engine, Skills Creator, Catalog. Plus a Hosting Cost
 Estimator module and a dataset-backed catalog pipeline (Astro 7 Content Layer Zod
-schema, 2,051 catalog entries — the generated figure: `node scripts/catalog-count.mjs` → `data/catalog-count.json`; 1,222 tools/libraries/etc + 829 datasets).
+schema, 2,049 catalog entries — the generated figure: `node scripts/catalog-count.mjs` → `data/catalog-count.json`; 1,220 tools/libraries/etc + 829 datasets).
 
 ## Project graph
 

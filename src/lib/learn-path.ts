@@ -115,6 +115,7 @@ export const REFERENCE: { title: Text; pages: LearnPage[]; inOrder?: boolean }[]
     pages: [
       page('/recipes/', 'Recipes', 'Recetas', 'الوصفات'),
       page('/recipes/goose-provider-lockdown/', 'Lock Goose to allowed providers', 'Limita Goose a proveedores permitidos (en inglés)', 'اقصر Goose على المزوّدين المسموحين (بالإنجليزية)'),
+      page('/recipes/ollama-provider-lockdown/', 'Keep Ollama on your own computer', 'Mantén Ollama en tu computadora (en inglés)', 'أبقِ Ollama على حاسوبك (بالإنجليزية)'),
       page('/skills/redact-a-report-before-sharing/', 'Redact a report before sharing', 'Oculta datos antes de compartir un informe (en inglés)', 'احجب البيانات قبل مشاركة تقرير (بالإنجليزية)'),
     ],
   },

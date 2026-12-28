@@ -1,0 +1,208 @@
+---
+title: Ollama, kept on your own computer
+description: Turn off Ollama's cloud features, block Meta, OpenAI and xAI on your own computer, then check that Ollama itself cannot reach them.
+entry_type: recipe
+recipe_type: configuration
+target_entry: Ollama
+target_entry_slug: ollama
+provider_agnostic: false
+excluded_providers_unreachable_when:
+  - description: "Ollama's cloud features are off, so it runs only models that are on your computer."
+    config_surface: config_file
+    setting_path: disable_ollama_cloud
+    must_be_one_of: ["true"]
+    must_not_be_one_of: [openai, xai, meta]
+  - description: "Ollama's launch command is not used to start tools made by the excluded companies."
+    config_surface: cli_flag
+    setting_path: ollama launch
+    must_be_one_of: []
+    must_not_be_one_of: [openai, codex, chatgpt, codex-app, codex-desktop, codex-gui, xai, meta, muse, muse-code]
+verification_steps:
+  - description: "Ask Ollama whether its cloud features are off."
+    method: config_inspection
+    duration_minutes: 1
+  - description: "Block the excluded companies' addresses on your computer, then confirm that each one no longer answers."
+    method: network_observation
+    duration_minutes: 5
+    blocked_hosts: [api.openai.com, auth.openai.com, chatgpt.com, api.x.ai, auth.x.ai, accounts.x.ai, api.meta.ai, auth.meta.com, dev.meta.ai]
+sidebar:
+  label: Ollama
+---
+
+import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+Ollama runs AI models on your own computer. It can also do two things that send your
+words elsewhere:
+
+- **Cloud models and web search** run on Ollama's servers. One setting turns both off.
+- **A link to ChatGPT.** Ollama can stand between the ChatGPT or Codex app and OpenAI, and
+  pass messages on. No setting turns this off, so step 2 blocks OpenAI's addresses.
+
+## 1. Turn off the cloud
+
+<Tabs>
+  <TabItem label="macOS / Windows">
+    Open the file `server.json` in the `.ollama` folder inside your home folder. If it
+    isn't there, create it. It should say:
+
+    ```json
+    {
+      "disable_ollama_cloud": true
+    }
+    ```
+
+    If the file already has other lines, keep them and add this one. Then quit Ollama and
+    open it again.
+  </TabItem>
+  <TabItem label="Linux">
+    If Ollama runs as a system service, it does not read the file in your home folder. Run
+    `sudo systemctl edit ollama.service` and add:
+
+    ```ini
+    [Service]
+    Environment="OLLAMA_NO_CLOUD=1"
+    ```
+
+    Then restart it:
+
+    ```sh
+    sudo systemctl daemon-reload
+    sudo systemctl restart ollama
+    ```
+  </TabItem>
+</Tabs>
+
+## 2. Block the three companies
+
+Add these lines to your computer's hosts file. On macOS and Linux it is `/etc/hosts`. On
+Windows it is `C:\Windows\System32\drivers\etc\hosts`. You need administrator rights. If you
+followed [the Goose recipe](/recipes/goose-provider-lockdown/), only the last line is new.
+
+```text
+0.0.0.0 api.openai.com
+0.0.0.0 auth.openai.com
+0.0.0.0 chatgpt.com
+0.0.0.0 api.x.ai
+0.0.0.0 auth.x.ai
+0.0.0.0 accounts.x.ai
+0.0.0.0 api.meta.ai
+0.0.0.0 auth.meta.com
+0.0.0.0 dev.meta.ai
+```
+
+<Aside type="caution" title="This affects the whole computer">
+Everyone who uses this computer loses ChatGPT, and may not be able to sign in to Meta's
+services. To undo it, delete the lines.
+</Aside>
+
+## 3. Stop a proxy from going around the block
+
+Some computers, often at work or school, send their web traffic through another computer,
+called a proxy. The proxy looks up addresses itself, so it never sees your hosts file. This
+setting tells Ollama not to use a proxy for the three companies, so the block applies to them.
+If you have no proxy, it changes nothing, so set it either way.
+
+If `NO_PROXY` or `no_proxy` already has a value, keep that value and add these names to the
+end, after a comma.
+
+<Tabs>
+  <TabItem label="macOS">
+    ```sh wrap
+    launchctl setenv NO_PROXY "openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    ```
+
+    Then quit Ollama and open it again. Your Mac forgets this when it restarts, so run it
+    again after each restart, before you open Ollama.
+  </TabItem>
+  <TabItem label="Windows">
+    ```powershell wrap
+    setx NO_PROXY "openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    ```
+
+    Then quit Ollama and open it again from the Start menu.
+  </TabItem>
+  <TabItem label="Linux">
+    Run `sudo systemctl edit ollama.service` again and add this line under the one from step 1:
+
+    ```ini wrap
+    Environment="NO_PROXY=openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    ```
+
+    Then restart Ollama as in step 1.
+  </TabItem>
+</Tabs>
+
+If you start Ollama yourself by typing `ollama serve`, set `NO_PROXY` in that terminal first.
+
+## 4. Leave the banned tools out of `ollama launch`
+
+`ollama launch` installs and starts other companies' coding tools. Don't use it with
+`codex` or `chatgpt`, which are OpenAI's, or `muse`, which is Meta's. The other tools it
+offers have their own settings and can contact their own servers, so check each one first.
+
+If you already connected ChatGPT this way, undo it:
+
+```sh
+ollama launch chatgpt --restore
+```
+
+## 5. Check that it worked
+
+On Windows, type `curl.exe` where these say `curl`. Do the checks in order.
+
+<Steps>
+
+1. Ask Ollama whether the cloud is off:
+
+   ```sh
+   curl http://localhost:11434/api/status
+   ```
+
+   The answer should include `"disabled":true`. If it says `false`, go back to step 1.
+
+2. Once it says `true`, ask for a cloud model on purpose. It should refuse, with a message
+   that starts "ollama cloud is disabled":
+
+   ```sh
+   ollama run gpt-oss:20b-cloud "hello"
+   ```
+
+3. Run this for each address in the list. It should fail to connect:
+
+   ```sh
+   curl https://chatgpt.com
+   ```
+
+4. Check Ollama itself, because it can have different settings from your terminal. These
+   two ask it to contact OpenAI and ChatGPT:
+
+   ```sh wrap
+   curl http://localhost:11434/api/codex/v1/models -H "Authorization: Bearer test"
+   curl http://localhost:11434/api/codex/v1/models -H "Authorization: Bearer test" -H "ChatGPT-Account-ID: test"
+   ```
+
+   Both answers should be an error that includes `0.0.0.0`. Any other answer means the
+   block is not working for Ollama: go back to steps 2 and 3. In that case OpenAI has
+   received the word "test" and your internet address, but nothing you have written.
+
+</Steps>
+
+## What this does not cover
+
+- **Who made the model.** Some models you can download were made by Meta (Llama) or OpenAI
+  (gpt-oss). Running one on your own computer sends them nothing. If you would rather not use
+  their work at all, choose another model.
+- **Ollama's own servers.** Ollama still contacts `ollama.com` to download models and check
+  for updates.
+- **Apps you connect to Ollama.** Each one can contact its own servers.
+- **What we tested.** On 28 December 2026 we ran step 1 and the first two checks on Windows
+  with Ollama 0.40.16. We then ran Ollama 0.40.26 on Linux, in a sealed space with no way
+  out to the internet. With only the hosts file, a proxy got around the block. With steps 1
+  to 3 in place, Ollama could not reach OpenAI or ChatGPT, with a proxy or without one. We
+  have not tested macOS, or the hosts file on Windows, so do every check in step 5 and trust
+  what you see.
+- **Software that redirects all your traffic**, such as some VPNs and company security tools.
+  Check 4 shows whether yours gets around the block.
+- **New addresses.** We read Ollama's source at commit
+  [`6f1fe30`](https://github.com/ollama/ollama/tree/6f1fe30200629b1fe58bd3307e698ba2cfef65da)
+  on 28 December 2026. A later version may add others.
