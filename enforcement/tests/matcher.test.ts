@@ -98,6 +98,11 @@ test('a Go module is caught for every GitHub account on the list', () => {
   assert.equal(isExcluded(ref('github.com/meta-pytorch/monarch-kubernetes', 'go'), orgs), true);
 });
 
+test("Meta's old facebookgo account is caught, which GitHub now forwards to facebookarchive", () => {
+  assert.equal(matchDependency(ref('github.com/facebookgo/clock', 'go'), orgs)[0]?.org_key, 'meta');
+  assert.equal(matchGitHubOwner('facebookgo', orgs)?.org_key, 'meta');
+});
+
 test('matching is case-insensitive (registries treat names case-insensitively)', () => {
   // Exact-match ecosystems must not be bypassable by capitalization.
   assert.equal(isExcluded(ref('OpenAI', 'js'), orgs), true);
