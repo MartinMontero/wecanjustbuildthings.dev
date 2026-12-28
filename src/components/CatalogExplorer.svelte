@@ -56,6 +56,7 @@
   onMount(() => {
     readAddress();
     placed = true;
+    for (const g of GROUPS) if (facets[g.dim].size) groupOpen[g.dim] = true;
     filtersOpen = matchMedia('(min-width: 50.01rem)').matches;
     window.addEventListener('popstate', readAddress);
     return () => window.removeEventListener('popstate', readAddress);
@@ -68,7 +69,8 @@
     try { sessionStorage.setItem('wcb.catalog.view', search); } catch { /* storage off: the link still opens the Catalog */ }
   });
 
-  const home = lang === 'en' ? '/catalog/' : `/${lang}/catalog/`;
+  const prefix = lang === 'en' ? '' : `/${lang}`; // stay in the visitor's language
+  const home = `${prefix}/catalog/`;
   /** Needs are links, so they work before this script does. Choosing one again lets it go. */
   const needHref = (id: NeedId) => writeView({ ...view, need: need === id ? null : id }) || home;
   function chooseNeed(e: MouseEvent, id: NeedId | null) {
@@ -141,13 +143,15 @@
     // A need comes in its own order, best first, unless A–Z is asked for.
     return need && sort === 'uses' ? hits : hits.sort((a, b) => compareItems(sort, a, b));
   });
-  const GROUPS = $derived<{ dim: FacetDim; title: string; open: boolean; get: (it: IndexedItem) => string[]; label?: Record<string, string> }[]>([
-    { dim: 'verification', title: t.facetVerification, open: true, get: (it) => [it.verification], label: t.verification },
-    { dim: 'kind', title: t.facetType, open: true, get: (it) => [it.kind], label: t.kinds },
-    { dim: 'ecosystem', title: t.facetEcosystem, open: false, get: (it) => [it.ecosystem] },
-    { dim: 'protocol', title: t.facetNetwork, open: false, get: (it) => it.protocols },
-    { dim: 'category', title: t.facetCategory, open: false, get: (it) => [it.category] },
+  const GROUPS = $derived<{ dim: FacetDim; title: string; get: (it: IndexedItem) => string[]; label?: Record<string, string> }[]>([
+    { dim: 'verification', title: t.facetVerification, get: (it) => [it.verification], label: t.verification },
+    { dim: 'kind', title: t.facetType, get: (it) => [it.kind], label: t.kinds },
+    { dim: 'ecosystem', title: t.facetEcosystem, get: (it) => [it.ecosystem] },
+    { dim: 'protocol', title: t.facetNetwork, get: (it) => it.protocols },
+    { dim: 'category', title: t.facetCategory, get: (it) => [it.category] },
   ]);
+  // Each group stays as the visitor leaves it.
+  let groupOpen = $state<Record<FacetDim, boolean>>({ verification: true, kind: true, ecosystem: false, protocol: false, category: false });
   const filterCount = $derived(Object.values(facets).reduce((n, s) => n + s.size, 0));
 </script>
 
@@ -155,7 +159,7 @@
   <div class="live">
     <label class="search">
       <span class="sr-only">{t.searchLabel}</span>
-      <input type="search" placeholder={t.search(items.length)} bind:value={q} oninput={() => (limit = PAGE)} />
+      <input type="search" placeholder={t.search(base.length)} bind:value={q} oninput={() => (limit = PAGE)} />
     </label>
 
     <nav class="needs" aria-labelledby="needs-title">
@@ -205,7 +209,7 @@
         <details class="filters" bind:open={filtersOpen}>
           <summary>{t.filters(filterCount)}</summary>
           {#each GROUPS as g (g.dim)}
-            <details class="group" open={g.open || facets[g.dim].size > 0}>
+            <details class="group" bind:open={groupOpen[g.dim]}>
               <summary>{g.title}</summary>
               <div class="opts">
                 {#each facetCounts(base, query, g.dim, g.get) as [value, count] (value)}
@@ -234,7 +238,7 @@
             {#each filtered.slice(0, limit) as it (it.url)}
               <li class="card card--{it.verification}">
                 <div class="card-top">
-                  <a class="card-name" href={it.url}><bdi>{it.name}</bdi></a>
+                  <a class="card-name" href={prefix + it.url}><bdi>{it.name}</bdi></a>
                   <span class="badges">
                     <span class="wcb-badge wcb-badge--{it.verification}">{t.verification[it.verification] ?? it.verification}</span>
                     {#if it.maintenance !== 'unknown'}<span class="wcb-badge wcb-badge--{it.maintenance}">{t.maintenance[it.maintenance] ?? it.maintenance}</span>{/if}
@@ -266,7 +270,10 @@
           {#if filtered.length > limit}
             <button type="button" class="more" onclick={() => (limit += PAGE)}>{t.showMore(filtered.length - limit)}</button>
           {/if}
-          {#if need}<p class="need-note">{t.needNote}</p>{/if}
+          {#if need && filtered.length}
+            <p class="need-note">{t.needNote}</p>
+            <button type="button" class="state-btn search-all" onclick={(e) => chooseNeed(e, null)}>{t.searchAll}</button>
+          {/if}
         </div>
       </div>
     {/if}
@@ -291,6 +298,7 @@
       <li><span class="wcb-badge wcb-badge--verified">{t.verification.verified}</span> {t.legendVerifiedText}</li>
       <li><span class="wcb-badge wcb-badge--under_review">{t.verification.under_review}</span> {t.legendUnderReviewText}</li>
       <li><span class="wcb-badge wcb-badge--active">{t.legendActive}</span> {t.legendActiveText}</li>
+      <li><span class="wcb-badge wcb-badge--dormant">{t.maintenance.dormant}</span> {t.legendQuietText}</li>
       <li><span class="wcb-badge wcb-badge--advisory">{t.legendOrigin}</span> {t.legendOriginText}</li>
     </ul>
   </details>

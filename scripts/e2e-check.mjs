@@ -509,6 +509,7 @@ const TESTS = [
         await page.goto(`${BASE}/build/?seed=%2Fcatalog%2Fatproto-dart%2F`, { waitUntil: 'load' });
         await railReady(page);
         assert.deepEqual((await readSession(page)).adjustments.extra, []);
+        await railTo(page, 1); // moving on must not lose the tool
         await page.unroute('**/catalog.json');
         await page.reload({ waitUntil: 'load' });
         await railReady(page);
@@ -569,6 +570,40 @@ const TESTS = [
         assert.equal(await page.locator('details.filters').evaluate((d) => d.open), open, `at ${width}px`);
         assert.match(await page.locator('details.filters > summary').innerText(), /1/, 'says how many are on');
         assert.equal(await page.locator('.card:not(.card--verified)').count(), 0, 'the filter in the address applies');
+      });
+    },
+  },
+  {
+    name: 'Catalog filter groups stay as you left them',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 1280, height: 900 } }, async (page) => {
+        await page.goto(`${BASE}/catalog/`, { waitUntil: 'load' });
+        await page.locator('.results .card').first().waitFor({ timeout: 20000 });
+        const groups = () => page.locator('details.group').evaluateAll((g) => g.map((d) => d.open));
+        assert.deepEqual(await groups(), [true, true, false, false, false]);
+        for (const i of [1, 2, 4]) await page.locator('details.group > summary').nth(i).click();
+        const mine = [true, false, true, false, true];
+        assert.deepEqual(await groups(), mine);
+        const js = page.locator('details.group').nth(2).locator('input').first();
+        await js.check();
+        assert.deepEqual(await groups(), mine, 'after choosing');
+        await js.uncheck();
+        assert.deepEqual(await groups(), mine, 'after letting go');
+      });
+    },
+  },
+  {
+    name: 'A short need list always offers the whole catalog',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/catalog/?need=storage&q=redis`, { waitUntil: 'load' });
+        await page.locator('.results .card').first().waitFor({ timeout: 20000 });
+        const few = await page.locator('.results .card').count();
+        assert.equal(await page.locator('.search-all').count(), 1);
+        assert.doesNotMatch(await page.locator('.search input').getAttribute('placeholder'), /2160/, 'the box says what it searches');
+        await page.locator('.search-all').click();
+        await page.waitForURL('**/catalog/?q=redis');
+        assert.ok((await page.locator('.results .card').count()) >= few);
       });
     },
   },
@@ -641,7 +676,7 @@ const TESTS = [
           assert.ok((await page.locator('.wcb-catalog-list a:visible').count()) >= 20);
           assert.equal(await page.locator('.search input:visible, .need:visible').count(), 0, 'no controls that cannot work');
           await page.locator('details.labels > summary').click();
-          assert.equal(await page.locator('.cat-legend li:visible').count(), 4);
+          assert.equal(await page.locator('.cat-legend li:visible').count(), 5);
         }
       });
     },
@@ -651,9 +686,10 @@ const TESTS = [
     async run(browser) {
       for (const [lang, words, home] of [['', /under review/i, 'Catalog'], ['/es', /en revisión/, 'Catálogo'], ['/ar', /قيد المراجعة/, 'الكتالوج']]) {
         await withPage(browser, { viewport: { width: 390, height: 844 } }, async (page) => {
-          await page.goto(`${BASE}${lang}/catalog/?q=dart`, { waitUntil: 'load' });
+          await page.goto(`${BASE}${lang}/catalog/?q=atproto.dart`, { waitUntil: 'load' });
           await page.locator('.results .card').first().waitFor({ timeout: 20000 });
-          await page.goto(`${BASE}${lang}/catalog/atproto-dart/`, { waitUntil: 'load' });
+          await page.locator('.card-name[href$="/catalog/atproto-dart/"]').click();
+          await page.waitForURL(`${BASE}${lang}/catalog/atproto-dart/`);
           const bar = (await page.locator('nav.wcb-nav').boundingBox()).y;
           for (const sel of ['h1', '.tool-start .build-with-this', '.tool-start .wcb-badge']) {
             const box = await page.locator(sel).first().boundingBox();
@@ -663,12 +699,16 @@ const TESTS = [
           const back = page.locator('.catalog-back');
           assert.ok((await back.innerText()).includes(home));
           await back.click();
-          await page.waitForURL(`**${lang}/catalog/?q=dart`);
+          await page.waitForURL(`**${lang}/catalog/?q=atproto.dart`);
         });
       }
       await withPage(browser, {}, async (page) => {
         await page.goto(`${BASE}/catalog/`, { waitUntil: 'load' });
         assert.equal(await page.locator('.catalog-back, .tool-start').count(), 0, 'not on the Catalog itself');
+        for (const path of ['/about/', '/privacy/', '/pie/about/', '/policies/']) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          assert.equal(await page.locator('.catalog-back, .tool-start').count(), 0, `not on ${path}`);
+        }
         await page.goto(`${BASE}/catalog/atproto-dart/`, { waitUntil: 'load' });
         assert.equal(await page.locator('.catalog-back').getAttribute('href'), '/catalog/');
       });

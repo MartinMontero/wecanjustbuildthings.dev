@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { NEEDS, NEED_CATEGORY, toolsForNeed, type NeedItem } from './catalog-needs.ts';
+import { APP_FRAMEWORKS, NEEDS, NEED_CATEGORY, toolsForNeed, type NeedItem } from './catalog-needs.ts';
 import { hasDescription } from './catalog-filter.ts';
 
 const item = (over: Partial<NeedItem>): NeedItem => ({
@@ -40,6 +40,17 @@ test('a need lists verified tools first, origin-flagged ones last, and leaves ou
     item({ name: 'data', kind: 'dataset' }),
   ]).map((i) => i.name);
   assert.deepEqual(names, ['most used', 'less used', 'pending', 'flagged']);
+});
+
+test('building the app starts with the frameworks Build itself offers', () => {
+  const app = (over: Partial<NeedItem>) => item({ category: 'Frameworks & Libraries', ...over });
+  const names = toolsForNeed('app', [
+    app({ name: 'helper', uses: 99 }), app({ name: 'react', advisory: 'meta', uses: 50 }),
+    app({ name: 'astro', category: 'Dev Environment & Tooling' }),
+    app({ name: '@sveltejs/kit', category: 'Hosting Infra & Deploy', verification: 'under_review' }),
+  ]).map((i) => i.name);
+  assert.deepEqual(names, ['@sveltejs/kit', 'astro', 'helper', 'react']);
+  assert.ok(APP_FRAMEWORKS.includes(toolsForNeed('app', real)[0]!.name));
 });
 
 test('open networks and open data are found by tag and by kind', () => {

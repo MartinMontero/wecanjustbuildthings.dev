@@ -18,6 +18,7 @@ const data = entry.data as {
 };
 
 const TOOL_TYPES = new Set(['tool', 'framework', 'library', 'service', 'protocol']);
+const inCatalog = data.entry_type === 'dataset' || TOOL_TYPES.has(data.entry_type ?? '');
 const isTool = Boolean(data.entry_type && TOOL_TYPES.has(data.entry_type));
 // The page address, not the name: two entries can share a name.
 const seed = `${Astro.url.pathname.replace(/^\/(es|ar)(?=\/)/, '').replace(/\/$/, '')}/`;
@@ -45,7 +46,7 @@ const backLabel = locale === 'es' ? 'Catálogo' : locale === 'ar' ? 'الكتا�
     grid reaches its 3-column breakpoint on desktop. */}
 {data.workbench === 'wide' && <span class="workbench-marker--wide" hidden aria-hidden="true" />}
 {
-  data.entry_type && (
+  inCatalog && (
     <a class="catalog-back" href={catalogHref}>
       <span aria-hidden="true">{locale === 'ar' ? '→' : '←'}</span> {backLabel}
     </a>
@@ -53,7 +54,7 @@ const backLabel = locale === 'es' ? 'Catálogo' : locale === 'ar' ? 'الكتا�
 }
 {/* Go back to the list the visitor came from (saved by CatalogExplorer.svelte). */}
 {
-  data.entry_type && (
+  inCatalog && (
     <script is:inline>
       try {
         const view = sessionStorage.getItem('wcb.catalog.view');
