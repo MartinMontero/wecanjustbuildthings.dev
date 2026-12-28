@@ -18,7 +18,8 @@ meta:
   llm_provider: true          # sells model access at api.meta.ai
   # Meta renamed its main GitHub account from `facebook` to `meta` (checked 2026-12-28). Old links keep
   # the first name, so both stay. `react` now belongs to a separate account and is not listed.
-  github_orgs: [meta, facebook, facebookexperimental, meta-llama, meta-quest, meta-pytorch, oculus-samples, facebookresearch, facebookincubator, facebookarchive, fbsamples, instagram, WhatsApp, oculus, reactnative-tvos]
+  github_orgs: [meta, facebook, facebookexperimental, meta-llama, meta-quest, meta-pytorch, oculus-samples, facebookresearch, facebookincubator, facebookarchive, facebookgo, fbsamples, instagram, WhatsApp, oculus, reactnative-tvos]
+  # `facebookgo` is the old name of `facebookarchive`; Go projects still use it (checked 2026-12-28).
   npm_scopes: ["@facebook", "@meta", "@oculus"]   # NB: @react-native* are community-published; Layer 3 disambiguates by import path
   npm_packages: [facebook-nodejs-business-sdk, react-native-fbsdk-next]
   pypi_maintainers: [facebook, meta, facebookresearch]
