@@ -12,6 +12,13 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   page lists what was left behind.
 
 ### Changed
+- The **Catalog** starts from what your project must do, with nine choices such as
+  "Let people sign in" and "Store records". Search is on the first screen, filters fold
+  away on phones, and the page address keeps your place. A tool nobody has described yet
+  says so. In English, Spanish and Arabic.
+- A tool's page shows its status beside "Build with this", and a link back to your list.
+- 57 tools have a plain description written from their own pages. Two of them,
+  `async-std` and `crypto-js`, now say that their makers have discontinued them.
 - **Build** is one path: Describe, Blueprint, Build it. It opens with "Start fresh" or
   "Bring a plan", shows less at once, and keeps every warning in view.
 - Build Studio remembers your step after a reload or a change of language, and asks
@@ -21,6 +28,7 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   works with their community, in English, Spanish and Arabic. The first menu item is "Home".
 
 ### Fixed
+- "Build with this" on the Dart `atproto` page adds the Dart tool, not the Python one.
 - Tools still under review no longer show "License verified" in Build Studio or in the
   starter files.
 - Header controls no longer run off the edge on windows between 896 and 1,030 pixels wide
