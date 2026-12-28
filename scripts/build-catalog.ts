@@ -441,7 +441,8 @@ async function buildEntry(row: SeedRow, used: Set<string>, spdxIds: Set<string>)
     const ownerHit = matchGitHubOwner(gh.owner, orgs);
     if (ownerHit) {
       const org = orgs.find((o) => o.key === ownerHit.org_key);
-      if (org?.llm_provider) {
+      // Meta sells model access too, but its open libraries keep the advisory described above.
+      if (org?.llm_provider && org.key !== 'meta') {
         console.warn(`  ✗ ${slug}: blocked — repo owner "${gh.owner}" → ${ownerHit.org_key}`);
         return { slug, name: row.name, ecosystem: row.ecosystem, verification_status: 'blocked' };
       }
@@ -520,7 +521,8 @@ async function buildEntry(row: SeedRow, used: Set<string>, spdxIds: Set<string>)
     aos_repos_using: row.aos_repos_using ?? 0,
     aos_repos_list: row.aos_repos_list ?? [],
     pie_anchor: row.pie_anchor,
-    provider_agnostic: false,
+    // Admitted only because a lockdown recipe targets it (src/content/docs/recipes/).
+    provider_agnostic: row.name === 'Goose',
     verification_status,
     origin_advisory: originAdvisory,
     verified_at: new Date().toISOString().slice(0, 10),

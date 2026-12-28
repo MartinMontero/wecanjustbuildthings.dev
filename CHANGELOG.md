@@ -27,12 +27,22 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   GPT Pilot, Graphiti (Zep), GraphRAG, Guardrails AI, Haystack, Invariant, LLMling-Agent,
   LocalAI, Mem0, OmniParser, Pipecat, Promptfoo, RA.Aid, RepoAgent, Self-Operating Computer
   and SuperAGI.
+- 40 AI tools that can be set to send data to OpenAI and have no provider lockdown recipe yet: ACP
+  (Agent Control Plane), Agentic QE Fleet, AgentOps, AnythingLLM, AutoGPT, ClaraVerse, Cline,
+  Crush, Dify, DSPy, ElizaOS, Google ADK, GPT4All, Helicone, HiClaw, Inspect, Jan, Kilo Code,
+  Laminar, Langflow, Langfuse, LiveKit Agents, Mastra, mcp-agent, n8n, NeMo Guardrails, Notte,
+  OpenCode, OpenHands, OpenLLMetry, PraisonAI, PydanticAI, Qwen Code, Ruflo, Semantic Kernel,
+  Strands Agents, Swarms, TEN Framework, Warp and Weave. Each can come back once it has a recipe.
+  Goose has one. Ollama stays while its recipe is written.
+  AnythingLLM also leaves the models page.
 - Quivr, which pulls in a small code library made by Meta under an old account name.
 
 ### Security
 - The blocklist knows Meta's new GitHub name, `meta`, and five more accounts Meta publishes from.
 - The source scan now catches the Meta Pixel, Meta's hosted Llama service, and tools that
   reach OpenAI through a ChatGPT sign-in.
+- The first provider-lockdown recipe: set Goose to a permitted AI company and block Meta,
+  OpenAI and xAI on the builder's own computer. Every recipe must now forbid Meta as well.
 - Go modules are blocked for every GitHub account on the blocklist, not a separate shorter list.
 - React, React Native and Metro keep their "made by Meta" label when the Catalog is rebuilt, even
   though their code moved to another GitHub account.

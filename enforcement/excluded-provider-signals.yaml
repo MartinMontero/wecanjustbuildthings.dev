@@ -9,6 +9,7 @@
 openai:
   endpoints:
     - api.openai.com
+    - auth.openai.com
     - oai.azure.com            # Azure-hosted OpenAI; configurable, surfaced for review
     - api.openai.azure.com
     - chatgpt.com/backend-api    # used by tools that sign in with a ChatGPT account
@@ -30,6 +31,8 @@ openai:
 xai:
   endpoints:
     - api.x.ai
+    - auth.x.ai
+    - accounts.x.ai
     - api.grok.com
     - grok.x.ai
     - api.x.com                  # X (formerly Twitter)
@@ -56,6 +59,8 @@ meta:
     - business.facebook.com
     - connect.facebook.net       # the Meta Pixel and Facebook login script
     - facebook.com/tr?           # the Pixel's address when it runs without JavaScript
+    - api.meta.ai                # Meta's model service
+    - auth.meta.com
     - facebook.com/tr/?          # the same address, written with a slash
     - api.llama.com              # Meta's hosted Llama service
     - llama.developer.meta.com

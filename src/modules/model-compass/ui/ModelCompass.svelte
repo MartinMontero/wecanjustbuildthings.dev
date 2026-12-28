@@ -76,7 +76,6 @@
         <option value="execution">{t.tierExecution}</option>
         <option value="both">{t.tierBoth}</option>
         <option value="runtime">{t.tierRuntime}</option>
-        <option value="harness">{t.tierHarness}</option>
       </select>
     </label>
   </fieldset>

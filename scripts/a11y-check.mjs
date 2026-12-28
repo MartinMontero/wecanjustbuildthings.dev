@@ -50,6 +50,7 @@ const PATHS = [
   '/catalog/',
   '/catalog/atproto-api/',
   '/recipes/',
+  '/recipes/goose-provider-lockdown/',
 ];
 
 async function waitForServer(url, tries = 60) {

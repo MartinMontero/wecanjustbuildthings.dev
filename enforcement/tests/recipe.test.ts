@@ -35,7 +35,7 @@ const validFrontmatter = {
       config_surface: 'ui_setting',
       setting_path: 'Settings → AI Provider',
       must_be_one_of: ['anthropic', 'deepseek', 'ollama-local'],
-      must_not_be_one_of: ['openai', 'xai'],
+      must_not_be_one_of: ['openai', 'xai', 'meta'],
     },
   ],
   verification_steps: [
@@ -43,7 +43,7 @@ const validFrontmatter = {
       description: 'Observe no traffic to excluded hosts',
       method: 'network_observation',
       duration_minutes: 5,
-      blocked_hosts: ['api.openai.com', 'api.x.ai'],
+      blocked_hosts: ['api.openai.com', 'api.x.ai', 'api.meta.ai'],
     },
   ],
 };

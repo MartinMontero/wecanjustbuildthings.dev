@@ -82,6 +82,52 @@ export const REMOVED: RemovedEntry[] = [
       ["SuperAGI", 'py'],
     ] as const
   ).map(([name, ecosystem]) => ({ name, ecosystem, reason: "Requires OpenAI's own code library to run.", removed: '2026-12-28' })),
+  // Each can be pointed at OpenAI, and none has a provider lockdown recipe yet. To bring one
+  // back, write its recipe first (see goose-provider-lockdown.mdx), then delete its line here.
+  ...(
+    [
+      ['ACP (Agent Control Plane)', 'go'],
+      ['Agentic QE Fleet', 'py'],
+      ['AgentOps', 'py'],
+      ['AnythingLLM', 'js'],
+      ['AutoGPT', 'py'],
+      ['ClaraVerse', 'js'],
+      ['Cline', 'js'],
+      ['Crush', 'go'],
+      ['Dify', 'py'],
+      ['DSPy', 'py'],
+      ['ElizaOS', 'js'],
+      ['Google ADK', 'py'],
+      ['GPT4All', 'py'],
+      ['Helicone', 'js'],
+      ['HiClaw', 'py'],
+      ['Inspect', 'py'],
+      ['Jan', 'js'],
+      ['Kilo Code', 'js'],
+      ['Laminar', 'rust'],
+      ['Langflow', 'py'],
+      ['Langfuse', 'js'],
+      ['LiveKit Agents', 'js'],
+      ['Mastra', 'js'],
+      ['mcp-agent', 'py'],
+      ['n8n', 'js'],
+      ['NeMo Guardrails', 'py'],
+      ['Notte', 'py'],
+      ['OpenCode', 'js'],
+      ['OpenHands', 'py'],
+      ['OpenLLMetry', 'py'],
+      ['PraisonAI', 'py'],
+      ['PydanticAI', 'py'],
+      ['Qwen Code', 'js'],
+      ['Ruflo', 'js'],
+      ['Semantic Kernel', 'py'],
+      ['Strands Agents', 'py'],
+      ['Swarms', 'py'],
+      ['TEN Framework', 'py'],
+      ['Warp', 'rust'],
+      ['Weave', 'py'],
+    ] as const
+  ).map(([name, ecosystem]) => ({ name, ecosystem, reason: 'Can be set to send data to OpenAI, and has no provider lockdown recipe yet.', removed: '2026-12-28' })),
 ];
 
 /** "Browser Use", "browser_use" and "browser-use" are the same tool. */
