@@ -1,20 +1,24 @@
 /**
  * check-verdict.ts — the answer Check gives for one package.
  *
- * "Clean" is reserved for packages whose whole dependency tree was read. For
- * anything else the page says what was not checked, so a missing record can
- * never look like a pass.
+ * "Clean" is reserved for packages whose whole dependency tree was read, at the
+ * version asked for, in the last 90 days. For anything else the page says what was
+ * not checked, so a missing or old record can never look like a pass.
  */
 import { matchDependency } from '../../enforcement/matcher.ts';
 import type { DependencyRecord } from '../../enforcement/dependency-check.ts';
 import type { Ecosystem, ExcludedOrg } from '../../enforcement/types.ts';
+import { isOld } from '../../enforcement/dependency-check.ts';
+import { fits } from './version-match.ts';
 
+/** `at` is always the version we read, which the page shows beside the answer. */
 export type Verdict =
   | { kind: 'blocked'; org: string; signal: string }
-  | { kind: 'requires'; org: string; via: string }
+  | { kind: 'requires'; org: string; via: string; at?: string }
   /** `madeBy`: an open library first made by an excluded company, which the policy allows. */
-  | { kind: 'clean'; madeBy?: string }
-  | { kind: 'unchecked'; depth: 'direct' | 'none'; madeBy?: string };
+  | { kind: 'clean'; at?: string; madeBy?: string }
+  /** version: we read another version (`via` is set if that one needs blocked code). old: read too long ago. */
+  | { kind: 'unchecked'; depth: 'direct' | 'none' | 'version' | 'old'; at?: string; org?: string; via?: string; madeBy?: string };
 
 const WORST = ['blocked', 'requires', 'unchecked', 'clean'];
 
@@ -30,6 +34,9 @@ export interface CheckIndexEntry {
   /** The excluded package it needs, and the company behind it. */
   r?: string;
   o?: string;
+  /** The version that was read, and the day it was read. */
+  v?: string;
+  c?: string;
   /** The excluded company that first made it. */
   m?: string;
 }
@@ -51,6 +58,8 @@ export function buildCheckIndex(
   for (const { ecosystem, record, origin } of items) {
     if (isRepoName(record.package, ecosystem)) continue;
     const entry: CheckIndexEntry = { d: record.depth === 'all' ? 'a' : record.depth === 'direct' ? 'd' : 'n' };
+    if (record.version) entry.v = record.version;
+    if (record.checked) entry.c = record.checked;
     if (origin) entry.m = origin;
     for (const name of record.requires) {
       const hit = matchDependency({ name, ecosystem: record.ecosystem ?? ecosystem, source_file: record.package }, orgs)[0];
@@ -66,17 +75,22 @@ export function buildCheckIndex(
 }
 
 export function verdict(
-  dep: { name: string; ecosystem: Ecosystem },
+  dep: { name: string; ecosystem: Ecosystem; version?: string },
   orgs: ExcludedOrg[],
   index: CheckIndex | null,
+  today: Date = new Date(),
 ): Verdict {
-  const own = matchDependency({ ...dep, source_file: 'input' }, orgs)[0];
+  const own = matchDependency({ name: dep.name, ecosystem: dep.ecosystem, source_file: 'input' }, orgs)[0];
   if (own) return { kind: 'blocked', org: own.org_key, signal: own.signal };
   const key = keyOf(dep.name, dep.ecosystem);
   const entry = index && Object.hasOwn(index, key) ? index[key] : undefined;
   if (!entry) return { kind: 'unchecked', depth: 'none' };
-  if (entry.r && entry.o) return { kind: 'requires', org: entry.o, via: entry.r };
+  const at = entry.v ? { at: entry.v } : {};
   const made = entry.m ? { madeBy: entry.m } : {};
-  if (entry.d === 'a') return { kind: 'clean', ...made };
-  return { kind: 'unchecked', depth: entry.d === 'd' ? 'direct' : 'none', ...made };
+  const needs = entry.r && entry.o ? { org: entry.o, via: entry.r } : null;
+  if (!fits(dep.version, entry.v)) return { kind: 'unchecked', depth: 'version', ...at, ...needs, ...made };
+  if (needs) return { kind: 'requires', ...needs, ...at };
+  if (entry.d !== 'a') return { kind: 'unchecked', depth: entry.d === 'd' ? 'direct' : 'none', ...at, ...made };
+  if (isOld(entry.c, today)) return { kind: 'unchecked', depth: 'old', ...at, ...made };
+  return { kind: 'clean', ...at, ...made };
 }

@@ -1,5 +1,8 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { DependencyRecord } from '../../enforcement/dependency-check.ts';
 
 /**
  * Static JSON API of every catalog entry, emitted at build time to /catalog.json.
@@ -15,6 +18,9 @@ export const GET: APIRoute = async () => {
     ({ data }) => Boolean(data.entry_type) && INDEXED_TYPES.has(data.entry_type as string),
   );
 
+  const saved = JSON.parse(readFileSync(join(process.cwd(), 'data/catalog-dependencies.json'), 'utf8')).tools as Record<string, DependencyRecord>;
+  const recordOf = (id: string) => saved[id.replace(/^catalog\//, '')];
+
   const items = entries.map((e) => ({
     name: (e.data.dependency_name as string) ?? e.data.title,
     url: `/${e.id}/`,
@@ -28,6 +34,8 @@ export const GET: APIRoute = async () => {
     verifiedAt: (e.data.verified_at as string) ?? null,
     maintenance: (e.data.maintenance_status as string) ?? 'unknown',
     version: (e.data.version as string) ?? null,
+    deps: recordOf(e.id)?.depth ?? null,
+    checkedVersion: recordOf(e.id)?.version ?? null,
     verification: (e.data.verification_status as string) ?? 'under_review',
     advisory: (e.data.origin_advisory as string) ?? null,
     blockedReason: (e.data.verification_blocked_reason as string) ?? null,

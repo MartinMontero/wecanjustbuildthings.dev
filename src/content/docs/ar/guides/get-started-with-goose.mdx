@@ -14,8 +14,13 @@ import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 
 <Aside type="caution" title="أحضِر مزوّدًا مسموحًا به">
 هيّئ Goose بمزوّد نماذج مسموح به، من نوع bring-your-own-key — **Anthropic،
-أو DeepSeek، أو Kimi، أو OpenRouter، أو Ollama المحلي**. **لا** تستخدم OpenAI أو xAI؛ فذلك
+أو DeepSeek، أو Kimi، أو OpenRouter، أو Ollama المحلي**. **لا** تستخدم Meta أو OpenAI أو xAI؛ فذلك
 سيكسر السياسة ذاتها التي تبني في ظلها.
+
+يمرّر OpenRouter كلماتك إلى الشركة صاحبة النموذج الذي تختاره. لذا اختر فيه نموذجًا
+ليس من Meta أو OpenAI أو xAI. ولكل ما عدا ذلك، اتبع
+[وصفة قفل Goose على المزوّدين المسموح بهم](/recipes/goose-provider-lockdown/) (بالإنجليزية)،
+فهي تحظر الثلاث على جهازك. ولا يمكنها فحص ما يفعله OpenRouter.
 </Aside>
 
 ## 1. ثبّت Goose
@@ -44,7 +49,7 @@ import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
    ```sh
    goose configure
    ```
-   اختر **Anthropic / OpenRouter / DeepSeek / Ollama** — *لا* OpenAI أو xAI.
+   اختر **Anthropic / OpenRouter / DeepSeek / Ollama** — *لا* Meta أو OpenAI أو xAI.
 
 </Steps>
 

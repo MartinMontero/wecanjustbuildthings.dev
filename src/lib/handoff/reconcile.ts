@@ -36,6 +36,8 @@ export interface CatalogItem {
   blockedReason?: string | null;
   license?: string;
   version?: string | null;
+  /** How much of what it needs was read. Left out for datasets. */
+  deps?: string | null;
 }
 
 export type ReconcileStatus =
@@ -192,8 +194,10 @@ export function reconcile(input: ReconcileInput): ReconciliationReport {
       else if (item.kind === 'dataset') statuses.add('reference_only'); // datasets never enter a stack
       else if (eligibleForStack(item)) {
         if (item.advisory) statuses.add('matched_advisory');
-        if (item.verification === 'under_review') statuses.add('matched_under_review');
-        if (!item.advisory && item.verification !== 'under_review') statuses.add('matched_eligible');
+        // Not knowing what a tool needs is also something a person has to accept.
+        const open = item.verification === 'under_review' || item.deps === 'none' || item.deps === 'partial';
+        if (open) statuses.add('matched_under_review');
+        if (!item.advisory && !open) statuses.add('matched_eligible');
       }
       if (rules.length) statuses.add('rule_conflict');
     }

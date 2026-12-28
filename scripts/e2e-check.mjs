@@ -14,6 +14,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { unzipSync, strFromU8 } from 'fflate';
 import { chromium } from 'playwright';
+import { LEARN_PATH } from '../src/lib/learn-path.ts';
 
 const PORT = 4398;
 const BASE = `http://localhost:${PORT}`;
@@ -616,6 +617,15 @@ const TESTS = [
         });
       }
       await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/check/`, { waitUntil: 'load' });
+        // The current release does not need OpenAI's code; this old one did.
+        assert.deepEqual(await paste(page, '{"dependencies":{"langchain":"0.0.100"}}'), ['not fully checked']);
+        assert.match(await page.locator('.row__why').innerText(), /not the one you asked for/);
+        assert.deepEqual(await paste(page, '{"dependencies":{"mine":"npm:openai@4.0.0"}}'), ['blocked']);
+        assert.deepEqual(await paste(page, 'zod js'), ['clean']);
+        assert.match(await page.locator('.rows .row').innerText(), /version checked: \d/);
+      });
+      await withPage(browser, {}, async (page) => {
         await page.route('**/check-index.json', (route) => route.abort());
         await page.goto(`${BASE}/check/`, { waitUntil: 'load' });
         assert.deepEqual(await paste(page, 'openai py\nzod js'), ['blocked', 'not fully checked']);
@@ -1183,16 +1193,16 @@ const TESTS = [
         for (const prefix of ['', '/ar']) {
           await page.goto(`${BASE}${prefix}/start/`, { waitUntil: 'load' });
           await page.locator('.learn .btn--primary').click();
-          const steps = [];
+          const seen = [];
           for (let i = 0; i < 20 && new URL(page.url()).pathname !== `${prefix}/build/`; i++) {
-            steps.push((await page.locator('.learn-step').innerText()).match(/\d/)[0]);
+            seen.push([(await page.locator('.learn-step').innerText()).match(/\d/)[0], new URL(page.url()).pathname]);
             assert.equal(await page.locator('a[rel="next"]').count(), 1, page.url());
             const href = await page.locator('a[rel="next"]').getAttribute('href');
             await page.locator('a[rel="next"]').click();
             await page.waitForURL(`${BASE}${href}`);
           }
           assert.equal(new URL(page.url()).pathname, `${prefix}/build/`);
-          assert.deepEqual([...new Set(steps)], ['1', '2', '3', '4', '5']);
+          assert.deepEqual(seen, LEARN_PATH.flatMap((s, i) => s.pages.map((p) => [String(i + 1), `${prefix}${p.path}`])));
         }
       });
     },

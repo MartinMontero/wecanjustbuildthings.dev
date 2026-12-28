@@ -11,7 +11,8 @@ sidebar:
 import PolicyChecker from '../../../components/PolicyChecker.svelte';
 
 Pega aquí de qué depende tu proyecto. La revisión se hace en tu dispositivo. Para
-buscar las licencias, solo se envían los nombres de los paquetes a los registros
-públicos. Puedes desactivarlo en Opciones.
+buscar las licencias, el nombre de cada paquete y su ecosistema van a nuestro
+servidor, que consulta los registros públicos. No se envía nada más. Puedes desactivarlo
+en Opciones.
 
 <PolicyChecker client:load lang="es" />

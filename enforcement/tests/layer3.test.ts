@@ -55,6 +55,8 @@ test('detects the addresses Meta and OpenAI use to collect data from a page or a
   assert.equal(scanText('href="https://www.facebook.com/groups/tenants"\n', 'a.ts', compiled).length, 0);
   assert.equal(scanText('href="https://x.com/someone"\n', 'a.ts', compiled).length, 0);
   assert.equal(scanText('fetch("https://api.x.community/v1")\n', 'a.ts', compiled).length, 0);
+  assert.equal(scanText('fetch("https://api.openai.com.example.org/v1")\n', 'a.ts', compiled).length, 0);
+  assert.ok(scanText('It calls api.openai.com.\n', 'a.ts', compiled).length > 0);
 });
 
 test('detects Meta business SDK import', () => {

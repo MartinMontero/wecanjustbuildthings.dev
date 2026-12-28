@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { collectDocEntries } from '../enforcement/frontmatter.ts';
 import { pep508Name } from '../enforcement/layer1-direct/parsers/py.ts';
-import { requiredPackages } from './lib/required-packages.ts';
+import { fromFiles, requiredPackages } from './lib/required-packages.ts';
 import type { DependencyRecord } from '../enforcement/dependency-check.ts';
 import type { Ecosystem } from '../enforcement/types.ts';
 
@@ -21,6 +21,7 @@ const OUT = 'data/catalog-dependencies.json';
 const TOOL_TYPES = new Set(['tool', 'framework', 'library', 'service', 'protocol']);
 const DEPS_DEV: Partial<Record<Ecosystem, string>> = { js: 'npm', py: 'pypi', rust: 'cargo' };
 const enc = encodeURIComponent;
+const TODAY = new Date().toISOString().slice(0, 10);
 
 interface Tool { slug: string; name: string; ecosystem: Ecosystem; repo: string; exact: boolean }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -132,34 +133,17 @@ const REPO_FILES: Array<[string, Ecosystem]> = [
 async function fromRepository(t: Tool): Promise<DependencyRecord | null> {
   const own = ownerRepo(t.repo);
   if (!own) return null;
-  const found: Array<{ file: string; ecosystem: Ecosystem; names: string[]; parts: boolean }> = [];
-  for (const [file, ecosystem] of REPO_FILES) {
-    const text = await get(`https://raw.githubusercontent.com/${own[0]}/${own[1]}/HEAD/${file}`, 'text');
-    if (text === null) continue;
-    try {
-      found.push({ file, ecosystem, names: requiredPackages(file, text), parts: /"workspaces"|\[workspace\]|\[tool\.uv\.workspace\]/.test(text) });
-    } catch {
-      /* unreadable file: another one may do */
-    }
-  }
-  const sameLanguage = found.filter((f) => f.ecosystem === t.ecosystem);
-  const use = sameLanguage.length > 0 ? sameLanguage : found.slice(0, 1);
-  if (use.length === 0) return null;
-  const names = use.flatMap((f) => f.names);
-  const partial = use.some((f) => f.parts) || names.length === 0;
-  return {
-    package: `${own[0]}/${own[1]}`, depth: partial ? 'partial' : 'direct', requires: sorted(names),
-    ...(use[0]!.ecosystem !== t.ecosystem ? { ecosystem: use[0]!.ecosystem } : {}),
-    ...(partial ? { why: 'only the top folder of the repository was read' } : {}),
-  };
+  const texts = await Promise.all(REPO_FILES.map(([file]) => get(`https://raw.githubusercontent.com/${own[0]}/${own[1]}/HEAD/${file}`, 'text')));
+  const found = REPO_FILES.flatMap(([file, ecosystem], i) => (texts[i] === null ? [] : [{ file, ecosystem, text: texts[i] as string }]));
+  return found.length > 0 ? fromFiles(`${own[0]}/${own[1]}`, t.ecosystem, found) : null;
 }
 
 async function record(t: Tool): Promise<DependencyRecord> {
   for (const source of [fromDepsDev, fromRegistry, fromRepository]) {
     const r = await source(t);
-    if (r) return r;
+    if (r) return { ...r, checked: TODAY };
   }
-  return { package: t.name, depth: 'none', requires: [], why: 'no package or dependency file found for this project' };
+  return { package: t.name, checked: TODAY, depth: 'none', requires: [], why: 'no package or dependency file found for this project' };
 }
 
 /**
@@ -169,13 +153,14 @@ async function record(t: Tool): Promise<DependencyRecord> {
  */
 const EXTRA_PACKAGES: Array<[Ecosystem, string]> = [
   ...[
-    'agentscope', 'aider-chat', 'autogen-ext', 'babyagi', 'browser-use', 'camel-ai', 'cognee', 'composio', 'crewai', 'deepeval',
-    'gpt-engineer', 'gptme', 'graphiti-core', 'graphrag', 'guardrails-ai', 'haystack-ai', 'instructor', 'invariant-ai', 'khoj',
-    'langchain', 'langchain-anthropic', 'langchain-core', 'langchain-openai', 'litellm', 'llama-index', 'llama-index-llms-openai',
-    'llmling-agent', 'mem0ai', 'metagpt', 'openai-agents', 'opik', 'pipecat-ai', 'preloop', 'pydantic-ai', 'ra-aid', 'ragas',
-    'repoagent', 'self-operating-computer', 'vocode',
+    'agent-framework', 'agentops', 'agentscope', 'agentverse', 'aider-chat', 'autogen-agentchat', 'autogen-ext', 'babyagi', 'browser-use', 'camel-ai', 'chatdev', 'cognee', 'composio', 'crewai', 'deepeval', 'dspy', 'google-adk',
+    'gpt-engineer', 'gpt-pilot', 'gptme', 'graphiti-core', 'graphrag', 'guardrails-ai', 'haystack-ai', 'inspect-ai', 'instructor', 'invariant-ai', 'khoj',
+    'langchain', 'langchain-anthropic', 'langchain-core', 'langchain-openai', 'langflow', 'litellm', 'llama-index', 'llama-index-llms-openai',
+    'llmling-agent', 'mcp-agent', 'mem0ai', 'metagpt', 'nemoguardrails', 'openai-agents', 'openhands-ai', 'opik', 'pipecat-ai', 'praisonai', 'preloop', 'pydantic-ai', 'ra-aid', 'ragas',
+    'repoagent', 'self-operating-computer', 'semantic-kernel', 'strands-agents', 'swarms', 'vocode', 'weave',
   ].map((n): [Ecosystem, string] => ['py', n]),
-  ...['@ai-sdk/openai', '@langchain/core', '@langchain/openai', 'ai', 'langchain', 'llamaindex', 'mem0ai', 'promptfoo'].map((n): [Ecosystem, string] => ['js', n]),
+  ...['@ai-sdk/openai', '@elizaos/core', '@langchain/core', '@langchain/openai', '@livekit/agents', '@mastra/core', '@qwen-code/qwen-code', 'agenticsjs', 'ai', 'cline', 'langchain', 'langfuse', 'llamaindex', 'mem0ai', 'n8n', 'opencode-ai', 'promptfoo'].map((n): [Ecosystem, string] => ['js', n]),
+  ...['github.com/charmbracelet/crush', 'github.com/github/gh-aw', 'github.com/mudler/LocalAI'].map((n): [Ecosystem, string] => ['go', n]),
 ];
 
 async function main(): Promise<void> {
@@ -190,7 +175,7 @@ async function main(): Promise<void> {
       repo: String(e.frontmatter.repo_url ?? ''), exact: !!e.frontmatter.registry_url,
     }));
   for (const [ecosystem, name] of EXTRA_PACKAGES) tools.push({ slug: `${ecosystem}:${name}`, name, ecosystem, repo: '', exact: true });
-  const saved = existsSync(OUT) ? (JSON.parse(readFileSync(OUT, 'utf8')) as { tools: Record<string, DependencyRecord>; packages?: Record<string, DependencyRecord> }) : { tools: {} };
+  const saved = existsSync(OUT) ? (JSON.parse(readFileSync(OUT, 'utf8')) as { generated?: string; tools: Record<string, DependencyRecord>; packages?: Record<string, DependencyRecord> }) : { tools: {} };
   const old: Record<string, DependencyRecord> = { ...saved.tools, ...saved.packages };
   const next: Record<string, DependencyRecord> = {};
   const failed: string[] = [];
@@ -213,9 +198,11 @@ async function main(): Promise<void> {
   const block = (keep: (slug: string) => boolean) =>
     Object.keys(next).filter(keep).sort().map((k) => `    ${JSON.stringify(k)}: ${JSON.stringify(next[k])}`).join(',\n');
   const isPackage = (slug: string) => slug.includes(':');
+  // The file's own date moves only when every record was read today. Each record has its own.
+  const generated = only.size === 0 && failed.length === 0 ? TODAY : (saved.generated ?? null);
   writeFileSync(
     OUT,
-    `{\n  "generated": "${new Date().toISOString().slice(0, 10)}",\n  "tools": {\n${block((k) => !isPackage(k))}\n  },\n  "packages": {\n${block(isPackage)}\n  }\n}\n`,
+    `{\n  "generated": ${JSON.stringify(generated)},\n  "tools": {\n${block((k) => !isPackage(k))}\n  },\n  "packages": {\n${block(isPackage)}\n  }\n}\n`,
   );
   const by = Object.values(next).reduce<Record<string, number>>((a, r) => ({ ...a, [r.depth]: (a[r.depth] ?? 0) + 1 }), {});
   console.log(`wrote ${OUT}: ${Object.keys(next).length} of ${tools.length} tools and packages`, by);

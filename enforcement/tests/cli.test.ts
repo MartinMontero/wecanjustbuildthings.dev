@@ -43,3 +43,34 @@ test('layer1 with no scan target still exits 2 (empty-command guard preserved)',
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+function withCatalog(requires: string[] | null, run: (catalog: string, deps: string, reports: string) => void) {
+  const dir = mkdtempSync(join(tmpdir(), 'enf-cli-'));
+  try {
+    mkdirSync(join(dir, 'catalog'));
+    writeFileSync(join(dir, 'catalog', 'sample.mdx'), '---\ntitle: Sample\nentry_type: tool\ndependency_name: sample\necosystem: py\n---\n');
+    const tools = requires ? { sample: { package: 'sample', version: '1.0.0', checked: new Date().toISOString().slice(0, 10), depth: 'all', requires } } : {};
+    writeFileSync(join(dir, 'deps.json'), JSON.stringify({ tools }));
+    run(join(dir, 'catalog'), join(dir, 'deps.json'), join(dir, 'reports'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('a catalog tool that needs an excluded package fails the run, and nothing can wave it through', () => {
+  withCatalog(['openai'], (catalog, deps, reports) => {
+    const review = join(catalog, '..', 'review.json');
+    writeFileSync(review, JSON.stringify([{ slug: 'sample' }]));
+    for (const extra of [[], ['--review', review]]) {
+      const r = runCli(['layer1', '--catalog', catalog, '--dependencies', deps, ...extra], reports);
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+    }
+  });
+  withCatalog(['pydantic'], (catalog, deps, reports) => assert.equal(runCli(['layer1', '--catalog', catalog, '--dependencies', deps], reports).status, 0));
+});
+
+test('checking a catalog without its dependency record says what was left out', () => {
+  withCatalog(['openai'], (catalog, _deps, reports) => {
+    assert.match(runCli(['layer1', '--catalog', catalog], reports).stdout, /--dependencies/);
+  });
+});

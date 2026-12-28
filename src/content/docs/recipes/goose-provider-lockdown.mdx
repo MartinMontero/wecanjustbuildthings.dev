@@ -12,7 +12,7 @@ excluded_providers_unreachable_when:
     setting_path: GOOSE_PROVIDER
     must_be_one_of: [anthropic, google, custom_deepseek, moonshot, mistral, ollama]
     must_not_be_one_of: [openai, chatgpt_codex, codex, codex-acp, azure_openai, xai, xai_oauth, meta, muse_code]
-  - description: "Helper agents that Goose starts use a permitted provider too."
+  - description: "Helper agents that Goose starts use a permitted provider unless their own recipe names another."
     config_surface: env_var
     setting_path: GOOSE_SUBAGENT_PROVIDER
     must_be_one_of: [anthropic, google, custom_deepseek, moonshot, mistral, ollama]
@@ -31,7 +31,7 @@ import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 Goose can work with many AI companies, and OpenAI, xAI and Meta are on its list. It
 has no setting that takes them off. So this recipe does two things: it sets Goose to a
 company we allow, and it blocks the other three on your computer. The first step is a
-choice, and a choice can be changed by accident. The second step is the lock.
+choice, and a choice can be changed by accident or by a recipe you run. The second step is the lock.
 
 ## 1. Choose the provider
 
@@ -58,6 +58,10 @@ Then set it for Goose and for the helper agents it starts. This example uses Ant
     ```
   </TabItem>
 </Tabs>
+
+The second line is only the starting choice for helper agents. A recipe can name another
+provider for its own helper, and Goose will use that one. Before you run a recipe from
+someone else, look for `goose_provider` in it. Step 2 is what stops the three companies.
 
 The other names Goose uses are `google`, `custom_deepseek`, `moonshot`, `mistral` and `ollama`.
 
@@ -95,7 +99,14 @@ services. To undo it, delete the lines.
    curl https://api.openai.com
    ```
 
-2. Run `goose info` and confirm that the provider is the one you chose.
+2. Run this and confirm that the **Provider** line names the one you chose:
+
+   ```sh
+   goose info --check
+   ```
+
+   It sends that company one short test message ("Say 'ok'"). Without `--check`, Goose
+   does not show the provider.
 
 3. Start Goose with a blocked provider on purpose. It should fail:
 

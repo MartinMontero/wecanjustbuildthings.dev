@@ -50,8 +50,8 @@ export function compileSignals(signals: ProviderSignals[]): CompiledSignal[] {
       // match must be too — otherwise an upper/mixed-case spelling of the host
       // evades a case-sensitive pattern. Config keys (env-var names) and import
       // patterns stay case-sensitive: those identifiers are case-significant.
-      // The name must also end there, so `api.x.com` does not match `api.x.community`.
-      compiled.push({ org_key: s.key, kind: 'endpoint', re: new RegExp(`${escapeRegExp(ep)}${/[a-z0-9]$/i.test(ep) ? '(?![a-z0-9-])' : ''}`, 'i') });
+      // The name must also end there, so `api.x.com` matches neither `api.x.community` nor `api.x.com.example.org`.
+      compiled.push({ org_key: s.key, kind: 'endpoint', re: new RegExp(`${escapeRegExp(ep)}${/[a-z0-9]$/i.test(ep) ? '(?!\\.?[a-z0-9-])' : ''}`, 'i') });
     }
     for (const ck of s.config_keys) {
       compiled.push({ org_key: s.key, kind: 'config_key', re: new RegExp(`\\b${escapeRegExp(ck)}\\b`) });

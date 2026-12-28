@@ -70,3 +70,22 @@ test('dependencyInputError returns null for valid JSON and for plain name lists'
   assert.equal(dependencyInputError('react\nsvelte\n@atproto/api'), null);       // name list
   assert.equal(dependencyInputError('   '), null);                               // empty
 });
+
+test('the version asked for is kept, in the way each language writes it', () => {
+  const pkg = JSON.stringify({ dependencies: { langchain: '0.0.100', zod: '^4.0.0' } });
+  assert.deepEqual(parseDependencyInput(pkg, 'js').map((d) => [d.name, d.version]), [['langchain', '0.0.100'], ['zod', '^4.0.0']]);
+  const one = (line: string, eco: 'js' | 'py' | 'go' | 'rust' | 'kotlin') => parseDependencyInput(line, eco)[0];
+  assert.deepEqual(one('zod@3.1.0', 'js'), { name: 'zod', ecosystem: 'js', version: '3.1.0' });
+  assert.deepEqual(one('@scope/pkg@^2', 'js'), { name: '@scope/pkg', ecosystem: 'js', version: '^2' });
+  assert.deepEqual(one('"zod": "^3.1.0",', 'js'), { name: 'zod', ecosystem: 'js', version: '^3.1.0' });
+  assert.deepEqual(one('requests>=2,<3', 'py'), { name: 'requests', ecosystem: 'py', version: '>=2,<3' });
+  assert.deepEqual(one('uvicorn[standard] == 0.30.0 ; python_version > "3.8"', 'py'), { name: 'uvicorn', ecosystem: 'py', version: '== 0.30.0' });
+  assert.deepEqual(one('github.com/a/b v1.2.3 go', 'js'), { name: 'github.com/a/b', ecosystem: 'go', version: 'v1.2.3' });
+  assert.deepEqual(one('com.facebook.react:react-native', 'kotlin'), { name: 'com.facebook.react:react-native', ecosystem: 'kotlin' });
+});
+
+test('a blocked name is still seen with a version beside it, or behind an npm alias', () => {
+  assert.equal(parseDependencyInput('openai==1.0', 'py')[0]!.name, 'openai');
+  const pkg = JSON.stringify({ dependencies: { ai: 'npm:openai@4.0.0', other: 'npm:@openai/agents' } });
+  assert.deepEqual(parseDependencyInput(pkg, 'js').map((d) => [d.name, d.version]), [['openai', '4.0.0'], ['@openai/agents', undefined]]);
+});

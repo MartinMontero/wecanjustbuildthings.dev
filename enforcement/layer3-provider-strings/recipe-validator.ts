@@ -66,9 +66,13 @@ export function validateRecipe(recipe: DocEntry, ctx: RecipeValidationContext): 
   const excludedKeys = new Set(ctx.orgs.map((o) => o.key));
   const requiredExcluded = ctx.orgs.filter((o) => o.llm_provider).map((o) => o.key);
 
-  for (const key of requiredExcluded) {
-    if (!mustNot.has(key)) {
-      errors.push(`excluded LLM provider "${key}" must appear in must_not_be_one_of (otherwise the recipe does not exclude it)`);
+  // Each setting is a separate way in, so each one must forbid every excluded provider.
+  for (const [i, g] of guards.entries()) {
+    const forbidden = new Set((g.must_not_be_one_of ?? []).map(String));
+    for (const key of requiredExcluded) {
+      if (!forbidden.has(key)) {
+        errors.push(`excluded LLM provider "${key}" must appear in must_not_be_one_of of guard ${i + 1} (otherwise that setting does not exclude it)`);
+      }
     }
   }
   for (const v of mustBe) {

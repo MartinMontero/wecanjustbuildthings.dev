@@ -14,8 +14,13 @@ con la constitución, el stack elegido y la intención de tu proyecto.
 
 <Aside type="caution" title="Trae un proveedor permitido">
 Configura Goose con un proveedor de modelos permitido, de tipo bring-your-own-key — **Anthropic,
-DeepSeek, Kimi, OpenRouter, o Ollama local**. **No** uses OpenAI ni xAI; eso
-rompería la propia política bajo la que estás construyendo.
+DeepSeek, Kimi, OpenRouter, o Ollama local**. **No** uses Meta, OpenAI ni
+xAI; eso rompería la propia política bajo la que estás construyendo.
+
+OpenRouter pasa tus palabras a la empresa que hay detrás del modelo que elijas. Ahí,
+elige un modelo que no sea de Meta, OpenAI ni xAI. Para todo lo demás, sigue
+[Goose, limitado a proveedores permitidos](/recipes/goose-provider-lockdown/) (en
+inglés), que bloquea a las tres en tu computadora. No puede revisar lo que hace OpenRouter.
 </Aside>
 
 ## 1. Instala Goose
@@ -44,7 +49,7 @@ rompería la propia política bajo la que estás construyendo.
    ```sh
    goose configure
    ```
-   Elige **Anthropic / OpenRouter / DeepSeek / Ollama** — *no* OpenAI ni xAI.
+   Elige **Anthropic / OpenRouter / DeepSeek / Ollama** — *no* Meta, OpenAI ni xAI.
 
 </Steps>
 

@@ -107,9 +107,9 @@ function Proof-Handoff {
 
 function Proof-MenuHome {
   $t = Invoke-Cli 'node' @('--import', 'tsx', '--test',
-    'src/lib/nav-sections.test.ts', 'src/components/home/strings.test.ts')
+    'src/lib/nav-sections.test.ts', 'src/lib/learn-path.test.ts', 'src/components/home/strings.test.ts')
   if ($t.Code -ne 0 -or $t.Out -notmatch 'fail 0') { throw "menu and Home tests: exit $($t.Code)" }
-  return "nav-sections.test.ts and home/strings.test.ts report fail 0"
+  return "nav-sections, learn-path and home/strings tests report fail 0"
 }
 
 function Proof-Skills {

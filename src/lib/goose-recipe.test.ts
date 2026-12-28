@@ -63,7 +63,7 @@ test('a persona is prepended to the recipe instructions (carried in the deeplink
   const r = buildGooseRecipe(baseInput({ persona }), allow);
   assert.match(r.instructions, /Act as the build mentor — A Socratic build mentor\./);
   assert.match(r.instructions, /1\. Reflect first\.\n2\. Offer choices\./);
-  assert.match(r.instructions, /policy-clean/); // base instructions still present
+  assert.match(r.instructions, /Use only the listed dependencies/); // base instructions still present
   // omitted persona ⇒ just the base instructions
   assert.ok(!buildGooseRecipe(baseInput(), allow).instructions.includes('Act as the build mentor'));
 });
@@ -81,7 +81,7 @@ test('recipeToYaml round-trips a persona recipe (multi-line instructions block s
   assert.ok(lines.includes('Act as the build mentor — A Socratic build mentor.'), 'persona header preserved');
   assert.ok(lines.includes('1. Reflect the real problem first.'), 'numbered persona step preserved');
   assert.ok(lines.includes('3. Keep the builder in control.'), 'last persona step preserved');
-  assert.ok(lines.some((l) => l.includes('policy-clean')), 'base instructions still present after the persona');
+  assert.ok(lines.some((l) => l.includes('Use only the listed dependencies')), 'base instructions still present after the persona');
 });
 
 test('the recipe forces the structured response the Mentor Engine will read (Slice D)', () => {
