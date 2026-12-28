@@ -17,9 +17,10 @@ export function parseCargoToml(content: string, file: string): ManifestParseResu
     if (!obj || typeof obj !== 'object') return;
     for (const [name, spec] of Object.entries(obj as Record<string, unknown>)) {
       let version: string | undefined;
+      const optional = !!spec && typeof spec === 'object' && (spec as Record<string, unknown>).optional === true;
       if (typeof spec === 'string') version = spec;
       else if (spec && typeof spec === 'object') version = (spec as Record<string, unknown>).version as string | undefined;
-      deps.push({ name, version, ecosystem: 'rust', source_file: file, dep_type: depType });
+      deps.push({ name, version, ecosystem: 'rust', source_file: file, dep_type: depType, ...(optional ? { optional } : {}) });
     }
   };
 

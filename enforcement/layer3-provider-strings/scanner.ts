@@ -1,5 +1,5 @@
 import { readFileSync, statSync } from 'node:fs';
-import { extname } from 'node:path';
+import { basename, extname } from 'node:path';
 import { IGNORE_DIRS, walkFiles } from '../fs-walk.ts';
 import { firstLine, type InputError } from '../input-errors.ts';
 import type { Layer3Finding, LayerReport, ProviderSignals } from '../types.ts';
@@ -19,7 +19,18 @@ const CONFIG_EXT = new Set([
   '.env', '.yaml', '.yml', '.json', '.toml', '.ini', '.sh', '.bash',
   '.cfg', '.conf', '.properties', '.xml', '.gradle',
 ]);
+/** Pages and templates: where an embedded post or an ad pixel usually sits. */
+const MARKUP_EXT = new Set([
+  '.html', '.htm', '.xhtml', '.astro', '.svelte', '.vue', '.hbs', '.handlebars', '.mustache', '.ejs', '.njk',
+  '.liquid', '.twig', '.erb', '.haml', '.slim', '.pug', '.j2', '.jinja', '.jinja2', '.eex', '.heex', '.leex', '.tmpl', '.gohtml',
+]);
 const MAX_BYTES = 2 * 1024 * 1024;
+
+/** `.env` and `.env.local` have no usual extension, so they are recognised by name. */
+function isScannable(file: string): boolean {
+  const ext = extname(file).toLowerCase();
+  return CODE_EXT.has(ext) || CONFIG_EXT.has(ext) || MARKUP_EXT.has(ext) || /^\.env(\.|$)/i.test(basename(file));
+}
 
 export interface CompiledSignal {
   org_key: string;
@@ -91,8 +102,7 @@ export function runLayer3OnTree(root: string, signals: ProviderSignals[]): Layer
     errors.push({ file: dir, reason: 'unreadable_directory', detail: `could not list directory: ${firstLine(err)}` });
 
   for (const file of walkFiles(root, IGNORE_DIRS, onUnreadableDir)) {
-    const ext = extname(file);
-    if (!CODE_EXT.has(ext) && !CONFIG_EXT.has(ext)) continue;
+    if (!isScannable(file)) continue;
     let size = 0;
     try {
       size = statSync(file).size;

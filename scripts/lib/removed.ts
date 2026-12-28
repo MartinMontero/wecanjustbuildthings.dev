@@ -29,6 +29,12 @@ export const REMOVED: RemovedEntry[] = [
     reason: "A Python wrapper that bundles Zstandard, Meta's own compression library (github.com/meta/zstd).",
     removed: '2026-12-28',
   },
+  {
+    name: 'Quivr',
+    ecosystem: 'py',
+    reason: "Pulls in `facebookgo/clock`, a code library made by Meta (github.com/facebookarchive/clock).",
+    removed: '2026-12-28',
+  },
   // Each of these requires OpenAI's own `openai` package (checked on PyPI, 2026-12-28).
   ...[
     'agentscope',
