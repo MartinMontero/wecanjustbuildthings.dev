@@ -11,8 +11,8 @@
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { collectDocEntries } from '../enforcement/frontmatter.ts';
-import { lookupManifestParser } from '../enforcement/layer1-direct/parsers/index.ts';
 import { pep508Name } from '../enforcement/layer1-direct/parsers/py.ts';
+import { requiredPackages } from './lib/required-packages.ts';
 import type { DependencyRecord } from '../enforcement/dependency-check.ts';
 import type { Ecosystem } from '../enforcement/types.ts';
 
@@ -103,7 +103,7 @@ async function fromRegistry(t: Tool): Promise<DependencyRecord | null> {
       const path = n.replace(/[A-Z]/g, (c) => `!${c.toLowerCase()}`);
       const v = await get(`https://proxy.golang.org/${path}/@latest`);
       const mod = v && (await get(`https://proxy.golang.org/${path}/@v/${v.Version}.mod`, 'text'));
-      return mod ? direct(v.Version, parse('go.mod', mod)) : null;
+      return mod ? direct(v.Version, requiredPackages('go.mod', mod)) : null;
     }
     case 'elixir': {
       const p = await getHex(enc(n));
@@ -124,12 +124,6 @@ async function fromRegistry(t: Tool): Promise<DependencyRecord | null> {
   }
 }
 
-function parse(file: string, text: string): string[] {
-  const parser = lookupManifestParser(file);
-  if (!parser) throw new Error(`no parser for ${file}`);
-  return parser(text, file).deps.filter((d) => !/dev|optional|test|extra|group/i.test(d.dep_type ?? '')).map((d) => d.name);
-}
-
 const REPO_FILES: Array<[string, Ecosystem]> = [
   ['pyproject.toml', 'py'], ['requirements.txt', 'py'], ['package.json', 'js'], ['go.mod', 'go'], ['Cargo.toml', 'rust'],
 ];
@@ -142,7 +136,7 @@ async function fromRepository(t: Tool): Promise<DependencyRecord | null> {
     const text = await get(`https://raw.githubusercontent.com/${own[0]}/${own[1]}/HEAD/${file}`, 'text');
     if (text === null) continue;
     try {
-      found.push({ file, ecosystem, names: parse(file, text), parts: /"workspaces"|\[workspace\]|\[tool\.uv\.workspace\]/.test(text) });
+      found.push({ file, ecosystem, names: requiredPackages(file, text), parts: /"workspaces"|\[workspace\]|\[tool\.uv\.workspace\]/.test(text) });
     } catch {
       /* unreadable file: another one may do */
     }
