@@ -22,6 +22,7 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - 16 AI tools that require OpenAI's own code library: AgentScope, AgentVerse, BabyAGI, CAMEL-AI,
   Cognee, Composio, CrewAI, DeepEval, GPT-Engineer, gptme, Khoj, MetaGPT, Opik, Preloop, Ragas
   and Vocode.
+- Quivr, which pulls in a small code library made by Meta under an old account name.
 - 23 more tools that the new dependency check found requiring the same library: AgenticsJS,
   Aider, browser-use, ChatDev, continual-harness, Devika, GitHub Agentic Workflows (gh-aw),
   GPT Pilot, Graphiti (Zep), GraphRAG, Guardrails AI, Haystack, Invariant, LLMling-Agent,
@@ -37,6 +38,9 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - Go modules are blocked for every GitHub account on the blocklist, not a separate shorter list.
 - React, React Native and Metro keep their "made by Meta" label when the Catalog is rebuilt, even
   though their code moved to another GitHub account.
+- The source scan now reads web pages, templates and `.env` files, and catches every JavaScript
+  package on the blocklist, plus X's own packages in Python, Ruby, Kotlin and Go.
+- Packages a project marks as optional no longer count as required when its repository is read.
 - X (formerly Twitter) is excluded together with xAI: its accounts, packages, API, embedded
   posts and ad pixel.
 - The Catalog check now looks at what each tool depends on, not only at its name. A tool with
