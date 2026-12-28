@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadExcludedOrgs } from '../../enforcement/config.ts';
-import { buildCheckIndex, verdict } from './check-verdict.ts';
+import { buildCheckIndex, verdict, worstFirst } from './check-verdict.ts';
 
 const orgs = loadExcludedOrgs();
 const index = buildCheckIndex(
@@ -48,4 +48,19 @@ test('the same name in two languages gets two answers', () => {
 test('when the index did not load, nothing is called clean but blocked names still are', () => {
   assert.equal(verdict({ name: 'tidy', ecosystem: 'js' }, orgs, null).kind, 'unchecked');
   assert.equal(verdict({ name: 'openai', ecosystem: 'py' }, orgs, null).kind, 'blocked');
+});
+
+test('a package first made by a blocked company says so, whatever the rest of the answer', () => {
+  const rec = (name: string, depth: 'all' | 'direct') => ({ package: name, depth, requires: [] });
+  const made = buildCheckIndex([
+    { ecosystem: 'js', record: rec('react', 'all'), origin: 'meta' },
+    { ecosystem: 'js', record: rec('lexical', 'direct'), origin: 'meta' },
+  ], orgs);
+  assert.deepEqual(verdict({ name: 'react', ecosystem: 'js' }, orgs, made), { kind: 'clean', madeBy: 'meta' });
+  assert.deepEqual(verdict({ name: 'lexical', ecosystem: 'js' }, orgs, made), { kind: 'unchecked', depth: 'direct', madeBy: 'meta' });
+});
+
+test('problems come first, and equal answers keep the order they were pasted in', () => {
+  const rows = [{ n: 'a', k: 'clean' }, { n: 'b', k: 'unchecked' }, { n: 'c', k: 'requires' }, { n: 'd', k: 'blocked' }, { n: 'e', k: 'unchecked' }] as const;
+  assert.equal(worstFirst(rows, (r) => r.k).map((r) => r.n).join(''), 'dcbea');
 });

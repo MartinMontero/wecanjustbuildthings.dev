@@ -10,7 +10,8 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   the same order, and everything else sits under Reference. No address changed.
 - The Learn pages no longer recommend Aider, which requires OpenAI's code library.
 - **Check** says "clean" only when everything a package needs was checked. It now says when a
-  package needs code from a blocked company, and when we have not checked.
+  package needs code from a blocked company, and when we have not checked. Problems come first,
+  each with a link to find another tool, and packages first made by Meta, such as React, say so.
 
 ### Fixed
 - The Goose install command, which led to a missing page, in all three languages.
