@@ -7,6 +7,12 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 
 ### Changed
 - The Learn pages no longer recommend Aider, which requires OpenAI's code library.
+- **Check** says "clean" only when everything a package needs was checked. It now says when a
+  package needs code from a blocked company, and when we have not checked.
+
+### Fixed
+- The Goose install command, which led to a missing page, in all three languages.
+- Long commands in the Quickstart and the Goose guide wrap, so nobody has to scroll sideways.
 - The project's own instructions describe the audience as builders who direct AI agents,
   whatever their background.
 

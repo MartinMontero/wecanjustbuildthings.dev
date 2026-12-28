@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { matchDependency } from '../../enforcement/matcher.ts';
   import type { ExcludedOrg, Ecosystem } from '../../enforcement/types.ts';
+  import { verdict, type CheckIndex, type Verdict } from '../lib/check-verdict.ts';
   import { parseDependencyInput, dependencyInputError } from '../lib/policy-input.ts';
   import Receipt from './Receipt.svelte';
 
   /**
    * PolicyChecker — the thesis surface (DESIGN §5). The verdict is a Receipt:
-   * CLEAN (stamped ok) / BLOCKED (customs stamp + the ownership chain rendered
-   * as a chain), per-row receipts, and the CLI detail behind a "for developers"
+   * CLEAN (stamped ok, only when everything was checked) / NOT FULLY CHECKED /
+   * BLOCKED (customs stamp + the chain that leads there), per-row receipts, and the CLI detail behind a "for developers"
    * disclosure. Fully localized (en/es/ar) via the house pattern: `lang` prop,
    * inline Record<Lang,…> string table, document.documentElement.lang fallback.
    */
@@ -38,6 +38,14 @@
       blockedAction: (blocked: number, total: number) => string;
       cleanWord: string;
       blockedWord: string;
+      requiresWord: string;
+      uncheckedWord: string;
+      uncheckedTitle: string;
+      uncheckedAction: (unchecked: number, total: number) => string;
+      requires: (via: string, org: string) => string;
+      uncheckedDirect: string;
+      uncheckedNone: string;
+      indexFailed: string;
       licensePending: string;
       licenseNone: string;
       ownedBy: (org: string, signal: string) => string;
@@ -61,12 +69,21 @@
       parseDetail: "That looks like a package.json but couldn't be parsed as JSON. Paste a valid package.json, or list one dependency per line.",
       cleanTitle: 'Clean',
       cleanAction: (n) =>
-        `All ${n} ${n === 1 ? 'dependency is' : 'dependencies are'} clean — none owned by Meta, OpenAI, or xAI.`,
+        `${n === 1 ? 'It is' : `All ${n} are`} clean. We checked everything ${n === 1 ? 'it needs' : 'they need'}, and nothing belongs to Meta, OpenAI, or xAI.`,
       blockedTitle: 'Blocked',
       blockedAction: (blocked, total) =>
-        `${blocked} of ${total} ${total === 1 ? 'dependency is' : 'dependencies are'} owned by companies this project blocks — the chain of ownership is below.`,
+        `${blocked} of ${total} ${blocked === 1 ? 'belongs to, or needs code from,' : 'belong to, or need code from,'} a company this project blocks. Each one says why below.`,
       cleanWord: 'clean',
       blockedWord: 'blocked',
+      requiresWord: 'needs blocked code',
+      uncheckedWord: 'not fully checked',
+      uncheckedTitle: 'Nothing blocked found, but not fully checked',
+      uncheckedAction: (unchecked, total) =>
+        `We could not check everything that ${unchecked} of ${total} ${unchecked === 1 ? 'needs' : 'need'}. Look at ${unchecked === 1 ? 'it' : 'them'} yourself before you rely on ${unchecked === 1 ? 'it' : 'them'}.`,
+      requires: (via, org) => `needs ${via}, which is blocked with ${org}`,
+      uncheckedDirect: 'Nothing blocked in the packages it names itself. We have not checked what those packages need.',
+      uncheckedNone: 'Its name is not on the blocklist. We have not checked what it needs.',
+      indexFailed: 'The list of what each package needs could not be loaded, so only names were checked. Reload the page to try again.',
       licensePending: '…',
       licenseNone: '—',
       ownedBy: (org, signal) => `owned by ${org} (matched ${signal})`,
@@ -91,12 +108,21 @@
       parseDetail: 'Parece un package.json pero no se pudo analizar como JSON. Pega un package.json válido, o lista una dependencia por línea.',
       cleanTitle: 'Limpio',
       cleanAction: (n) =>
-        `${n === 1 ? 'La dependencia es limpia' : `Las ${n} dependencias son limpias`} — ninguna es de Meta, OpenAI o xAI.`,
+        `${n === 1 ? 'Está limpia' : `Las ${n} están limpias`}. Revisamos todo lo que ${n === 1 ? 'necesita' : 'necesitan'} y nada es de Meta, OpenAI o xAI.`,
       blockedTitle: 'Bloqueado',
       blockedAction: (blocked, total) =>
-        `${blocked} de ${total} ${total === 1 ? 'dependencia es' : 'dependencias son'} de empresas que este proyecto bloquea — la cadena de propiedad está abajo.`,
+        `${blocked} de ${total} ${blocked === 1 ? 'es de una empresa que este proyecto bloquea, o necesita su código' : 'son de empresas que este proyecto bloquea, o necesitan su código'}. Abajo se explica el motivo de cada una.`,
       cleanWord: 'limpia',
       blockedWord: 'bloqueada',
+      requiresWord: 'necesita código bloqueado',
+      uncheckedWord: 'sin revisar del todo',
+      uncheckedTitle: 'No encontramos nada bloqueado, pero falta revisar',
+      uncheckedAction: (unchecked, total) =>
+        `No pudimos revisar todo lo que ${unchecked === 1 ? 'necesita' : 'necesitan'} ${unchecked} de ${total}. ${unchecked === 1 ? 'Revísala' : 'Revísalas'} por tu cuenta antes de confiar en ${unchecked === 1 ? 'ella' : 'ellas'}.`,
+      requires: (via, org) => `necesita ${via}, bloqueado junto con ${org}`,
+      uncheckedDirect: 'No hay nada bloqueado en los paquetes que nombra. No hemos revisado lo que necesitan esos paquetes.',
+      uncheckedNone: 'Su nombre no está en la lista de bloqueo. No hemos revisado lo que necesita.',
+      indexFailed: 'No se pudo cargar la lista de lo que necesita cada paquete, así que solo se revisaron los nombres. Recarga la página para intentarlo de nuevo.',
       licensePending: '…',
       licenseNone: '—',
       ownedBy: (org, signal) => `propiedad de ${org} (coincidencia: ${signal})`,
@@ -120,12 +146,22 @@
       parseTitle: 'تعذّرت قراءة ما أُلصق',
       parseDetail: 'يبدو أنه ملف package.json لكن تعذّر تحليله كـ JSON. الصق ملف package.json صالحًا، أو اذكر اعتمادًا واحدًا في كل سطر.',
       cleanTitle: 'نظيف',
-      cleanAction: (n) => `جميع الاعتمادات نظيفة (${n}) — لا شيء منها مملوك لـ Meta أو OpenAI أو xAI.`,
+      cleanAction: (n) =>
+        `جميع الاعتمادات نظيفة (${n}). فحصنا كل ما تحتاجه، ولا شيء منه مملوك لـ Meta أو OpenAI أو xAI.`,
       blockedTitle: 'محظور',
       blockedAction: (blocked, total) =>
-        `${blocked} من أصل ${total} مملوكة لشركات يحظرها هذا المشروع — سلسلة الملكية في الأسفل.`,
+        `${blocked} من أصل ${total}: مملوكة لشركة يحظرها هذا المشروع أو تحتاج إلى شيفرتها. السبب مذكور لكل منها في الأسفل.`,
       cleanWord: 'نظيف',
       blockedWord: 'محظور',
+      requiresWord: 'يحتاج شيفرة محظورة',
+      uncheckedWord: 'لم يُفحص بالكامل',
+      uncheckedTitle: 'لم نجد شيئًا محظورًا، لكن الفحص غير مكتمل',
+      uncheckedAction: (unchecked, total) =>
+        `لم نتمكن من فحص كل ما تحتاجه الاعتمادات التالية: ${unchecked} من أصل ${total}. افحصها بنفسك قبل الاعتماد عليها.`,
+      requires: (via, org) => `يحتاج ${via}، وهو محظور مع ${org}`,
+      uncheckedDirect: 'لا شيء محظور في الحزم التي يذكرها مباشرة. لم نفحص ما تحتاجه تلك الحزم.',
+      uncheckedNone: 'اسمه غير موجود في قائمة الحظر. لم نفحص ما يحتاجه.',
+      indexFailed: 'تعذّر تحميل قائمة ما تحتاجه كل حزمة، لذلك فُحصت الأسماء فقط. أعد تحميل الصفحة للمحاولة مجددًا.',
       licensePending: '…',
       licenseNone: '—',
       ownedBy: (org, signal) => `مملوك لـ ${org} (تطابق: ${signal})`,
@@ -147,6 +183,7 @@
   let orgs = $state<ExcludedOrg[]>([]);
   let orgNames = $state<Record<string, string>>({});
   let policyReady = $state(false);
+  let index = $state.raw<CheckIndex | null>(null);
   let policyFailed = $state(false);
   let input = $state('');
   let ecosystem = $state<Ecosystem>('js');
@@ -157,9 +194,7 @@
   interface Row {
     name: string;
     ecosystem: Ecosystem;
-    status: 'clean' | 'blocked';
-    org?: string;
-    signal?: string;
+    verdict: Verdict;
     license?: string;
     licenseState?: 'pending' | 'done' | 'na';
   }
@@ -167,8 +202,13 @@
 
   onMount(async () => {
     try {
-      const res = await fetch('/policy.json');
+      const [res, saved] = await Promise.all([
+        fetch('/policy.json'),
+        // Without this file Check still catches blocked names, and says the rest was not checked.
+        fetch('/check-index.json').then((x) => (x.ok ? x.json() : null)).catch(() => null),
+      ]);
       const data = await res.json();
+      index = saved;
       orgs = data.orgs;
       orgNames = Object.fromEntries(orgs.map((o) => [o.key, o.display_name]));
       policyReady = true;
@@ -196,17 +236,12 @@
     parseError = dependencyInputError(input) ? t.parseDetail : '';
     if (parseError) { rows = []; checked = true; return; }
     const deps = parseDependencyInput(input, ecosystem);
-    rows = deps.map((d) => {
-      const m = matchDependency({ name: d.name, ecosystem: d.ecosystem, source_file: 'input' }, orgs);
-      return {
-        name: d.name,
-        ecosystem: d.ecosystem,
-        status: m.length ? 'blocked' : 'clean',
-        org: m[0]?.org_key,
-        signal: m[0]?.signal,
-        licenseState: lookupLicenses ? 'pending' : 'na',
-      } as Row;
-    });
+    rows = deps.map((d) => ({
+      name: d.name,
+      ecosystem: d.ecosystem,
+      verdict: verdict(d, orgs, index),
+      licenseState: lookupLicenses ? 'pending' : 'na',
+    }));
     checked = true;
 
     if (lookupLicenses) {
@@ -220,7 +255,11 @@
     }
   }
 
-  const blockedCount = $derived(rows.filter((r) => r.status === 'blocked').length);
+  const isBad = (v: Verdict) => v.kind === 'blocked' || v.kind === 'requires';
+  const blockedCount = $derived(rows.filter((r) => isBad(r.verdict)).length);
+  const uncheckedCount = $derived(rows.filter((r) => r.verdict.kind === 'unchecked').length);
+  const word = (v: Verdict) =>
+    ({ blocked: t.blockedWord, requires: t.requiresWord, clean: t.cleanWord, unchecked: t.uncheckedWord })[v.kind];
 </script>
 
 <div class="checker">
@@ -248,24 +287,31 @@
     {:else if checked && rows.length === 0}
       <Receipt status="pending" title={t.emptyTitle} action={t.emptyAction} />
     {:else if checked}
-      {#if blockedCount === 0}
-        <Receipt status="ok" title={t.cleanTitle} action={t.cleanAction(rows.length)} />
-      {:else}
+      {#if blockedCount > 0}
         <Receipt status="danger" title={t.blockedTitle} action={t.blockedAction(blockedCount, rows.length)} />
+      {:else if uncheckedCount > 0}
+        <Receipt status="warn" title={t.uncheckedTitle} action={t.uncheckedAction(uncheckedCount, rows.length)} />
+      {:else}
+        <Receipt status="ok" title={t.cleanTitle} action={t.cleanAction(rows.length)} />
       {/if}
+      {#if !index}<p class="note">{t.indexFailed}</p>{/if}
 
       <ul class="rows">
         {#each rows as r}
-          <li class="row" class:row--blocked={r.status === 'blocked'}>
+          <li class="row" class:row--blocked={isBad(r.verdict)} class:row--unchecked={r.verdict.kind === 'unchecked'}>
             <span class="row__head">
               <span class="row__name">{r.name}</span>
               <span class="row__eco">{r.ecosystem}</span>
-              <span class="row__tag" class:tag--bad={r.status === 'blocked'}>
-                {r.status === 'blocked' ? t.blockedWord : t.cleanWord}
+              <span class="row__tag" class:tag--bad={isBad(r.verdict)} class:tag--unsure={r.verdict.kind === 'unchecked'}>
+                {word(r.verdict)}
               </span>
             </span>
-            {#if r.status === 'blocked' && r.org}
-              <span class="row__chain">{r.name} → {t.ownedBy(orgNames[r.org] ?? r.org, r.signal ?? '')}</span>
+            {#if r.verdict.kind === 'blocked'}
+              <span class="row__chain">{r.name} → {t.ownedBy(orgNames[r.verdict.org] ?? r.verdict.org, r.verdict.signal)}</span>
+            {:else if r.verdict.kind === 'requires'}
+              <span class="row__chain">{r.name} → {t.requires(r.verdict.via, orgNames[r.verdict.org] ?? r.verdict.org)}</span>
+            {:else if r.verdict.kind === 'unchecked'}
+              <span class="row__why">{r.verdict.depth === 'direct' ? t.uncheckedDirect : t.uncheckedNone}</span>
             {/if}
             <span class="row__license">{r.licenseState === 'pending' ? t.licensePending : (r.license ?? t.licenseNone)}</span>
           </li>
@@ -325,6 +371,8 @@
     background: var(--surface);
   }
   .row--blocked { border-inline-start-color: var(--danger-edge); background: var(--verdict-danger-bg); }
+  .row--unchecked { border-inline-start-color: var(--warn-edge); }
+  .row__why { font-size: var(--step--1); color: var(--ink-soft); }
   .row__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); }
   .row__name { font-family: var(--font-mono); font-weight: var(--weight-bold); color: var(--ink); overflow-wrap: anywhere; }
   .row__eco { font-size: var(--step--1); color: var(--ink-soft); }
@@ -335,6 +383,7 @@
     color: var(--ok-text);
   }
   .row__tag.tag--bad { color: var(--danger-text); }
+  .row__tag.tag--unsure { color: var(--warn-text); }
   .row__chain { font-family: var(--font-mono); font-size: var(--step--1); color: var(--ink-soft); overflow-wrap: anywhere; }
   .row__license { font-family: var(--font-mono); font-size: var(--step--1); color: var(--ink); }
 

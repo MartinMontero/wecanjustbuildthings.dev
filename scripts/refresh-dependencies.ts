@@ -4,6 +4,7 @@
  *
  *   npm run deps:refresh              refresh every tool
  *   npm run deps:refresh -- <slug>    refresh only these tools
+ *   npm run deps:refresh -- packages  refresh only the extra packages below
  *
  * Sources, in order: deps.dev (the full tree for npm, PyPI and crates.io), the
  * tool's own package registry, then the dependency files in its repository.
@@ -161,6 +162,22 @@ async function record(t: Tool): Promise<DependencyRecord> {
   return { package: t.name, depth: 'none', requires: [], why: 'no package or dependency file found for this project' };
 }
 
+/**
+ * Packages that are not in the catalog but that people paste into Check: the ones
+ * published by tools we removed, and common add-ons for reaching a model. Being
+ * listed here says nothing about them; the answer comes from what they require.
+ */
+const EXTRA_PACKAGES: Array<[Ecosystem, string]> = [
+  ...[
+    'agentscope', 'aider-chat', 'autogen-ext', 'babyagi', 'browser-use', 'camel-ai', 'cognee', 'composio', 'crewai', 'deepeval',
+    'gpt-engineer', 'gptme', 'graphiti-core', 'graphrag', 'guardrails-ai', 'haystack-ai', 'instructor', 'invariant-ai', 'khoj',
+    'langchain', 'langchain-anthropic', 'langchain-core', 'langchain-openai', 'litellm', 'llama-index', 'llama-index-llms-openai',
+    'llmling-agent', 'mem0ai', 'metagpt', 'openai-agents', 'opik', 'pipecat-ai', 'preloop', 'pydantic-ai', 'ra-aid', 'ragas',
+    'repoagent', 'self-operating-computer', 'vocode',
+  ].map((n): [Ecosystem, string] => ['py', n]),
+  ...['@ai-sdk/openai', '@langchain/core', '@langchain/openai', 'ai', 'langchain', 'llamaindex', 'mem0ai', 'promptfoo'].map((n): [Ecosystem, string] => ['js', n]),
+];
+
 async function main(): Promise<void> {
   const only = new Set(process.argv.slice(2));
   const { entries, errors } = collectDocEntries('src/content/docs/catalog');
@@ -172,13 +189,15 @@ async function main(): Promise<void> {
       name: String(e.frontmatter.dependency_name), ecosystem: e.frontmatter.ecosystem as Ecosystem,
       repo: String(e.frontmatter.repo_url ?? ''), exact: !!e.frontmatter.registry_url,
     }));
-  const old = existsSync(OUT) ? (JSON.parse(readFileSync(OUT, 'utf8')).tools as Record<string, DependencyRecord>) : {};
+  for (const [ecosystem, name] of EXTRA_PACKAGES) tools.push({ slug: `${ecosystem}:${name}`, name, ecosystem, repo: '', exact: true });
+  const saved = existsSync(OUT) ? (JSON.parse(readFileSync(OUT, 'utf8')) as { tools: Record<string, DependencyRecord>; packages?: Record<string, DependencyRecord> }) : { tools: {} };
+  const old: Record<string, DependencyRecord> = { ...saved.tools, ...saved.packages };
   const next: Record<string, DependencyRecord> = {};
   const failed: string[] = [];
   const queue = [...tools];
   await Promise.all(Array.from({ length: 24 }, async () => {
     for (let t = queue.shift(); t; t = queue.shift()) {
-      if (only.size > 0 && !only.has(t.slug)) {
+      if (only.size > 0 && !only.has(t.slug) && !(only.has('packages') && t.slug.includes(':'))) {
         if (old[t.slug]) next[t.slug] = old[t.slug]!;
         continue;
       }
@@ -191,10 +210,15 @@ async function main(): Promise<void> {
       }
     }
   }));
-  const lines = Object.keys(next).sort().map((k) => `    ${JSON.stringify(k)}: ${JSON.stringify(next[k])}`);
-  writeFileSync(OUT, `{\n  "generated": "${new Date().toISOString().slice(0, 10)}",\n  "tools": {\n${lines.join(',\n')}\n  }\n}\n`);
+  const block = (keep: (slug: string) => boolean) =>
+    Object.keys(next).filter(keep).sort().map((k) => `    ${JSON.stringify(k)}: ${JSON.stringify(next[k])}`).join(',\n');
+  const isPackage = (slug: string) => slug.includes(':');
+  writeFileSync(
+    OUT,
+    `{\n  "generated": "${new Date().toISOString().slice(0, 10)}",\n  "tools": {\n${block((k) => !isPackage(k))}\n  },\n  "packages": {\n${block(isPackage)}\n  }\n}\n`,
+  );
   const by = Object.values(next).reduce<Record<string, number>>((a, r) => ({ ...a, [r.depth]: (a[r.depth] ?? 0) + 1 }), {});
-  console.log(`wrote ${OUT}: ${lines.length} of ${tools.length} tools`, by);
+  console.log(`wrote ${OUT}: ${Object.keys(next).length} of ${tools.length} tools and packages`, by);
   if (failed.length > 0) {
     console.error(`could not refresh ${failed.length}:\n  ${failed.join('\n  ')}`);
     process.exit(1);

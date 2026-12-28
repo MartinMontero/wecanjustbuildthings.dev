@@ -26,14 +26,14 @@ excluidos. Cuando configures tu agente, usa un proveedor de modelos permitido
     Goose es un harness de agente de código abierto ahora administrado bajo la Linux
     Foundation. Instálalo y configúralo con un proveedor **permitido**:
 
-    ```sh
-    # Consulta https://block.github.io/goose/ para el instalador actual
-    curl -fsSL https://block.github.io/goose/install.sh | bash
+    ```sh wrap
+    # Consulta https://goose-docs.ai/ para el instalador actual
+    curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash
     goose configure   # choose Anthropic / OpenRouter / Ollama — not OpenAI or xAI
     ```
   </TabItem>
   <TabItem label="Claude Code">
-    ```sh
+    ```sh wrap
     npm install -g @anthropic-ai/claude-code
     claude            # in your project directory
     ```
@@ -62,7 +62,7 @@ Las [habilidades](/es/contribute/) se distribuyen como habilidades de Claude Cod
 Leen la política primero, se detienen y preguntan cuando falta información, y se niegan
 a hacer commit ante una violación de política.
 
-```sh
+```sh wrap
 # After the agent makes changes, the same gate CI runs:
 npm run enforce        # catalog + recipe checks
 npx tsx enforcement/cli.ts all --tree .   # scan this project's own tree
@@ -77,7 +77,7 @@ que esté en verde.
 Antes de desplegar, confirma que la app en ejecución no habla con ningún endpoint excluido. Las
 recetas describen una comprobación de observación de red de 5 minutos; el principio es simple:
 
-```sh
+```sh wrap
 # Watch outbound connections while exercising the app; none should hit
 # api.openai.com, api.x.ai, or graph.facebook.com
 ```

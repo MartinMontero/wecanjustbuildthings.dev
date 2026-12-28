@@ -593,6 +593,51 @@ const TESTS = [
     },
   },
   {
+    name: 'Check never calls a tool clean when it needs blocked code or was not checked',
+    async run(browser) {
+      const paste = async (page, text) => {
+        await page.locator('.checker .cb input').uncheck(); // no license lookups: nothing leaves the page
+        await page.locator('.checker textarea').fill(text);
+        await page.locator('.checker .run:not([disabled])').click();
+        await page.locator('.rows .row').first().waitFor();
+        return page.locator('.rows .row__tag').evaluateAll((els) => els.map((e) => e.textContent.trim()));
+      };
+      for (const [path, words] of [
+        ['/check/', ['blocked', 'needs blocked code', 'needs blocked code', 'not fully checked']],
+        ['/es/check/', ['bloqueada', 'necesita código bloqueado', 'necesita código bloqueado', 'sin revisar del todo']],
+        ['/ar/check/', ['محظور', 'يحتاج شيفرة محظورة', 'يحتاج شيفرة محظورة', 'لم يُفحص بالكامل']],
+      ]) {
+        await withPage(browser, {}, async (page) => {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          assert.deepEqual(await paste(page, 'openai py\ncrewai py\nlangchain-openai py\nmade-up-name-xyz js'), words, path);
+          await paste(page, 'made-up-name-xyz js');
+          assert.equal(await page.locator('.receipt--ok, [data-status="ok"]').count(), 0, `${path} an unknown name is not a pass`);
+        });
+      }
+      await withPage(browser, {}, async (page) => {
+        await page.route('**/check-index.json', (route) => route.abort());
+        await page.goto(`${BASE}/check/`, { waitUntil: 'load' });
+        assert.deepEqual(await paste(page, 'openai py\nzod js'), ['blocked', 'not fully checked']);
+        assert.match(await page.locator('.checker').innerText(), /only names were checked/);
+      });
+    },
+  },
+  {
+    name: 'The Goose install command is the current one',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        for (const lang of ['', '/es', '/ar']) {
+          for (const path of ['/start/quickstart/', '/guides/get-started-with-goose/']) {
+            await page.goto(`${BASE}${lang}${path}`, { waitUntil: 'load' });
+            const html = await page.locator('main').innerHTML();
+            assert.doesNotMatch(html, /block\.github\.io\/goose/, lang + path);
+            assert.match(await page.locator('main').innerText(), /aaif-goose\/goose\/releases\/download\/stable\/download_cli\.sh/, lang + path);
+          }
+        }
+      });
+    },
+  },
+  {
     name: 'A short need list always offers the whole catalog',
     async run(browser) {
       await withPage(browser, {}, async (page) => {
