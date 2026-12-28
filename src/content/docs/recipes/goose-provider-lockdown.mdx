@@ -29,9 +29,10 @@ sidebar:
 import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 
 Goose can work with many AI companies, and OpenAI, xAI and Meta are on its list. It
-has no setting that takes them off. So this recipe does two things: it sets Goose to a
+has no setting that takes them off. So this recipe does two main things: it sets Goose to a
 company we allow, and it blocks the other three on your computer. The first step is a
-choice, and a choice can be changed by accident or by a recipe you run. The second step is the lock.
+choice, and a choice can be changed by accident or by a recipe you run. The block is the lock,
+and step 3 stops a proxy from going around it.
 
 ## 1. Choose the provider
 
@@ -90,7 +91,41 @@ Everyone who uses this computer loses ChatGPT, and may not be able to sign in to
 services. To undo it, delete the lines.
 </Aside>
 
-## 3. Check that it worked
+## 3. Stop a proxy from going around the block
+
+Some computers, often at work or school, send their web traffic through another computer,
+called a proxy. The proxy looks up addresses itself, so it never sees your hosts file. This
+setting tells Goose not to use a proxy for the three companies, so the block applies to them.
+If you have no proxy, it changes nothing, so set it either way.
+
+If `NO_PROXY` or `no_proxy` already has a value, keep that value and add these names to the
+end, after a comma.
+
+<Tabs>
+  <TabItem label="macOS / Linux">
+    Add this line to `~/.zshrc` or `~/.bashrc`, then open a new terminal:
+
+    ```sh
+    export NO_PROXY="openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    ```
+
+    If you use Goose's desktop app on a Mac, also run this, then quit Goose and open it
+    again. Your Mac forgets it when it restarts, so run it again after each restart.
+
+    ```sh
+    launchctl setenv NO_PROXY "openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    ```
+  </TabItem>
+  <TabItem label="Windows">
+    Run this in PowerShell, then open a new window and restart Goose:
+
+    ```powershell
+    setx NO_PROXY "openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    ```
+  </TabItem>
+</Tabs>
+
+## 4. Check that it worked
 
 <Steps>
 
@@ -109,11 +144,21 @@ services. To undo it, delete the lines.
    It sends that company one short test message ("Say 'ok'"). Without `--check`, Goose
    does not show the provider.
 
-3. Start Goose with a blocked provider on purpose. It should fail:
+3. Start Goose with a blocked provider on purpose, using a made-up key. On macOS or Linux:
 
    ```sh
-   goose run --provider openai --text "hello"
+   OPENAI_API_KEY=test goose run --no-session --provider openai --model test --text "hello"
    ```
+
+   On Windows, in a PowerShell window you close afterwards:
+
+   ```powershell
+   $env:OPENAI_API_KEY='test'; goose run --no-session --provider openai --model test --text "hello"
+   ```
+
+   It should say that it could not connect to `api.openai.com`. If it says anything else,
+   such as that the key is wrong, OpenAI answered and has received this test message. The
+   block is not working: go back to steps 2 and 3.
 
 </Steps>
 
@@ -125,8 +170,12 @@ services. To undo it, delete the lines.
   list above.
 - **Extensions you add to Goose.** Each one can contact its own servers. Add only the
   ones you have checked.
-- **A test on a real computer.** We checked these steps against Goose's source code. We
-  have not yet run them ourselves, so do step 3 and trust what you see.
+- **A test on a real computer.** We checked these steps against Goose's source code. On
+  28 December 2026, on Windows with Goose 1.48.0, we also confirmed that a proxy goes around
+  the hosts file, and that Goose obeys `NO_PROXY`. We have not yet tested the two together,
+  or macOS or Linux, so do every check in step 4 and trust what you see.
+- **Software that redirects all your traffic**, such as some VPNs and company security tools.
+  The last check in step 4 shows whether yours gets around the block.
 - **New addresses.** We read Goose's source at commit
   [`250d77d`](https://github.com/aaif-goose/goose/tree/250d77def390b48065d22aa8841e1404361b69d8)
   on 28 December 2026. A later version may add others.

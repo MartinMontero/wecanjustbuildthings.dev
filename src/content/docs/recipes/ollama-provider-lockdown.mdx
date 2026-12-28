@@ -1,6 +1,6 @@
 ---
 title: Ollama, kept on your own computer
-description: Turn off Ollama's cloud features, then block Meta, OpenAI and xAI on your own computer so nothing you type can reach them through Ollama.
+description: Turn off Ollama's cloud features, block Meta, OpenAI and xAI on your own computer, then check that Ollama itself cannot reach them.
 entry_type: recipe
 recipe_type: configuration
 target_entry: Ollama
@@ -95,13 +95,60 @@ Everyone who uses this computer loses ChatGPT, and may not be able to sign in to
 services. To undo it, delete the lines.
 </Aside>
 
-## 3. Leave the banned tools out of `ollama launch`
+## 3. Stop a proxy from going around the block
+
+Some computers, often at work or school, send their web traffic through another computer,
+called a proxy. The proxy looks up addresses itself, so it never sees your hosts file. This
+setting tells Ollama not to use a proxy for the three companies, so the block applies to them.
+If you have no proxy, it changes nothing, so set it either way.
+
+If `NO_PROXY` or `no_proxy` already has a value, keep that value and add these names to the
+end, after a comma.
+
+<Tabs>
+  <TabItem label="macOS">
+    ```sh
+    launchctl setenv NO_PROXY "openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    ```
+
+    Then quit Ollama and open it again. Your Mac forgets this when it restarts, so run it
+    again after each restart, before you open Ollama.
+  </TabItem>
+  <TabItem label="Windows">
+    ```powershell
+    setx NO_PROXY "openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    ```
+
+    Then quit Ollama and open it again from the Start menu.
+  </TabItem>
+  <TabItem label="Linux">
+    Run `sudo systemctl edit ollama.service` again and add this line under the one from step 1:
+
+    ```ini
+    Environment="NO_PROXY=openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    ```
+
+    Then restart Ollama as in step 1.
+  </TabItem>
+</Tabs>
+
+If you start Ollama yourself by typing `ollama serve`, set `NO_PROXY` in that terminal first.
+
+## 4. Leave the banned tools out of `ollama launch`
 
 `ollama launch` installs and starts other companies' coding tools. Don't use it with
 `codex` or `chatgpt`, which are OpenAI's, or `muse`, which is Meta's. The other tools it
 offers have their own settings and can contact their own servers, so check each one first.
 
-## 4. Check that it worked
+If you already connected ChatGPT this way, undo it:
+
+```sh
+ollama launch chatgpt --restore
+```
+
+## 5. Check that it worked
+
+On Windows, type `curl.exe` where these say `curl`. Do the checks in order.
 
 <Steps>
 
@@ -126,6 +173,18 @@ offers have their own settings and can contact their own servers, so check each 
    curl https://chatgpt.com
    ```
 
+4. Check Ollama itself, because it can have different settings from your terminal. These
+   two ask it to contact OpenAI and ChatGPT:
+
+   ```sh
+   curl http://localhost:11434/api/codex/v1/models -H "Authorization: Bearer test"
+   curl http://localhost:11434/api/codex/v1/models -H "Authorization: Bearer test" -H "ChatGPT-Account-ID: test"
+   ```
+
+   Both answers should be an error that includes `0.0.0.0`. Any other answer means the
+   block is not working for Ollama: go back to steps 2 and 3. In that case OpenAI has
+   received the word "test" and your internet address, but nothing you have written.
+
 </Steps>
 
 ## What this does not cover
@@ -136,9 +195,12 @@ offers have their own settings and can contact their own servers, so check each 
 - **Ollama's own servers.** Ollama still contacts `ollama.com` to download models and check
   for updates.
 - **Apps you connect to Ollama.** Each one can contact its own servers.
-- **What we tested.** On 28 December 2026 we ran step 1 and the first two checks on Windows
-  with Ollama 0.40.16, using both the file and the `OLLAMA_NO_CLOUD` setting. We have not yet
-  tested the address block, macOS or Linux.
+- **What we tested.** On 28 December 2026, on Windows with Ollama 0.40.16, we ran step 1 and
+  the first two checks. We also confirmed that a proxy goes around the hosts file, and that
+  Ollama obeys `NO_PROXY`. We have not yet tested the hosts file and `NO_PROXY` together, or
+  macOS or Linux, so do every check in step 5 and trust what you see.
+- **Software that redirects all your traffic**, such as some VPNs and company security tools.
+  Check 4 shows whether yours gets around the block.
 - **New addresses.** We read Ollama's source at commit
   [`6f1fe30`](https://github.com/ollama/ollama/tree/6f1fe30200629b1fe58bd3307e698ba2cfef65da)
   on 28 December 2026. A later version may add others.

@@ -67,6 +67,8 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   OpenAI and xAI on the builder's own computer. Every recipe must now forbid Meta as well.
 - A lockdown recipe for Ollama: turn its cloud features off, and block the addresses it can use to
   pass messages to OpenAI.
+- Both lockdown recipes now stop a web proxy from going around the address block, and check the
+  tool itself, not only the terminal.
 - Go modules are blocked for every GitHub account on the blocklist, not a separate shorter list.
 - React, React Native and Metro keep their "made by Meta" label when the Catalog is rebuilt, even
   though their code moved to another GitHub account.

@@ -12,6 +12,9 @@ const ctx = {
 };
 const recipes = collectDocEntries('src/content/docs/recipes').entries.filter((e) => e.file.includes('-lockdown'));
 
+/** Windows checkouts can end lines with CRLF. */
+const pageText = (raw: string) => raw.replaceAll('\r\n', '\n');
+
 test('Goose and Ollama each have a recipe', () => {
   assert.deepEqual(recipes.map((r) => r.frontmatter.target_entry_slug).sort(), ['goose', 'ollama']);
 });
@@ -50,10 +53,20 @@ for (const recipe of recipes) {
     assert.ok(recipe);
     const steps = recipe.frontmatter.verification_steps as Array<{ blocked_hosts?: string[] }>;
     const known = ctx.signals.flatMap((s) => s.endpoints);
+    const page = pageText(readFileSync(recipe.file, 'utf8'));
     for (const host of steps.flatMap((s) => s.blocked_hosts ?? [])) {
-      assert.ok(readFileSync(recipe.file, 'utf8').includes(`0.0.0.0 ${host}\n`), `${host} is in the lines to paste`);
+      assert.ok(page.includes(`0.0.0.0 ${host}\n`), `${host} is in the lines to paste`);
       assert.ok(known.some((k) => k === host || k.startsWith(`${host}/`)), host);
     }
+  });
+
+  test(`${name}: a proxy cannot carry a blocked address around the hosts file`, () => {
+    const page = pageText(readFileSync(recipe.file, 'utf8'));
+    const hosts = (recipe.frontmatter.verification_steps as Array<{ blocked_hosts?: string[] }>).flatMap((s) => s.blocked_hosts ?? []);
+    const lists = [...page.matchAll(/NO_PROXY[= ]"?([a-z.,]+)"?/g)].map((m) => m[1]!.split(','));
+    assert.ok(lists.length >= 3, 'one setting each for macOS, Windows and Linux');
+    // Go and Rust programs both take "openai.com" to mean that name and everything under it.
+    for (const list of lists) for (const host of hosts) assert.ok(list.some((d) => host === d || host.endsWith(`.${d}`)), `${host} is not covered by ${list}`);
   });
 }
 
@@ -63,4 +76,8 @@ test('the Ollama recipe turns the cloud off and rules out the launchers for bann
   // Every name Ollama gives its launchers for OpenAI's and Meta's own tools, at 6f1fe30.
   const launch = guards.find((g) => g.setting_path === 'ollama launch')!.must_not_be_one_of;
   for (const tool of ['codex', 'chatgpt', 'codex-app', 'codex-desktop', 'codex-gui', 'muse', 'muse-code']) assert.ok(launch.includes(tool), tool);
+});
+
+test('a Windows checkout reads the same as any other', () => {
+  assert.equal(pageText('0.0.0.0 chatgpt.com\r\n'), '0.0.0.0 chatgpt.com\n');
 });
