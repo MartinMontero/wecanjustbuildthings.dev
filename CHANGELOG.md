@@ -26,7 +26,8 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - Dependency files that point to another file, or cannot be read, no longer count as fully read.
 - Check reads `openai==1.0` and npm nicknames for blocked packages, which it used to miss.
 - A lockdown recipe must forbid all three companies in every setting, not only between them.
-- Rebuilding the Catalog no longer overwrites pages written by hand, such as `rsky`.
+- Rebuilding the Catalog no longer overwrites pages written by hand, such as `rsky`. That holds when it
+  builds into another folder, and whatever the capitals in the file name.
 - The Goose install command, which led to a missing page, in all three languages.
 - Long commands in the Quickstart and the Goose guide wrap, so nobody has to scroll sideways.
 - The project's own instructions describe the audience as builders who direct AI agents,

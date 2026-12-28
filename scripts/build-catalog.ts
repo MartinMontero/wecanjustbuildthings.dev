@@ -21,7 +21,7 @@ import { getCached } from './lib/http.ts';
 import { uniqueSlug } from './slugify.ts';
 import { loadExcludedOrgs } from '../enforcement/config.ts';
 import { matchDependency, matchGitHubOwner } from '../enforcement/matcher.ts';
-import { GENERATED_LINE, handwrittenPages, isHandwritten } from './lib/handwritten.ts';
+import { GENERATED_LINE, assertGenerated, handwrittenPages, isHandwritten } from './lib/handwritten.ts';
 import { lockdownNote, policyClaim } from './lib/policy-claim.ts';
 import { originOf } from './lib/origin.ts';
 import { isRemoved } from './lib/removed.ts';
@@ -192,7 +192,7 @@ function loadSeed(): SeedRow[] {
  *  the curated seed augments the audit rather than producing duplicate slugs. */
 function dedupeMerge(rows: SeedRow[]): SeedRow[] {
   const map = new Map<string, SeedRow>();
-  const handwritten = handwrittenPages(CATALOG_DIR);
+  const handwritten = handwrittenPages(CATALOG_DIR, OUT_DIR);
   for (const r of rows) {
     if (isRemoved(r)) continue; // taken out on purpose; see scripts/lib/removed.ts
     if (isHandwritten(r, handwritten)) continue; // a person wrote this page; keep it
@@ -584,6 +584,7 @@ ${GENERATED_LINE}${originAdvisory ? ' (see the origin advisory above)' : policyC
 
   mkdirSync(OUT_DIR, { recursive: true });
   const outPath = join(OUT_DIR, `${slug}.mdx`);
+  assertGenerated(outPath);
   // Only write when something other than the datestamp changed, so regens stay
   // reviewable (the existing file keeps its prior verified_at when unchanged).
   if (!(existsSync(outPath) && stripVolatile(readFileSync(outPath, 'utf8')) === stripVolatile(body))) {
@@ -596,11 +597,11 @@ async function main(): Promise<void> {
   const spdxIds = await loadSpdxIds();
   const rows = loadRows().slice(0, LIMIT);
   // Reserve the pages people wrote, so a package that shares a name gets another address.
-  const used = new Set<string>(handwrittenPages(CATALOG_DIR).keys());
+  const used = new Set<string>(handwrittenPages(CATALOG_DIR, OUT_DIR).keys());
   // In --add mode, also reserve every existing catalog slug so a new entry can
   // never silently overwrite one already on disk.
   if (flag('add') && existsSync(OUT_DIR)) {
-    for (const f of readdirSync(OUT_DIR)) if (f.endsWith('.mdx')) used.add(f.replace(/\.mdx$/, ''));
+    for (const f of readdirSync(OUT_DIR)) if (/\.mdx$/i.test(f)) used.add(f.replace(/\.mdx$/i, '').toLowerCase());
   }
   const built: BuiltEntry[] = [];
 
