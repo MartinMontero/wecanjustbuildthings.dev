@@ -99,7 +99,7 @@ test('receiptLine tolerates a missing license on a pinned commit', () => {
 interface CatItem { name: string; category: string; protocols: string[]; verification: string; advisory: string | null; kind: string; }
 function loadEntry(file: string): CatItem {
   const path = fileURLToPath(new URL(`../content/docs/catalog/${file}`, import.meta.url));
-  const m = readFileSync(path, 'utf8').match(/^---\n([\s\S]*?)\n---/);
+  const m = readFileSync(path, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
   assert.ok(m, `${file} must have YAML frontmatter`);
   const fm = yaml.load(m![1]) as Record<string, unknown>;
   // Mirrors the field mapping in src/pages/catalog.json.ts exactly.

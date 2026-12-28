@@ -12,7 +12,7 @@ const lang = langOf(Astro.url.pathname);
 const current = sectionOf(Astro.url.pathname);
 
 const L: Record<Lang, Record<Section | 'label', string>> = {
-  en: { label: 'Main menu', start: 'Start', learn: 'Learn', catalog: 'Catalog', check: 'Check', build: 'Build' },
+  en: { label: 'Main menu', start: 'Home', learn: 'Learn', catalog: 'Catalog', check: 'Check', build: 'Build' },
   es: { label: 'Menú principal', start: 'Inicio', learn: 'Aprender', catalog: 'Catálogo', check: 'Verificar', build: 'Construir' },
   ar: { label: 'القائمة الرئيسية', start: 'الرئيسية', learn: 'تعلّم', catalog: 'الكتالوج', check: 'افحص', build: 'ابنِ' },
 };

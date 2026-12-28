@@ -358,6 +358,7 @@ const TESTS = [
       await withPage(browser, {}, async (page) => {
         await seedSession(page);
         await page.goto(`${BASE}/build/`, { waitUntil: 'load' });
+        await railReady(page);
         assert.equal(await page.locator('#start-fresh').count(), 0, 'saved work skips the first choice');
         await railTo(page, 2);
         await page.reload({ waitUntil: 'load' });
@@ -369,6 +370,27 @@ const TESTS = [
         assert.equal(await onStep(page), 2);
         await railTo(page, 1);
         assert.equal(await page.locator('#studio-problem').inputValue(), 'Tenants need to report repairs safely');
+      });
+    },
+  },
+  {
+    name: 'A returning builder never sees the first choice flash by',
+    planImport: true,
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        // Hold back the page's scripts, as a slow connection does.
+        await page.route('**/_astro/*.js', async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
+        await seedSession(page);
+        await page.goto(`${BASE}/build/`, { waitUntil: 'commit' });
+        await page.locator('#start-fresh').waitFor({ state: 'attached' });
+        assert.equal(await page.locator('#start-fresh').isVisible(), false, 'saved work: the first choice stays hidden');
+        await page.locator('#studio-problem').waitFor({ timeout: 20000 });
+      });
+      // A first visit shows the choices at once.
+      await withPage(browser, {}, async (page) => {
+        await page.route('**/_astro/*.js', async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
+        await page.goto(`${BASE}/build/`, { waitUntil: 'commit' });
+        await page.locator('#start-fresh').waitFor({ timeout: 1200 });
       });
     },
   },
@@ -572,6 +594,8 @@ const TESTS = [
       await withPage(browser, {}, async (page) => {
         await seedSession(page);
         await openPlan(page);
+        // Build tidies the saved project once it has loaded, so read it after that.
+        await page.waitForFunction((k) => Array.isArray(JSON.parse(localStorage.getItem(k)).skills), SESSION_KEY);
         const before = await readSession(page);
         const words = (s) => JSON.stringify([s.intent, s.adjustments, s.skills, s.plan ?? null]);
         // Twice, as a double-click would: pressing again is not an answer.
@@ -779,11 +803,17 @@ const TESTS = [
   {
     name: 'Header controls fit at every rail breakpoint',
     async run(browser) {
-      for (const width of [600, 640, 800, 895, 896]) {
+      // The preview has no API, so answer as production does. The account control
+      // takes header room, and only shows once the site has an answer.
+      const who = { out: { authenticated: false }, in: { authenticated: true, user: { displayName: 'A fairly long display name, as people have' } } };
+      for (const width of [600, 640, 800, 959, 960, 1024, 1055, 1056]) for (const state of ['out', 'in']) {
         await withPage(browser, { viewport: { width, height: 900 } }, async (page) => {
+          await page.route('**/api/auth/session', (r) => r.fulfill({ json: who[state] }));
+          await page.route('**/api/auth/bluesky/status', (r) => r.fulfill({ json: { configured: true } }));
           for (const path of ['/start/', '/ar/start/']) {
             await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
-            const at = `${path} at ${width}px`;
+            await page.locator(`[data-acct] [data-${state}]:visible`).first().waitFor();
+            const at = `${path} at ${width}px, signed ${state}`;
             const headerControls = page.locator('header.header a:visible, header.header button:visible, header.header select:visible');
             for (const control of await headerControls.all()) {
               const box = await control.boundingBox();
@@ -791,7 +821,7 @@ const TESTS = [
             }
             const headerLang = page.locator('header.header starlight-lang-select select');
             const footerLang = page.locator('.wcb-footer starlight-lang-select select');
-            if (width < 896) assert.ok(await footerLang.isVisible(), `${at}: language control remains available in the footer`);
+            if (width < 960) assert.ok(await footerLang.isVisible(), `${at}: language control remains available in the footer`);
             else assert.ok(await headerLang.isVisible(), `${at}: desktop language control is visible`);
           }
         });
@@ -954,6 +984,15 @@ const TESTS = [
           const html = await page.content();
           assert.doesNotMatch(html, /fabricat|fabricaci|تصنيع/i, path);
           if (path === '/') assert.match(html, /Open-source agentic development/);
+          assert.doesNotMatch(html, /computer science|CS degree|título en informática|علوم\s+الحاسوب/i, `${path}: people direct the work, they are not missing a degree`);
+        }
+        await page.goto(`${BASE}/`, { waitUntil: 'load' });
+        const top = await page.locator('.hero').innerText();
+        assert.match(top, /accountable to the people who depend on them/);
+        assert.match(top, /You are the architect/);
+        for (const [path, word] of [['/', 'Home'], ['/es/', 'Inicio'], ['/ar/', 'الرئيسية']]) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          assert.equal((await page.locator('a.wcb-nav__link').first().innerText()).trim(), word);
         }
       });
     },

@@ -38,10 +38,15 @@
     }
   }
   /* Starlight's desktop header starts at 50rem, but the rail leaves it 6rem
-     less room. Keep using the footer controls until the header has the width
-     its desktop grid expects; Footer.astro uses the matching 56rem breakpoint. */
-  @media (min-width: 50rem) and (max-width: 55.99rem) {
+     less room, and the account control needs some too. Keep using the footer
+     controls until everything fits in every language; Footer.astro uses the
+     matching 60rem breakpoint. */
+  @media (min-width: 50rem) and (max-width: 59.99rem) {
     header.header .right-group { display: none; }
+  }
+  /* A signed-in name joins the header only when there is room for it. */
+  @media (max-width: 65.99rem) {
+    header.header .wcb-acct__who { display: none; }
   }
   @media (max-width: 37.49em) {
     body { padding-block-end: var(--bar-size); }

@@ -8,7 +8,8 @@ import { validate, consumerLimits } from '../../../spec/handoff/scripts/validato
 
 // The contract in spec/handoff/ is the canonical copy until it moves to MartinMontero/wecan-handoff.
 const spec = (p: string) => fileURLToPath(new URL(`../../../spec/handoff/${p}`, import.meta.url));
-const read = (p: string) => readFileSync(spec(p), 'utf8');
+// Git on Windows can check files out with CRLF; the contract is written with LF.
+const read = (p: string) => readFileSync(spec(p), 'utf8').replaceAll('\r\n', '\n');
 const schemaText = read('schema/aiw.handoff-1.0.schema.json');
 const schema = JSON.parse(schemaText) as object;
 const index = JSON.parse(read('fixtures/index.json')) as { fixtures: { file: string; valid: boolean }[] };
