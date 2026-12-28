@@ -23,6 +23,12 @@ export const REMOVED: RemovedEntry[] = [
     reason: "A Rust wrapper that bundles Zstandard, Meta's own compression library (github.com/meta/zstd).",
     removed: '2026-12-28',
   },
+  {
+    name: 'zstandard',
+    ecosystem: 'py',
+    reason: "A Python wrapper that bundles Zstandard, Meta's own compression library (github.com/meta/zstd).",
+    removed: '2026-12-28',
+  },
   // Each of these requires OpenAI's own `openai` package (checked on PyPI, 2026-12-28).
   ...[
     'agentscope',
