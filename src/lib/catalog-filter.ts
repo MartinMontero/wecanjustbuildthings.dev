@@ -77,3 +77,43 @@ export function facetCounts<T extends FilterableItem>(
   }
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
+
+/** False when the description is empty or only repeats the name and category
+ *  ("node-fetch — Misc & Everything Else (js)."), as entries nobody has described do. */
+export function hasDescription(it: { category: string; ecosystem: string; desc: string }): boolean {
+  const desc = it.desc.trim();
+  return desc !== '' && !desc.endsWith(`— ${it.category} (${it.ecosystem}).`);
+}
+
+/** What the visitor is looking at. Kept in the page address, so Back and shared links return to it. */
+export interface CatalogView {
+  need: string | null;
+  text: string;
+  sort: SortMode;
+  facets: { [K in FacetDim]: Set<string> };
+}
+
+const PARAMS: [FacetDim, string][] = [
+  ['kind', 'type'], ['protocol', 'network'], ['ecosystem', 'language'], ['category', 'category'], ['verification', 'checked'],
+];
+
+export function readView(search: string): CatalogView {
+  const p = new URLSearchParams(search);
+  return {
+    need: p.get('need'),
+    text: p.get('q') ?? '',
+    sort: p.get('sort') === 'name' ? 'name' : 'uses',
+    facets: Object.fromEntries(PARAMS.map(([dim, key]) => [dim, new Set(p.getAll(key))])) as CatalogView['facets'],
+  };
+}
+
+/** The address for a view: "" when nothing is chosen, else "?need=storage&q=sql". */
+export function writeView(v: CatalogView): string {
+  const p = new URLSearchParams();
+  if (v.need) p.set('need', v.need);
+  if (v.text.trim()) p.set('q', v.text);
+  if (v.sort !== 'uses') p.set('sort', v.sort);
+  for (const [dim, key] of PARAMS) for (const value of v.facets[dim]) p.append(key, value);
+  const s = p.toString();
+  return s ? `?${s}` : '';
+}

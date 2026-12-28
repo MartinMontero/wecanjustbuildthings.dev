@@ -7,6 +7,7 @@
   import { detectSignals, pickQuestions, reflect, reflectFromResponse, type ConstraintId } from '../lib/mentor-engine.ts';
   import { chemistry, partnersOf } from '../lib/chemistry.ts';
   import { eligibleForStack, advisoryRank, autoPickable, pinnedDependencies, receiptLine, hasVerifiedReceipt, uniqueNames, resolveSeed } from '../lib/studio-stack.ts';
+  import { NEED_CATEGORY } from '../lib/catalog-needs.ts';
   import { slugifySkill, skillToMd, type DraftSkill } from '../lib/skill-doc.ts';
   import { mentorPersonaSkill } from '../lib/mentor-persona.ts';
   import { buildGooseRecipe, recipeToYaml, skillToSubRecipe, skillSubRecipePath, type ExtensionAllowlist } from '../lib/goose-recipe.ts';
@@ -232,12 +233,12 @@
   const CAP_DEFS: CapDef[] = [
     { id: 'connect', protoOnly: true,
       names: (p) => [...(p.has('atproto') ? ['@atproto/api', '@atcute/client'] : [])] },
-    { id: 'app', always: true, names: () => ['@sveltejs/kit', 'astro', 'vue', 'solid-js', 'svelte', 'react', 'next'], category: 'Frameworks & Libraries' },
-    { id: 'identity', detect: /\b(log ?in|login|sign[- ]?in|account|identit|profile|member|auth|\bkey)/i, category: 'Auth Identity & Keys' },
-    { id: 'privacy', detect: /\b(privat|anonym|secure|encrypt|confidential|protect|sensitive|expos|surveil)/i, category: 'Security & Privacy' },
-    { id: 'storage', detect: /\b(store|saved?|database|record|archive|document|history|track|list|directory|inventory)\b/i, category: 'Databases & Storage' },
-    { id: 'payments', detect: /\b(pay|paid|tip|donat|fund|wallet|money|invoice|sats|bitcoin|lightning|support)\b/i, category: 'Bitcoin & Lightning' },
-    { id: 'hosting', detect: /\b(server|back ?end|backend|relay|host|deploy|\bapi\b|self-host|infrastructure)\b/i, category: 'Hosting Infra & Deploy' },
+    { id: 'app', always: true, names: () => ['@sveltejs/kit', 'astro', 'vue', 'solid-js', 'svelte', 'react', 'next'], category: NEED_CATEGORY.app },
+    { id: 'identity', detect: /\b(log ?in|login|sign[- ]?in|account|identit|profile|member|auth|\bkey)/i, category: NEED_CATEGORY.identity },
+    { id: 'privacy', detect: /\b(privat|anonym|secure|encrypt|confidential|protect|sensitive|expos|surveil)/i, category: NEED_CATEGORY.privacy },
+    { id: 'storage', detect: /\b(store|saved?|database|record|archive|document|history|track|list|directory|inventory)\b/i, category: NEED_CATEGORY.storage },
+    { id: 'payments', detect: /\b(pay|paid|tip|donat|fund|wallet|money|invoice|sats|bitcoin|lightning|support)\b/i, category: NEED_CATEGORY.payments },
+    { id: 'hosting', detect: /\b(server|back ?end|backend|relay|host|deploy|\bapi\b|self-host|infrastructure)\b/i, category: NEED_CATEGORY.hosting },
   ];
 
   function protoMatch(it: Item): number { let n = 0; for (const p of protocols) if (it.protocols.includes(p)) n += 1; return n; }

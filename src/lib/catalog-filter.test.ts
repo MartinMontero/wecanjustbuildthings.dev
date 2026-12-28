@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { catalogMatches, compareItems, facetCounts, type CatalogQuery, type FilterableItem } from './catalog-filter.ts';
+import { catalogMatches, compareItems, facetCounts, type CatalogQuery, type FilterableItem, readView, writeView } from './catalog-filter.ts';
 
 function item(p: Partial<FilterableItem>): FilterableItem {
   const base: FilterableItem = {
@@ -66,4 +66,14 @@ test('facetCounts for a dimension ignores that dimension’s own active selectio
   const q = withFacets({ kind: new Set(['tool']) });
   // Even with 'tool' selected, the kind facet still shows the dataset option (skip='kind').
   assert.deepEqual(facetCounts(items, q, 'kind', (it) => [it.kind]), [['tool', 2], ['dataset', 1]]);
+});
+
+test('the page address keeps the need, search, filters and order', () => {
+  const view = { need: 'storage', text: 'sql & more', sort: 'name' as const, facets: { kind: new Set(['tool']), protocol: new Set<string>(), ecosystem: new Set(['js', 'rust']), category: new Set(['Databases & Storage']), verification: new Set(['verified']) } };
+  assert.deepEqual(readView(writeView(view)), view);
+  const blank = readView('');
+  assert.deepEqual([blank.need, blank.text, blank.sort, blank.facets.kind.size], [null, '', 'uses', 0]);
+  assert.equal(writeView(blank), '');
+  assert.equal(readView('?need=storage&q=sql').need, 'storage');
+  assert.equal(readView('?sort=drop').sort, 'uses');
 });
