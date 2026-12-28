@@ -1,16 +1,30 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { loadExcludedOrgs } from '../enforcement/config.ts';
 import { loadRows } from './build-catalog.ts';
+import type { Ecosystem } from '../enforcement/types.ts';
 import { originOf } from './lib/origin.ts';
 import { REMOVED, isRemoved } from './lib/removed.ts';
+import { baseSlug } from './slugify.ts';
 
 test('a removed tool cannot be brought back by the import', () => {
   assert.equal(isRemoved({ name: 'rocksdb', ecosystem: 'rust' }), true);
   assert.equal(isRemoved({ name: 'ZSTD', ecosystem: 'rust' }), true);
   assert.equal(isRemoved({ name: 'rocksdb', ecosystem: 'go' }), false, 'another package with the same name is judged on its own');
   assert.equal(isRemoved({ name: 'serde', ecosystem: 'rust' }), false);
+});
+
+test('the 16 tools that require OpenAI code are gone and stay gone', () => {
+  const gone = 'agentscope agentverse babyagi camel-ai cognee composio crewai deepeval gpt-engineer gptme khoj metagpt opik preloop ragas vocode'.split(' ');
+  for (const name of gone) assert.ok(REMOVED.some((r) => r.name === name), name);
+});
+
+test('a removed tool is recognised by the display name an import would use', () => {
+  assert.ok(isRemoved({ name: 'Browser Use', ecosystem: 'py' }));
+  assert.ok(isRemoved({ name: 'CAMEL-AI', ecosystem: 'py' }));
+  for (const r of REMOVED) assert.ok(isRemoved(r), r.name);
+  assert.equal(REMOVED.filter((r) => r.reason.includes('OpenAI')).length, 39);
 });
 
 test('a full rebuild leaves removed tools out, although its source list still names them', () => {
@@ -23,6 +37,10 @@ test('a full rebuild leaves removed tools out, although its source list still na
 
 test('Python zstandard bundles the same Meta code as Rust zstd', () => {
   assert.equal(isRemoved({ name: 'zstandard', ecosystem: 'py' }), true);
+});
+
+test('Quivr stays out while it pulls in code Meta made', () => {
+  assert.equal(isRemoved({ name: 'Quivr', ecosystem: 'py' }), true);
 });
 
 test('a library Meta made keeps its label when its repository moves to another account', () => {
@@ -42,8 +60,13 @@ test('a library Meta made keeps its label when its repository moves to another a
 
 test('every removed tool has a reason, and no page', () => {
   assert.ok(REMOVED.length >= 2);
+  // Page addresses, not display names: "GPT Pilot" lives at gpt-pilot.mdx.
+  assert.equal(baseSlug('GPT Pilot', 'py'), 'gpt-pilot');
+  assert.equal(baseSlug('GitHub Agentic Workflows (gh-aw)', 'go'), 'github-agentic-workflows-gh-aw');
+  const pages = new Set(readdirSync('src/content/docs/catalog'));
   for (const r of REMOVED) {
     assert.ok(r.reason.length > 20, r.name);
-    assert.equal(existsSync(`src/content/docs/catalog/${r.name}.mdx`), false, `${r.name} still has a page`);
+    const page = `${baseSlug(r.name, r.ecosystem as Ecosystem)}.mdx`;
+    assert.equal(pages.has(page), false, `${r.name} still has a page: ${page}`);
   }
 });

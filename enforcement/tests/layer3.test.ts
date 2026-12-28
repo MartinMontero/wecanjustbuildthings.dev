@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadProviderSignals } from '../config.ts';
+import { loadExcludedOrgs, loadProviderSignals } from '../config.ts';
 import { compileSignals, scanText, runLayer3OnTree } from '../layer3-provider-strings/scanner.ts';
 
 const signals = loadProviderSignals();
@@ -42,6 +42,10 @@ test('detects the addresses Meta and OpenAI use to collect data from a page or a
     ['https://api.llama.com/v1/chat', 'meta'],
     ['https://llama.developer.meta.com/x', 'meta'],
     ['https://chatgpt.com/backend-api/codex', 'openai'],
+    ['https://api.x.com/2/tweets', 'xai'],
+    ['https://api.twitter.com/2/tweets', 'xai'],
+    ['https://platform.twitter.com/widgets.js', 'xai'], // embedded posts and buttons
+    ['https://static.ads-twitter.com/uwt.js', 'xai'], // the X ad pixel
   ];
   for (const [url, org] of cases) {
     const found = scanText(`load("${url}");\n`, 'a.ts', compiled);
@@ -49,11 +53,60 @@ test('detects the addresses Meta and OpenAI use to collect data from a page or a
   }
   // An ordinary link to a page is not a data-collecting address.
   assert.equal(scanText('href="https://www.facebook.com/groups/tenants"\n', 'a.ts', compiled).length, 0);
+  assert.equal(scanText('href="https://x.com/someone"\n', 'a.ts', compiled).length, 0);
+  assert.equal(scanText('fetch("https://api.x.community/v1")\n', 'a.ts', compiled).length, 0);
 });
 
 test('detects Meta business SDK import', () => {
   const py = scanText(`from facebook_business.api import FacebookAdsApi\n`, 'a.py', compiled);
   assert.ok(py.some((f) => f.org_key === 'meta' && f.signal_kind === 'import'));
+});
+
+test('every JavaScript package on the blocklist is caught however it is imported', () => {
+  for (const org of loadExcludedOrgs()) {
+    for (const name of [...org.npm_packages, ...org.npm_scopes.map((s) => `${s}/some-package`)]) {
+      const forms = [
+        `import { Client } from '${name}';`, `import "${name}";`, `export * from "${name}";`,
+        `const c = require('${name}');`, `const c = await import("${name}");`, `import x from '${name}/sub/path';`,
+      ];
+      for (const line of forms) {
+        assert.ok(scanText(line, 'a.ts', compiled).some((f) => f.org_key === org.key && f.signal_kind === 'import'), line);
+      }
+    }
+  }
+  for (const line of ["import x from 'openai-compatible-thing';", "import x from '@xstate/react';", "import x from 'react';", "import x from 'twitter-api-v2';"]) {
+    assert.deepEqual(scanText(line, 'a.ts', compiled), [], line);
+  }
+});
+
+test("X's own packages are caught in Python, Ruby, Kotlin and Go", () => {
+  const lines = [
+    'from xdk import Client', 'import xdk', 'from twitter_ads.client import Client', 'import xai_sdk',
+    "require 'twitter-ads'", 'require "twitter-text"', "require 'xdk'",
+    'import com.twitter.twittertext.Extractor', 'import com.x.sdk.Client', '\t"github.com/twitter/x/y"', 'import "github.com/xdevplatform/xdk-go"',
+  ];
+  for (const line of lines) {
+    assert.ok(scanText(line, 'a', compiled).some((f) => f.org_key === 'xai' && f.signal_kind === 'import'), line);
+  }
+  assert.deepEqual(scanText('import com.xebia.Tool', 'a.kt', compiled), []);
+});
+
+test('a page or template with a tracker in it is scanned, and so is a .env file', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'enforce-'));
+  try {
+    const embed = '<script async src="https://platform.twitter.com/widgets.js"></script>\n';
+    const names = ['index.html', 'old.HTM', 'Page.astro', 'Card.svelte', 'App.vue', 'mail.hbs', 'view.ejs', 'base.njk', 'show.erb', 'base.j2', 'list.liquid', 'home.twig'];
+    for (const name of names) writeFileSync(join(dir, name), embed);
+    writeFileSync(join(dir, '.env'), 'XAI_API_KEY=x\n');
+    writeFileSync(join(dir, '.env.local'), 'XAI_API_KEY=x\n');
+    writeFileSync(join(dir, 'README.md'), embed);
+    const report = runLayer3OnTree(dir, signals);
+    const found = new Set(report.findings.map((f) => f.file.replace(/^.*[\\/]/, '')));
+    assert.deepEqual([...found].sort(), [...names, '.env', '.env.local'].sort());
+    assert.equal(report.scanned, names.length + 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('clean code produces no findings', () => {

@@ -12,7 +12,7 @@ to**, any of:
 
 - **Meta** (Facebook, Instagram, WhatsApp, Threads, Reality Labs, Oculus)
 - **OpenAI**
-- **xAI** (Grok)
+- **xAI** (Grok) and **X** (formerly Twitter)
 
 The machine-readable list is `enforcement/excluded-organizations.yaml`, with
 per-ecosystem signals. The data-flow signals are

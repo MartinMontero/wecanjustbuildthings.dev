@@ -6,12 +6,22 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 ## 2026-12-28
 
 ### Changed
+- The Learn pages no longer recommend Aider, which requires OpenAI's code library.
 - The project's own instructions describe the audience as builders who direct AI agents,
   whatever their background.
 
 ### Removed
 - `rocksdb`, `zstd` and `zstandard`. All three are wrappers around code made by Meta, and their
   pages wrongly said they had no Meta-owned part. A rebuild of the Catalog can no longer bring them back.
+- 16 AI tools that require OpenAI's own code library: AgentScope, AgentVerse, BabyAGI, CAMEL-AI,
+  Cognee, Composio, CrewAI, DeepEval, GPT-Engineer, gptme, Khoj, MetaGPT, Opik, Preloop, Ragas
+  and Vocode.
+- 23 more tools that the new dependency check found requiring the same library: AgenticsJS,
+  Aider, browser-use, ChatDev, continual-harness, Devika, GitHub Agentic Workflows (gh-aw),
+  GPT Pilot, Graphiti (Zep), GraphRAG, Guardrails AI, Haystack, Invariant, LLMling-Agent,
+  LocalAI, Mem0, OmniParser, Pipecat, Promptfoo, RA.Aid, RepoAgent, Self-Operating Computer
+  and SuperAGI.
+- Quivr, which pulls in a small code library made by Meta under an old account name.
 
 ### Security
 - The blocklist knows Meta's new GitHub name, `meta`, and five more accounts Meta publishes from.
@@ -20,6 +30,13 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - Go modules are blocked for every GitHub account on the blocklist, not a separate shorter list.
 - React, React Native and Metro keep their "made by Meta" label when the Catalog is rebuilt, even
   though their code moved to another GitHub account.
+- The source scan now reads web pages, templates and `.env` files, and catches every JavaScript
+  package on the blocklist, plus X's own packages in Python, Ruby, Kotlin and Go.
+- Packages a project marks as optional no longer count as required when its repository is read.
+- X (formerly Twitter) is excluded together with xAI: its accounts, packages, API, embedded
+  posts and ad pixel.
+- The Catalog check now looks at what each tool depends on, not only at its name. A tool with
+  no dependency record fails the check. Tools whose dependencies could not be read are counted.
 
 ## 2026-12-27
 

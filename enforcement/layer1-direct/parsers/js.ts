@@ -23,11 +23,18 @@ export function parsePackageJson(content: string, file: string): ManifestParseRe
     throw new InputFailure('unparseable_manifest', file, `could not parse as JSON: ${firstLine(err)}`);
   }
   const json = requireMapping(parsed, 'unparseable_manifest', file, 'JSON');
+  const peerMeta = (json.peerDependenciesMeta ?? {}) as Record<string, { optional?: unknown } | undefined>;
+  const optionalNames = (json.optionalDependencies ?? {}) as Record<string, unknown>;
   for (const field of FIELDS) {
     const block = json[field];
     if (block && typeof block === 'object') {
       for (const [name, version] of Object.entries(block as Record<string, unknown>)) {
-        deps.push({ name, version: String(version), ecosystem: 'js', source_file: file, dep_type: field });
+        const optional =
+          field === 'optionalDependencies' ||
+          // npm lets optionalDependencies override the same name under dependencies.
+          (field === 'dependencies' && Object.hasOwn(optionalNames, name)) ||
+          (field === 'peerDependencies' && peerMeta[name]?.optional === true);
+        deps.push({ name, version: String(version), ecosystem: 'js', source_file: file, dep_type: field, ...(optional ? { optional } : {}) });
       }
     }
   }

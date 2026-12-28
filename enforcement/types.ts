@@ -53,6 +53,8 @@ export interface DependencyRef {
   scope?: string;
   source_file: string;
   dep_type?: string;
+  /** The manifest says the project works without it. Layer 1 still reports it. */
+  optional?: boolean;
 }
 
 export interface ChainNode {

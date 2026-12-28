@@ -13,7 +13,7 @@ openai:
     - api.openai.azure.com
     - chatgpt.com/backend-api    # used by tools that sign in with a ChatGPT account
   imports:
-    js_ts: ["from ['\"]openai['\"]", "from ['\"]openai/", "from ['\"]@openai/", "require\\(['\"]openai['\"]\\)", "import\\(['\"]openai['\"]\\)"]
+    js_ts: ["(?:\\bfrom|\\bimport|\\brequire\\(|\\bimport\\()\\s*['\"`](?:(?:openai|openai-node|openai-agents|openai-fetch)(?=['\"`/])|@openai/)"]
     py: ["^\\s*import openai\\b", "^\\s*from openai\\b", "^\\s*from openai_agents\\b"]
     rust: ["use openai::", "use async_openai::"]
     go: ["github\\.com/sashabaranov/go-openai", "github\\.com/openai/openai-go"]
@@ -32,10 +32,16 @@ xai:
     - api.x.ai
     - api.grok.com
     - grok.x.ai
+    - api.x.com                  # X (formerly Twitter)
+    - api.twitter.com
+    - platform.twitter.com       # embedded posts and buttons
+    - static.ads-twitter.com     # the X ad pixel
   imports:
-    js_ts: ["from ['\"]@x-ai/", "from ['\"]grok-sdk['\"]", "require\\(['\"]grok-sdk['\"]\\)", "import\\(['\"]grok-sdk['\"]\\)", "import\\(['\"]@x-ai/"]
-    py: ["^\\s*import xai\\b", "^\\s*from xai\\b", "^\\s*from xai_sdk\\b", "^\\s*import grok\\b"]
-    go: ["github\\.com/xai-org/"]
+    js_ts: ["(?:\\bfrom|\\bimport|\\brequire\\(|\\bimport\\()\\s*['\"`](?:(?:grok-sdk|twitter-api-typescript-sdk)(?=['\"`/])|@x-ai/|@xai/|@xdevplatform/)"]
+    py: ["^\\s*import xai\\b", "^\\s*from xai\\b", "^\\s*from xai_sdk\\b", "^\\s*import grok\\b", "^\\s*import xai_sdk\\b", "^\\s*(?:from|import) (?:xdk|twitter_ads)\\b"]
+    go: ["github\\.com/xai-org/", "\"github\\.com/(?:twitter|xdevplatform)/"]
+    ruby: ["require ['\"](?:xdk|twitter-ads|twitter-text)['\"]"]
+    kotlin: ["import com\\.(?:x|twitter)\\."]
   config_keys:
     - XAI_API_KEY
     - GROK_API_KEY
@@ -54,12 +60,7 @@ meta:
     - api.llama.com              # Meta's hosted Llama service
     - llama.developer.meta.com
   imports:
-    js_ts:
-      - "from ['\"]facebook-nodejs-business-sdk['\"]"
-      - "from ['\"]@facebook/"
-      - "from ['\"]@meta/"
-      - "require\\(['\"]facebook-nodejs-business-sdk['\"]\\)"
-      - "import\\(['\"]facebook-nodejs-business-sdk['\"]\\)"
+    js_ts: ["(?:\\bfrom|\\bimport|\\brequire\\(|\\bimport\\()\\s*['\"`](?:(?:facebook-nodejs-business-sdk|react-native-fbsdk-next)(?=['\"`/])|@facebook/|@meta/|@oculus/)"]
     py: ["^\\s*from facebook_business\\b", "^\\s*import facebook_business\\b"]
     php: ["use Facebook\\\\Facebook"]
   config_keys:

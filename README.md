@@ -11,7 +11,7 @@ their community to build what it needs. You are the architect and the staff engi
 you set the direction, manage the AI agents and decide what ships, without the work
 being quietly co-opted by surveillance infrastructure.
 
-Goose, Claude Code, and Aider are *harnesses* — they connect an AI model to your
+Goose and Claude Code are *harnesses* — they connect an AI model to your
 tools so it can execute, but they don't know what you should build, which
 dependencies are safe, or what license changed last week. **We Can Just Build
 Things is the layer that gives the agent judgment:** a verified dependency

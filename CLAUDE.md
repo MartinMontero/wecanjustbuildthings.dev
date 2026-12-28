@@ -4,7 +4,7 @@ Astro Starlight site on Cloudflare that guides builders who direct AI agents,
 whatever their background, through agentic software development. Four components share ONE client-side build-session
 object: Build Studio, Mentor Engine, Skills Creator, Catalog. Plus a Hosting Cost
 Estimator module and a dataset-backed catalog pipeline (Astro 7 Content Layer Zod
-schema, 2,157 catalog entries — the generated figure: `node scripts/catalog-count.mjs` → `data/catalog-count.json`; 1,328 tools/libraries/etc + 829 datasets).
+schema, 2,117 catalog entries — the generated figure: `node scripts/catalog-count.mjs` → `data/catalog-count.json`; 1,288 tools/libraries/etc + 829 datasets).
 
 ## Project graph
 
@@ -28,7 +28,7 @@ schema, 2,157 catalog entries — the generated figure: `node scripts/catalog-co
 2. VENDOR EXCLUSIONS. NEVER add dependencies, SDKs, endpoints, fonts, or
    references from Meta, OpenAI, or xAI. GOOGLE IS EXPLICITLY PERMITTED (Google
    Fonts, Analytics, reCAPTCHA, Maps, OSV-Scanner, Lighthouse). ONLY Meta/OpenAI/
-   xAI are excluded.
+   xAI are excluded. xAI includes X (formerly Twitter).
 
 3. CLOUDFLARE-NATIVE. Stay on Cloudflare Workers (static `dist/` assets + the `/api/*` Worker) + existing D1/KV/R2/Workers
    bindings. NEVER propose migrating off Cloudflare. (Astro is now a Cloudflare
