@@ -1,7 +1,8 @@
 # One voice, and a real link between WeCan and the Workbench
 
 Date: 2026-12-27, revised 2026-12-28. Status: the plan-in-the-link approach is approved.
-The words in Part 1 wait for Martin. Nothing here is built.
+Part 1 is approved for now: the three statements ("good for now") and the second short
+version ("fine for now"), both by Martin on 2026-12-28. Nothing here is built.
 
 ## Why
 
@@ -88,7 +89,7 @@ The three ideas are one argument, and the order matters:
 
 **The short version**, for sharing and for the top of the section. Martin rejected the
 first one: random snippets, no narrative flow. This one says who made it, who leads,
-and who decides, in that order. Waiting for his answer:
+and who decides, in that order. Martin called it "fine for now" on 2026-12-28:
 
 > AI learned what it knows from all of us. Here you put it to work for your community.
 > Together you decide what is worth building, you direct the agents that build it, and
@@ -214,7 +215,8 @@ step 1, which can go sooner.
 ## Decided by Martin, 2026-12-28
 
 1. A plan travels inside the link.
-2. The three statements in Part 1 are good for now. The short version was rejected.
+2. The three statements in Part 1 are good for now. The first short
+   version was rejected; the second, shown in Part 1, is "fine for now".
 3. "BuildOS" means BuilderOS.
 4. A fluent Spanish and Arabic reader is being recruited.
 5. The project's instructions say "builders who direct AI agents, whatever their background".
@@ -223,5 +225,4 @@ step 1, which can go sooner.
 
 ## Still open
 
-1. Does the new short version work?
-2. Until the reader arrives, does new text stay in English for the browser to translate?
+1. Until the reader arrives, does new text stay in English for the browser to translate?
