@@ -11,7 +11,7 @@ all pass. Re-verified 2026-09-09 against `main@2f43295` (post-M8).
 
 | Subsystem | Needs | Proof |
 |---|---|---|
-| Catalog data layer (`data/`, `scripts/`, `src/content/docs/catalog/`) | checkout + `npm ci` (Node 22+) | `node scripts/catalog-count.mjs --check` exits 0 printing `catalog count current: total=2158` (matches `data/catalog-count.json`) |
+| Catalog data layer (`data/`, `scripts/`, `src/content/docs/catalog/`) | checkout + `npm ci` (Node 22+) | `node scripts/catalog-count.mjs --check` exits 0 printing `catalog count current: total=2157` (matches `data/catalog-count.json`) |
 | Enforcement engine (`enforcement/`) | Catalog data layer | `npm run enforce` exits 0 and stdout contains `Enforcement passed` |
 | Catalog explorer island (`src/components/CatalogExplorer.svelte`, `src/pages/catalog.json.ts`) | Catalog data layer; a build (from the CI pipeline proof) | `dist/catalog.json` parses to exactly the `total` in `data/catalog-count.json` (2,157 today) and `dist/catalog/index.html` exists |
 | Build Studio island (`src/components/BuildStudio.svelte`, mounted by `src/components/BuildPage.astro`, text in `src/components/studio/`) | Catalog data layer; Enforcement engine (imports `enforcement/matcher.ts`, consumes `dist/policy.json`); Agent skills (recipes fold `skills/`) | `dist/policy.json` exists with orgs ≥ 1 and signals ≥ 1; `dist/build/index.html`, `dist/es/build/index.html`, and `dist/ar/build/index.html` all exist |
