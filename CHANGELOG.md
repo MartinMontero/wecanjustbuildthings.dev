@@ -34,6 +34,7 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   OpenCode, OpenHands, OpenLLMetry, PraisonAI, PydanticAI, Qwen Code, Ruflo, Semantic Kernel,
   Strands Agents, Swarms, TEN Framework, Warp and Weave. Each can come back once it has a recipe.
   Goose has one. Ollama stays while its recipe is written.
+  AnythingLLM also leaves the models page.
 
 ### Security
 - The blocklist knows Meta's new GitHub name, `meta`, and five more accounts Meta publishes from.

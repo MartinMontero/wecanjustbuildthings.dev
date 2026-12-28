@@ -207,22 +207,6 @@ export const MODELS: readonly ModelEntry[] = [
     lastVerified: null,
   },
   {
-    id: 'anythingllm',
-    displayName: 'AnythingLLM',
-    developer: 'Mintplex Labs',
-    jurisdiction: 'Self-hosted (BYO model/keys)',
-    tier: 'harness',
-    kind: 'orchestration',
-    licenseSpdx: 'MIT',
-    selfHostable: true,
-    contextWindow: null, // n/a — depends on the model it orchestrates
-    costPerMTok: null,
-    codingBenchmark: null,
-    caution: { level: 'none', jurisdiction: null, reason: null, mitigation: null },
-    sourceUrl: 'https://github.com/Mintplex-Labs/anything-llm',
-    lastVerified: null,
-  },
-  {
     id: 'maple-ai',
     displayName: 'Maple AI',
     developer: 'OpenSecret',
