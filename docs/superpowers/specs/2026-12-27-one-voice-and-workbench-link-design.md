@@ -166,6 +166,9 @@ Rules for option 1:
   replaced without asking.
 - Notes stay out unless the builder ticks the box. If they are included, use the file,
   because a link can be left behind in browser history.
+- Found 2026-12-28: this is true of the whole plan, not only notes. Chromium keeps the full
+  link in its history even when WeCan cleans the address at once. The plan for this work,
+  `docs/superpowers/plans/2026-12-28-workbench-link.md`, asks Martin how to handle it.
 - This needs a new contract decision (D11). The plan format does not change.
 
 ### Coming back
