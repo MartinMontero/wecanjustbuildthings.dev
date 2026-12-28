@@ -41,6 +41,10 @@ test('detects the addresses Meta and OpenAI use to collect data from a page or a
     ['https://api.llama.com/v1/chat', 'meta'],
     ['https://llama.developer.meta.com/x', 'meta'],
     ['https://chatgpt.com/backend-api/codex', 'openai'],
+    ['https://api.x.com/2/tweets', 'xai'],
+    ['https://api.twitter.com/2/tweets', 'xai'],
+    ['https://platform.twitter.com/widgets.js', 'xai'], // embedded posts and buttons
+    ['https://static.ads-twitter.com/uwt.js', 'xai'], // the X ad pixel
   ];
   for (const [url, org] of cases) {
     const found = scanText(`load("${url}");\n`, 'a.ts', compiled);
@@ -48,6 +52,8 @@ test('detects the addresses Meta and OpenAI use to collect data from a page or a
   }
   // An ordinary link to a page is not a data-collecting address.
   assert.equal(scanText('href="https://www.facebook.com/groups/tenants"\n', 'a.ts', compiled).length, 0);
+  assert.equal(scanText('href="https://x.com/someone"\n', 'a.ts', compiled).length, 0);
+  assert.equal(scanText('fetch("https://api.x.community/v1")\n', 'a.ts', compiled).length, 0);
 });
 
 test('detects Meta business SDK import', () => {

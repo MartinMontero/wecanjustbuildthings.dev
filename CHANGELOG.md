@@ -12,11 +12,18 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 ### Removed
 - `rocksdb` and `zstd`. Both are wrappers around code made by Meta, and their pages wrongly
   said they had no Meta-owned part. A rebuild of the Catalog can no longer bring them back.
+- 16 AI tools that require OpenAI's own code library: AgentScope, AgentVerse, BabyAGI, CAMEL-AI,
+  Cognee, Composio, CrewAI, DeepEval, GPT-Engineer, gptme, Khoj, MetaGPT, Opik, Preloop, Ragas
+  and Vocode.
 
 ### Security
 - The blocklist knows Meta's new GitHub name, `meta`, and five more accounts Meta publishes from.
 - The source scan now catches the Meta Pixel, Meta's hosted Llama service, and tools that
   reach OpenAI through a ChatGPT sign-in.
+- X (formerly Twitter) is excluded together with xAI: its accounts, packages, API, embedded
+  posts and ad pixel.
+- The Catalog check now looks at what each tool depends on, not only at its name. A tool with
+  no dependency record fails the check. Tools whose dependencies could not be read are counted.
 
 ## 2026-12-27
 

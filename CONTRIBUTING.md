@@ -34,7 +34,10 @@ Node ≥ 22.12 (`.nvmrc`). For the catalog generator and watchers, optionally se
 # 2. generate it (fetches license @ commit, maintenance, metadata):
 npm run data:fetch -- --source seed
 
-# 3. it must pass BOTH:
+# 3. record what it depends on:
+npm run deps:refresh -- <slug>
+
+# 4. it must pass BOTH:
 npm run check       # frontmatter schema
 npm run enforce     # three-layer exclusion policy + recipe contract
 ```
@@ -44,7 +47,8 @@ Entry rules:
 - A `verified` entry pins `license_source_commit_sha`; otherwise it's
   `under_review` (which is fine — honesty over false confidence).
 - `what_it_does` is one plain-language paragraph a non-developer could follow.
-- The tool is not owned by Meta, OpenAI, or xAI. If it merely *supports* a
+- The tool is not owned by Meta, OpenAI, or xAI (which includes X, formerly Twitter),
+  and does not require a package that is. If it merely *supports* a
   permitted provider, add a [provider-agnostic recipe](https://wecanjustbuildthings.dev/policies/enforcement/#the-exception-recipes)
   instead.
 

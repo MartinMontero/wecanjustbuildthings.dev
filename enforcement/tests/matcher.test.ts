@@ -73,6 +73,19 @@ test('Meta is caught under every GitHub name it publishes from', () => {
   assert.equal(isExcluded(ref('github.com/metabase/x', 'go'), orgs), false);
 });
 
+test('X (formerly Twitter) is caught by its accounts and packages', () => {
+  for (const owner of ['twitter', 'twitterdev', 'xdevplatform']) assert.equal(matchGitHubOwner(owner, orgs)?.org_key, 'xai', owner);
+  const cases: Array<[string, Ecosystem]> = [
+    ['@xdevplatform/xdk', 'js'], ['twitter-api-typescript-sdk', 'js'], ['xdk', 'py'], ['twitter-ads', 'py'],
+    ['xdk', 'ruby'], ['twitter-text', 'ruby'], ['com.x:xdk', 'kotlin'], ['com.twitter:twitter-text', 'kotlin'], ['github.com/twitter/x', 'go'],
+  ];
+  for (const [name, eco] of cases) assert.equal(matchDependency(ref(name, eco), orgs)[0]?.org_key, 'xai', name);
+  // One-letter names must not catch strangers.
+  for (const [name, eco] of [['com.xebia:tool', 'kotlin'], ['x', 'js'], ['@x/y', 'js']] as Array<[string, Ecosystem]>) {
+    assert.equal(isExcluded(ref(name, eco), orgs), false, name);
+  }
+});
+
 test('matching is case-insensitive (registries treat names case-insensitively)', () => {
   // Exact-match ecosystems must not be bypassable by capitalization.
   assert.equal(isExcluded(ref('OpenAI', 'js'), orgs), true);

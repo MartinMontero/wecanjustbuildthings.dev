@@ -10,6 +10,11 @@ test('a removed tool cannot be brought back by the import', () => {
   assert.equal(isRemoved({ name: 'serde', ecosystem: 'rust' }), false);
 });
 
+test('the 16 tools that require OpenAI code are gone and stay gone', () => {
+  const gone = 'agentscope agentverse babyagi camel-ai cognee composio crewai deepeval gpt-engineer gptme khoj metagpt opik preloop ragas vocode'.split(' ');
+  for (const name of gone) assert.ok(REMOVED.some((r) => r.name === name), name);
+});
+
 test('every removed tool has a reason, and no page', () => {
   assert.ok(REMOVED.length >= 2);
   for (const r of REMOVED) {

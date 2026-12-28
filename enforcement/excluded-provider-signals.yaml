@@ -32,6 +32,10 @@ xai:
     - api.x.ai
     - api.grok.com
     - grok.x.ai
+    - api.x.com                  # X (formerly Twitter)
+    - api.twitter.com
+    - platform.twitter.com       # embedded posts and buttons
+    - static.ads-twitter.com     # the X ad pixel
   imports:
     js_ts: ["from ['\"]@x-ai/", "from ['\"]grok-sdk['\"]", "require\\(['\"]grok-sdk['\"]\\)", "import\\(['\"]grok-sdk['\"]\\)", "import\\(['\"]@x-ai/"]
     py: ["^\\s*import xai\\b", "^\\s*from xai\\b", "^\\s*from xai_sdk\\b", "^\\s*import grok\\b"]

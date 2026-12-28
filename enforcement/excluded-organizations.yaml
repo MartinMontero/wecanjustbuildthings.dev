@@ -52,21 +52,23 @@ openai:
   pub_packages: [dart_openai, openai_dart]
   go_module_prefixes: [github.com/openai/, github.com/sashabaranov/go-openai]
 
+# X (formerly Twitter) is excluded together with xAI by the project owner's decision
+# of 2026-12-28. Package names: docs.x.com/xdks/overview and X's own GitHub accounts.
 xai:
-  display_name: "xAI (Grok)"
+  display_name: "xAI (Grok) and X (formerly Twitter)"
   llm_provider: true
-  github_orgs: [xai-org]
-  npm_scopes: ["@x-ai", "@xai"]
-  npm_packages: [grok-sdk, "@x-ai/grok-sdk"]
+  github_orgs: [xai-org, twitter, twitterdev, xdevplatform]
+  npm_scopes: ["@x-ai", "@xai", "@xdevplatform"]
+  npm_packages: [grok-sdk, "@x-ai/grok-sdk", twitter-api-typescript-sdk]
   pypi_maintainers: [xai, xai-org]
-  pypi_packages: [xai, xai-sdk, grok-sdk]
+  pypi_packages: [xai, xai-sdk, grok-sdk, xdk, twitter-ads]
   crates_publishers: [xai]
   crates_packages: []
   hex_publishers: []
   hex_packages: []
   rubygems_authors: []
-  rubygems_packages: []
-  maven_groups: []
+  rubygems_packages: [xdk, twitter-ads, twitter-text]
+  maven_groups: [com.x, com.twitter]
   pub_publishers: []
   pub_packages: []
-  go_module_prefixes: [github.com/xai-org/]
+  go_module_prefixes: [github.com/xai-org/, github.com/twitter/, github.com/xdevplatform/]
