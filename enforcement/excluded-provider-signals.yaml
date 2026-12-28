@@ -54,6 +54,7 @@ meta:
     - business.facebook.com
     - connect.facebook.net       # the Meta Pixel and Facebook login script
     - facebook.com/tr?           # the Pixel's address when it runs without JavaScript
+    - facebook.com/tr/?          # the same address, written with a slash
     - api.llama.com              # Meta's hosted Llama service
     - llama.developer.meta.com
   imports:
