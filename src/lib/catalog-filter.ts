@@ -7,7 +7,7 @@
  */
 
 /** The minimal item shape the filter reads (`_hay` is a precomputed lowercase
- *  search string: name + desc + ecosystem + category + license + protocols). */
+ *  search string: the name on the card + desc + ecosystem + category + license + protocols). */
 export interface FilterableItem {
   kind: string;
   protocols: string[];
@@ -76,4 +76,51 @@ export function facetCounts<T extends FilterableItem>(
     for (const v of get(it)) counts.set(v, (counts.get(v) ?? 0) + 1);
   }
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+/** False when the description is empty or only repeats the name and category
+ *  ("node-fetch — Misc & Everything Else (js)."), as entries nobody has described do. */
+export function hasDescription(it: { category: string; ecosystem: string; desc: string }): boolean {
+  const desc = it.desc.trim();
+  return desc !== '' && !desc.endsWith(`— ${it.category} (${it.ecosystem}).`);
+}
+
+/** What the visitor is looking at. Kept in the page address, so Back and shared links return to it. */
+export interface CatalogView {
+  need: string | null;
+  text: string;
+  sort: SortMode;
+  facets: { [K in FacetDim]: Set<string> };
+  /** How many tools are listed before "Show more". */
+  shown: number;
+}
+
+export const PAGE_SIZE = 12;
+
+const PARAMS: [FacetDim, string][] = [
+  ['kind', 'type'], ['protocol', 'network'], ['ecosystem', 'language'], ['category', 'category'], ['verification', 'checked'],
+];
+
+export function readView(search: string): CatalogView {
+  const p = new URLSearchParams(search);
+  const shown = Number(p.get('show'));
+  return {
+    need: p.get('need'),
+    text: p.get('q') ?? '',
+    sort: p.get('sort') === 'name' ? 'name' : 'uses',
+    facets: Object.fromEntries(PARAMS.map(([dim, key]) => [dim, new Set(p.getAll(key))])) as CatalogView['facets'],
+    shown: Number.isInteger(shown) && shown > PAGE_SIZE ? shown : PAGE_SIZE,
+  };
+}
+
+/** The address for a view: "" when nothing is chosen, else "?need=storage&q=sql". */
+export function writeView(v: CatalogView): string {
+  const p = new URLSearchParams();
+  if (v.need) p.set('need', v.need);
+  if (v.text.trim()) p.set('q', v.text);
+  if (v.sort !== 'uses') p.set('sort', v.sort);
+  for (const [dim, key] of PARAMS) for (const value of v.facets[dim]) p.append(key, value);
+  if (v.shown > PAGE_SIZE) p.set('show', String(v.shown));
+  const s = p.toString();
+  return s ? `?${s}` : '';
 }

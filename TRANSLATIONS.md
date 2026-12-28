@@ -40,6 +40,8 @@ speaker's pass for tone and idiom before being considered final:
   how "screened", "verified" and "under review" read in both languages.
 - Build Studio and its plan check (`src/components/studio/strings.ts`, `import-strings.ts`,
   `src/components/BuildPage.astro`): new text written 2026-12-27.
+- Catalog page (`catalog/index`, `src/components/catalog/strings.ts`): new text written
+  2026-12-27. Tool names and descriptions stay in English.
 - `index` (home) and `src/components/home/strings.ts`: rewritten 2026-12-26, so
   the earlier review no longer covers them
 - `start/how-it-works`, `start/index`, `start/vs-harness`, `start/quickstart`

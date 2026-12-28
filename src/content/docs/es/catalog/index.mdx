@@ -1,5 +1,6 @@
 ---
 workbench: wide
+tableOfContents: false
 title: Catálogo
 description: "Un catálogo en vivo y filtrable de herramientas de código abierto y conjuntos de datos — busca y filtra por protocolo, ecosistema, categoría y verificación, todo en tu navegador."
 sidebar:
@@ -11,6 +12,15 @@ import { Aside } from '@astrojs/starlight/components';
 import CatalogExplorer from '../../../../components/CatalogExplorer.svelte';
 import CatalogList from '../../../../components/CatalogList.astro';
 
+Encuentra las piezas que tu proyecto necesita. Cada una indica si su licencia está verificada o sigue en revisión.
+
+<CatalogExplorer client:load lang="es" />
+
+<details>
+<summary>Sobre este catálogo</summary>
+
+Piensa en esto como un estante de **bloques de construcción** — herramientas, librerías y servicios ya hechos que tu proyecto (y tu agente de IA) pueden usar en vez de construir desde cero. No entra nada propiedad de Meta, OpenAI o xAI. Además, cada entrada indica si su licencia está verificada o sigue en revisión.
+
 Más de mil bloques de construcción para las herramientas que tu comunidad necesita —
 los mismos con los que el equipo de And Other Stuff construye,
 cada uno **filtrado según nuestra política de exclusión** para que no pueda
@@ -19,16 +29,18 @@ traicionar en silencio a las personas para las que construyes — además de
 [awesome-public-datasets](https://github.com/awesomedata/awesome-public-datasets),
 además del [Mozilla Data Collective](/es/catalog/mozilla-data-collective/) y
 [Common Voice](/es/catalog/common-voice/).
-Usa el filtro **Tipo** para alternar entre herramientas y conjuntos de datos. Filtra en
-vivo abajo, o pasa una lista corta directamente al [Build Studio](/es/build/).
-
-<CatalogExplorer client:load lang="es" />
+Usa el filtro **Tipo** de arriba para alternar entre herramientas y conjuntos de datos,
+o pasa una lista corta directamente al [Build Studio](/es/build/).
 
 <Aside type="tip" title="Convierte una lista corta en un proyecto">
 ¿Encontraste tu stack? El [Build Studio](/es/build/) convierte una selección de estas
 herramientas en un repositorio inicial, una constitución del proyecto y un prompt listo
 para el agente — todo limpio según la política por construcción.
 </Aside>
+
+</details>
+
+<div class="catalog-static">
 
 ## Destacados (funciona sin JavaScript)
 
@@ -40,3 +52,5 @@ Blacksky gestiona sus propios servicios de AT Protocol para su comunidad, desarr
 
 ### IA y agentes
 <CatalogList category="AI & Agents" limit={12} />
+
+</div>

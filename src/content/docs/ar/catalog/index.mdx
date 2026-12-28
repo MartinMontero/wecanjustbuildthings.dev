@@ -1,5 +1,6 @@
 ---
 workbench: wide
+tableOfContents: false
 title: الكتالوج
 description: "كتالوج حيّ وقابل للتصفية لأدوات مفتوحة المصدر ومجموعات بيانات — ابحث وصفِّ بحسب البروتوكول والنظام البيئي والفئة والتحقق، كل ذلك في متصفحك."
 sidebar:
@@ -11,20 +12,31 @@ import { Aside } from '@astrojs/starlight/components';
 import CatalogExplorer from '../../../../components/CatalogExplorer.svelte';
 import CatalogList from '../../../../components/CatalogList.astro';
 
+اعثر على الأجزاء التي يحتاجها مشروعك. ويوضّح كل جزء هل ترخيصه مُتحقَّق أم ما زال قيد المراجعة.
+
+<CatalogExplorer client:load lang="ar" />
+
+<details>
+<summary>عن هذا الكتالوج</summary>
+
+اعتبر هذا رفّاً من **اللبنات** — أدوات ومكتبات وخدمات جاهزة يمكن لمشروعك (ولوكيل الذكاء الاصطناعي) استخدامها بدل البناء من الصفر. لا يدخل أي شيء تملكه Meta أو OpenAI أو xAI. ويوضّح كل مدخل أيضاً هل ترخيصه مُتحقَّق أم ما زال قيد المراجعة.
+
 أكثر من ألف لبنة بناء للأدوات التي يحتاجها مجتمعك — ذاتها التي يبني بها فريق
 And Other Stuff، وكلٌّ منها **مفحوص وفق سياسة الاستبعاد لدينا**
 كي لا تخون في صمت الأشخاص الذين تبني لأجلهم — إضافة إلى **أكثر من 800 مجموعة بيانات عامة**
 معظمها مفهرس من [awesome-public-datasets](https://github.com/awesomedata/awesome-public-datasets)،
 إلى جانب [Mozilla Data Collective](/ar/catalog/mozilla-data-collective/) و[Common Voice](/ar/catalog/common-voice/).
-استخدم مرشّح **النوع** للتبديل بين الأدوات ومجموعات البيانات. صفِّ مباشرة في الأسفل،
+استخدم مرشّح **النوع** في الأعلى للتبديل بين الأدوات ومجموعات البيانات،
 أو سلّم قائمة قصيرة مباشرة إلى [Build Studio](/ar/build/).
-
-<CatalogExplorer client:load lang="ar" />
 
 <Aside type="tip" title="حوّل قائمة قصيرة إلى مشروع">
 وجدت حزمتك؟ يحوّل [Build Studio](/ar/build/) مجموعة مختارة من هذه الأدوات إلى مستودع
 بداية، ودستور للمشروع، وموجّه جاهز للوكيل — وكلها نظيفة وفق السياسة بحكم بنيتها.
 </Aside>
+
+</details>
+
+<div class="catalog-static">
 
 ## مختارات (تعمل دون JavaScript)
 
@@ -36,3 +48,5 @@ And Other Stuff، وكلٌّ منها **مفحوص وفق سياسة الاست�
 
 ### الذكاء الاصطناعي والوكلاء
 <CatalogList category="AI & Agents" limit={12} />
+
+</div>

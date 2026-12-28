@@ -1,5 +1,6 @@
 ---
 workbench: wide
+tableOfContents: false
 title: Catalog
 description: A live, filterable catalog of open-source tools and datasets — search and facet by protocol, ecosystem, category, and verification, all in your browser.
 sidebar:
@@ -11,6 +12,15 @@ import { Aside } from '@astrojs/starlight/components';
 import CatalogExplorer from '../../../components/CatalogExplorer.svelte';
 import CatalogList from '../../../components/CatalogList.astro';
 
+Find the parts your project needs. Each one says whether its license is verified or still under review.
+
+<CatalogExplorer client:load />
+
+<details>
+<summary>About this catalog</summary>
+
+Think of this as a shelf of **building blocks** — ready-made tools, libraries, and services your project (and your AI agent) can use instead of building from scratch. Nothing owned by Meta, OpenAI, or xAI gets in. Each entry also says whether its license is verified or still under review.
+
 Over a thousand building blocks for the tools your community needs — the same ones
 the And Other Stuff crew builds with, each **screened
 against our exclusion policy** so it can't quietly betray the people you build for — plus
@@ -18,16 +28,18 @@ against our exclusion policy** so it can't quietly betray the people you build f
 [awesome-public-datasets](https://github.com/awesomedata/awesome-public-datasets),
 plus the [Mozilla Data Collective](/catalog/mozilla-data-collective/) and
 [Common Voice](/catalog/common-voice/).
-Use the **Kind** filter to switch between tools and datasets. Filter live below,
+Use the **Type** filter above to switch between tools and datasets,
 or hand a shortlist straight to the [Build Studio](/build/).
-
-<CatalogExplorer client:load />
 
 <Aside type="tip" title="Turn a shortlist into a project">
 Found your stack? The [Build Studio](/build/) turns a selection of these tools
 into a starter repo, a project constitution, and an agent-ready prompt — all
 policy-clean by construction.
 </Aside>
+
+</details>
+
+<div class="catalog-static">
 
 ## Featured (works without JavaScript)
 
@@ -39,3 +51,5 @@ Blacksky runs its own AT Protocol services for its community, built in the open:
 
 ### AI &amp; Agents
 <CatalogList category="AI & Agents" limit={12} />
+
+</div>

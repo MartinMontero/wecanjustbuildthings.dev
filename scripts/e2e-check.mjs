@@ -490,6 +490,303 @@ const TESTS = [
     },
   },
   {
+    name: '"Build with this" adds that exact tool, even when two share a name',
+    async run(browser) {
+      for (const lang of ['', '/ar']) await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}${lang}/catalog/atproto-dart/`, { waitUntil: 'load' });
+        await page.locator('.build-with-this').click();
+        await page.waitForURL(`**${lang}/build/**`);
+        await railReady(page);
+        await page.waitForFunction(() => location.search === '');
+        const names = await page.locator('.piece .tool-name').allInnerTexts();
+        assert.deepEqual(names.filter((n) => n.startsWith('atproto')), ['atproto (dart)']);
+        const s = await readSession(page);
+        assert.deepEqual([s.adjustments.extra, s.seededTool], [['atproto (dart)'], 'atproto (dart)']);
+      });
+      // If the catalog cannot load, the tool stays in the address, so a reload still adds it.
+      await withPage(browser, {}, async (page) => {
+        await page.route('**/catalog.json', (r) => r.abort());
+        await page.goto(`${BASE}/build/?seed=%2Fcatalog%2Fatproto-dart%2F`, { waitUntil: 'load' });
+        await railReady(page);
+        assert.deepEqual((await readSession(page)).adjustments.extra, []);
+        await railTo(page, 1); // moving on must not lose the tool
+        await page.unroute('**/catalog.json');
+        await page.reload({ waitUntil: 'load' });
+        await railReady(page);
+        await page.waitForFunction(() => location.search === '');
+        assert.deepEqual((await readSession(page)).adjustments.extra, ['atproto (dart)']);
+      });
+    },
+  },
+  {
+    name: 'Two tools with one name can both go in the build',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/catalog/`, { waitUntil: 'load' });
+        await page.locator('.search input').fill('atproto');
+        for (const url of ['/catalog/atproto/', '/catalog/atproto-dart/']) {
+          const card = page.locator('.card', { has: page.locator(`a.card-name[href="${url}"]`) });
+          while (!(await card.count())) await page.locator('button.more').click();
+          await card.locator('.card-build').click();
+        }
+        assert.match(await page.locator('.build-tray__count').innerText(), /\b2\b/);
+        assert.deepEqual((await readSession(page)).adjustments.extra.sort(), ['atproto', 'atproto (dart)']);
+      });
+    },
+  },
+  {
+    name: 'The Catalog starts from what the project must do',
+    async run(browser) {
+      for (const lang of ['', '/es', '/ar']) await withPage(browser, { viewport: { width: 390, height: 844 } }, async (page) => {
+        const at = `${lang}/catalog/`;
+        await page.goto(`${BASE}${at}`, { waitUntil: 'load' });
+        await page.locator('.results .card').first().waitFor({ timeout: 20000 });
+        const bar = (await page.locator('nav.wcb-nav').boundingBox()).y;
+        const top = async (l) => { const b = await l.boundingBox(); return { y: b.y + (await page.evaluate(() => scrollY)), end: b.y + b.height }; };
+        assert.ok((await top(page.locator('.search input'))).end < bar, `${at}: search is on the first screen`);
+        assert.equal(await page.locator('.need').count(), 9);
+        assert.ok((await top(page.locator('.need').nth(1))).end < bar, `${at}: two needs are on the first screen`);
+        const size = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, w: document.documentElement.scrollWidth, n: [...document.querySelectorAll('a, button, input, select, summary')].filter((e) => e.checkVisibility({ visibilityProperty: true })).length }));
+        assert.ok(size.h < 6000, `${at}: ${size.h}px long`);
+        assert.ok(size.n <= 80, `${at}: ${size.n} controls`);
+        assert.ok(size.w <= 390, `${at}: runs off sideways`);
+        const heads = await page.locator('.need').evaluateAll((e) => e.slice(0, 2).map((x) => Math.round(x.getBoundingClientRect().top)));
+        assert.equal(heads[0], heads[1], 'the first row lines up');
+        await page.locator('.need').nth(3).click();
+        await page.waitForURL('**/catalog/?need=storage');
+        assert.equal(await page.locator('.need[aria-current]').count(), 1);
+        const shown = Number((await page.locator('.results-count').innerText()).match(/\d+/)[0]);
+        assert.ok(shown >= 3 && shown < 100, `${at}: ${shown} results`);
+        assert.ok((await top(page.locator('.results .card').first())).y < 1000, `${at}: first tool at ${(await top(page.locator('.results .card').first())).y}px`);
+      });
+    },
+  },
+  {
+    name: 'Catalog filters fold away on phones and stay open on computers',
+    async run(browser) {
+      for (const [width, open] of [[390, false], [1280, true]]) await withPage(browser, { viewport: { width, height: 900 } }, async (page) => {
+        await page.goto(`${BASE}/catalog/?checked=verified`, { waitUntil: 'load' });
+        await page.locator('.results .card').first().waitFor({ timeout: 20000 });
+        assert.equal(await page.locator('details.filters').evaluate((d) => d.open), open, `at ${width}px`);
+        assert.match(await page.locator('details.filters > summary').innerText(), /1/, 'says how many are on');
+        assert.equal(await page.locator('.card:not(.card--verified)').count(), 0, 'the filter in the address applies');
+      });
+    },
+  },
+  {
+    name: 'Catalog filter groups stay as you left them',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 1280, height: 900 } }, async (page) => {
+        await page.goto(`${BASE}/catalog/`, { waitUntil: 'load' });
+        await page.locator('.results .card').first().waitFor({ timeout: 20000 });
+        const groups = () => page.locator('details.group').evaluateAll((g) => g.map((d) => d.open));
+        assert.deepEqual(await groups(), [true, true, false, false, false]);
+        for (const i of [1, 2, 4]) await page.locator('details.group > summary').nth(i).click();
+        const mine = [true, false, true, false, true];
+        assert.deepEqual(await groups(), mine);
+        const js = page.locator('details.group').nth(2).locator('input').first();
+        await js.check();
+        assert.deepEqual(await groups(), mine, 'after choosing');
+        await js.uncheck();
+        assert.deepEqual(await groups(), mine, 'after letting go');
+      });
+    },
+  },
+  {
+    name: 'A short need list always offers the whole catalog',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/catalog/?need=storage&q=redis`, { waitUntil: 'load' });
+        await page.locator('.results .card').first().waitFor({ timeout: 20000 });
+        const few = await page.locator('.results .card').count();
+        assert.equal(await page.locator('.search-all').count(), 1);
+        assert.doesNotMatch(await page.locator('.search input').getAttribute('placeholder'), /2160/, 'the box says what it searches');
+        await page.locator('.search-all').click();
+        await page.waitForURL('**/catalog/?q=redis');
+        assert.ok((await page.locator('.results .card').count()) >= few);
+      });
+    },
+  },
+  {
+    name: 'Every Catalog card shows its status, and says when nobody has described it',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/catalog/?q=node-fetch`, { waitUntil: 'load' });
+        const card = page.locator('.card', { has: page.locator('a.card-name[href="/catalog/node-fetch/"]') });
+        await card.waitFor({ timeout: 20000 });
+        assert.match(await card.locator('.card-desc').innerText(), /No description yet/);
+        const cards = await page.locator('.results .card').count();
+        assert.equal(await page.locator('.card .badges .wcb-badge:first-child:visible').count(), cards);
+      });
+    },
+  },
+  {
+    name: 'The Catalog address keeps your place',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/catalog/?need=storage&q=sql`, { waitUntil: 'load' });
+        await page.locator('.results .card').first().waitFor({ timeout: 20000 });
+        const list = () => page.locator('.card-name').allInnerTexts();
+        const before = await list();
+        assert.equal(await page.locator('.search input').inputValue(), 'sql');
+        await page.locator('.card-name').first().click();
+        await page.waitForURL('**/catalog/*/');
+        await page.goBack();
+        await page.locator('.results .card').first().waitFor({ timeout: 20000 });
+        assert.deepEqual(await list(), before, 'Back returns to the same list');
+        await page.locator('.need[aria-current]').click(); // choosing it again lets it go
+        await page.waitForURL('**/catalog/?q=sql');
+        await page.goBack();
+        await page.waitForURL('**/catalog/?need=storage&q=sql');
+        assert.deepEqual(await list(), before, 'Back undoes a need');
+        await page.goto(`${BASE}/catalog/?need=nonsense`, { waitUntil: 'load' });
+        await page.locator('.results .card').first().waitFor({ timeout: 20000 });
+        assert.equal(await page.locator('.need[aria-current]').count(), 0, 'an unknown need is ignored');
+        // A need with nothing for this word offers the whole catalog.
+        await page.goto(`${BASE}/catalog/?need=payments&q=typescript-eslint`, { waitUntil: 'load' });
+        await page.locator('.search-all').click();
+        await page.locator('.results .card').first().waitFor();
+        assert.equal(await page.locator('.need[aria-current]').count(), 0);
+      });
+    },
+  },
+  {
+    name: 'If the catalog fails to load, Try again brings back what you chose',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.route('**/catalog.json', (r) => r.abort());
+        await page.goto(`${BASE}/catalog/?need=storage`, { waitUntil: 'load' });
+        const retry = page.locator('.state-btn');
+        await retry.waitFor({ timeout: 20000 });
+        assert.ok(await page.locator('.catalog-static').isVisible(), 'the plain lists are still there');
+        await page.unroute('**/catalog.json');
+        await retry.click();
+        await page.locator('.results .card').first().waitFor();
+        assert.equal(await page.locator('.need[aria-current]').count(), 1);
+        assert.ok(!(await page.locator('.catalog-static').isVisible()), 'the plain lists step aside');
+      });
+    },
+  },
+  {
+    name: 'Clear all keeps the need you chose, and your place on the page',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 1280, height: 900 } }, async (page) => {
+        const ready = () => page.locator('.results .card').first().waitFor({ timeout: 20000 });
+        const focused = () => page.evaluate(() => document.activeElement?.closest('.results-head') !== null);
+        await page.goto(`${BASE}/catalog/?need=storage&q=sql&language=js`, { waitUntil: 'load' });
+        await ready();
+        await page.locator('.filters > .link').press('Enter');
+        await page.waitForURL('**/catalog/?need=storage');
+        assert.equal(await page.locator('.need[aria-current]').count(), 1);
+        assert.ok(await focused(), 'from the filters');
+        await page.goto(`${BASE}/catalog/?need=storage&q=zzzz`, { waitUntil: 'load' });
+        await page.locator('.results .state-btn:not(.search-all)').press('Enter');
+        await page.waitForURL('**/catalog/?need=storage');
+        await ready();
+        assert.ok(await focused(), 'from an empty list');
+      });
+    },
+  },
+  {
+    name: 'A longer list is still long when you come back to it',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        const cards = page.locator('.results .card');
+        await page.goto(`${BASE}/catalog/?need=app`, { waitUntil: 'load' });
+        await cards.first().waitFor({ timeout: 20000 });
+        await page.locator('.more').click();
+        await page.locator('.more').click();
+        assert.equal(await cards.count(), 36);
+        for (const back of [() => page.goBack(), () => page.locator('.catalog-back').click()]) {
+          await page.locator('.card-name').nth(30).click();
+          await page.waitForURL('**/catalog/*/');
+          await back();
+          await cards.first().waitFor({ timeout: 20000 });
+          assert.equal(await cards.count(), 36);
+        }
+        await page.locator('.need').nth(3).click();
+        await page.waitForURL('**/catalog/?need=storage');
+        assert.ok((await cards.count()) <= 12, 'a new list starts short');
+      });
+    },
+  },
+  {
+    name: 'Try again keeps keyboard visitors where they were',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.route('**/catalog.json', (r) => r.abort());
+        await page.goto(`${BASE}/catalog/`, { waitUntil: 'load' });
+        const retry = page.locator('.state-btn');
+        await retry.waitFor({ timeout: 20000 });
+        const failedAgain = page.waitForEvent('requestfailed');
+        await retry.press('Enter');
+        await failedAgain;
+        await page.waitForFunction(() => document.activeElement?.matches('.state-btn'), null, { timeout: 5000 });
+        assert.equal(await page.locator('.state[role="alert"]').count(), 1, 'the failure is announced');
+        await page.unroute('**/catalog.json');
+        await retry.press('Enter');
+        await page.waitForFunction(() => document.activeElement?.closest('.results-head'), null, { timeout: 8000 });
+      });
+    },
+  },
+  {
+    name: 'A tool is found by the name its card shows',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/catalog/?q=${encodeURIComponent('atproto (dart)')}`, { waitUntil: 'load' });
+        await page.locator('.results-count').waitFor({ timeout: 20000 });
+        assert.deepEqual(await page.locator('.card-name').allInnerTexts(), ['atproto (dart)']);
+      });
+    },
+  },
+  {
+    name: 'The Catalog lists tools and explains the labels without JavaScript',
+    async run(browser) {
+      await withPage(browser, { javaScriptEnabled: false }, async (page) => {
+        for (const lang of ['', '/es', '/ar']) {
+          await page.goto(`${BASE}${lang}/catalog/`, { waitUntil: 'load' });
+          assert.ok((await page.locator('.wcb-catalog-list a:visible').count()) >= 20);
+          assert.equal(await page.locator('.search input:visible, .need:visible').count(), 0, 'no controls that cannot work');
+          await page.locator('details.labels > summary').click();
+          assert.equal(await page.locator('.cat-legend li:visible').count(), 5);
+        }
+      });
+    },
+  },
+  {
+    name: "A tool's page shows its status beside its Build button, and the way back",
+    async run(browser) {
+      for (const [lang, words, home] of [['', /under review/i, 'Catalog'], ['/es', /en revisión/, 'Catálogo'], ['/ar', /قيد المراجعة/, 'الكتالوج']]) {
+        await withPage(browser, { viewport: { width: 390, height: 844 } }, async (page) => {
+          await page.goto(`${BASE}${lang}/catalog/?q=atproto.dart`, { waitUntil: 'load' });
+          await page.locator('.results .card').first().waitFor({ timeout: 20000 });
+          await page.locator('.card-name[href$="/catalog/atproto-dart/"]').click();
+          await page.waitForURL(`${BASE}${lang}/catalog/atproto-dart/`);
+          const bar = (await page.locator('nav.wcb-nav').boundingBox()).y;
+          for (const sel of ['h1', '.tool-start .build-with-this', '.tool-start .wcb-badge']) {
+            const box = await page.locator(sel).first().boundingBox();
+            assert.ok(box.y >= 0 && box.y + box.height < bar, `${lang} ${sel} is on the first screen`);
+          }
+          assert.match(await page.locator('.tool-start').innerText(), words);
+          const back = page.locator('.catalog-back');
+          assert.ok((await back.innerText()).includes(home));
+          await back.click();
+          await page.waitForURL(`**${lang}/catalog/?q=atproto.dart`);
+        });
+      }
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/catalog/`, { waitUntil: 'load' });
+        assert.equal(await page.locator('.catalog-back, .tool-start').count(), 0, 'not on the Catalog itself');
+        for (const path of ['/about/', '/privacy/', '/pie/about/', '/policies/']) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          assert.equal(await page.locator('.catalog-back, .tool-start').count(), 0, `not on ${path}`);
+        }
+        await page.goto(`${BASE}/catalog/atproto-dart/`, { waitUntil: 'load' });
+        assert.equal(await page.locator('.catalog-back').getAttribute('href'), '/catalog/');
+      });
+    },
+  },
+  {
     name: 'Connecting GitHub comes back to the same language',
     async run(browser) {
       await withPage(browser, {}, async (page) => {

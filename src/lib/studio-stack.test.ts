@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { eligibleForStack, autoPickable, advisoryRank, pinnedDependencies, receiptLine, hasVerifiedReceipt, uniqueNames } from './studio-stack.ts';
+import { eligibleForStack, autoPickable, advisoryRank, pinnedDependencies, receiptLine, hasVerifiedReceipt, uniqueNames, resolveSeed } from './studio-stack.ts';
 
 test('pinnedDependencies pins to each entry\'s recorded version, not "latest" (#3)', () => {
   const deps = [
@@ -159,4 +159,20 @@ test('uniqueNames tells same-named entries apart, and leaves an npm name alone',
     { name: 'a', url: '/1', ecosystem: 'dart' }, { name: 'a', url: '/2', ecosystem: 'js' }, { name: 'b', url: '/3', ecosystem: 'py' },
   ]);
   assert.deepEqual([...names], [['/1', 'a (dart)'], ['/2', 'a'], ['/3', 'b']]);
+});
+
+test('a page address finds that exact tool, and a plain name still works', () => {
+  const items = [
+    { name: 'atproto', url: '/catalog/atproto/', ecosystem: 'py' },
+    { name: 'atproto', url: '/catalog/atproto-dart/', ecosystem: 'dart' },
+    { name: '@atproto/api', url: '/catalog/atproto-api/', ecosystem: 'js' },
+  ];
+  assert.equal(resolveSeed('/catalog/atproto-dart/', items), 'atproto (dart)');
+  assert.equal(resolveSeed('/es/catalog/atproto-dart/', items), 'atproto (dart)');
+  assert.equal(resolveSeed('/ar/catalog/atproto-dart', items), 'atproto (dart)');
+  assert.equal(resolveSeed('atproto', items), 'atproto');
+  assert.equal(resolveSeed('atproto (dart)', items), 'atproto (dart)');
+  assert.equal(resolveSeed('@atproto/api', items), '@atproto/api');
+  assert.equal(resolveSeed('nothing-like-this', items), null);
+  assert.equal(resolveSeed('/catalog/nothing/', items), null);
 });

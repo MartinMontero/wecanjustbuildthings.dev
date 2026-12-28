@@ -7,17 +7,21 @@
  * No localStorage coupling, no 2,183-file diff — one override, the button shows
  * only for tool-type entries. Every other page keeps the plain title.
  */
+import { STRINGS, normalizeLang } from '../catalog/strings.ts';
+
 const { entry } = Astro.locals.starlightRoute;
 const data = entry.data as {
   title: string;
   entry_type?: string;
-  dependency_name?: string;
+  verification_status?: string;
   workbench?: boolean | 'wide';
 };
 
 const TOOL_TYPES = new Set(['tool', 'framework', 'library', 'service', 'protocol']);
+const inCatalog = data.entry_type === 'dataset' || TOOL_TYPES.has(data.entry_type ?? '');
 const isTool = Boolean(data.entry_type && TOOL_TYPES.has(data.entry_type));
-const seedName = data.dependency_name ?? data.title;
+// The page address, not the name: two entries can share a name.
+const seed = `${Astro.url.pathname.replace(/^\/(es|ar)(?=\/)/, '').replace(/\/$/, '')}/`;
 
 // Localize the button label AND the target from the page locale (house i18n
 // convention). Keep the link on the same locale as the page — mirroring
@@ -25,9 +29,13 @@ const seedName = data.dependency_name ?? data.title;
 // the English one.
 const locale = (Astro.currentLocale ?? 'en').slice(0, 2);
 const buildBase = locale === 'es' || locale === 'ar' ? `/${locale}/build/` : '/build/';
-const buildHref = `${buildBase}?seed=${encodeURIComponent(seedName)}`;
+const buildHref = `${buildBase}?seed=${encodeURIComponent(seed)}`;
 const buildLabel =
   locale === 'es' ? 'Construir con esto' : locale === 'ar' ? 'ابدأ البناء بهذه' : 'Build with this';
+const status = data.verification_status ?? 'under_review';
+const statusLabel = STRINGS[normalizeLang(locale)].verification[status] ?? status;
+const catalogHref = locale === 'es' || locale === 'ar' ? `/${locale}/catalog/` : '/catalog/';
+const backLabel = locale === 'es' ? 'Catálogo' : locale === 'ar' ? 'الكتالوج' : 'Catalog';
 ---
 
 {/* Tool pages opt into the wider bench column via frontmatter `workbench: true`
@@ -37,13 +45,34 @@ const buildLabel =
 {/* M3: the catalog explorer opts into the full-width bench so the receipt-card
     grid reaches its 3-column breakpoint on desktop. */}
 {data.workbench === 'wide' && <span class="workbench-marker--wide" hidden aria-hidden="true" />}
+{
+  inCatalog && (
+    <a class="catalog-back" href={catalogHref}>
+      <span aria-hidden="true">{locale === 'ar' ? '→' : '←'}</span> {backLabel}
+    </a>
+  )
+}
+{/* Go back to the list the visitor came from (saved by CatalogExplorer.svelte). */}
+{
+  inCatalog && (
+    <script is:inline>
+      try {
+        const view = sessionStorage.getItem('wcb.catalog.view');
+        if (view && view[0] === '?') document.querySelector('.catalog-back').search = view;
+      } catch {}
+    </script>
+  )
+}
 <h1 id="_top">{data.title}</h1>
 {
   isTool && (
-    <a class="build-with-this" href={buildHref}>
-      {buildLabel}
-      <span aria-hidden="true">→</span>
-    </a>
+    <p class="tool-start">
+      <a class="build-with-this" href={buildHref}>
+        {buildLabel}
+        <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
+      </a>
+      <span class={`wcb-badge wcb-badge--${status}`}>{statusLabel}</span>
+    </p>
   )
 }
 
@@ -55,6 +84,18 @@ const buildLabel =
     font-weight: 600;
     color: var(--sl-color-white);
   }
+  .catalog-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    min-block-size: 2.75rem;
+    font-weight: var(--weight-bold);
+    color: var(--structure);
+    text-decoration: none;
+  }
+  .catalog-back:hover { text-decoration: underline; }
+  .catalog-back + h1, .catalog-back ~ h1 { margin-top: 0; }
+  .tool-start { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-sm); margin: 0; }
   .build-with-this {
     display: inline-flex;
     align-items: center;
