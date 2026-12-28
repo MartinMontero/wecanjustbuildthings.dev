@@ -1117,6 +1117,52 @@ const TESTS = [
     },
   },
   {
+    name: 'Learn opens on the path',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 390, height: 844 } }, async (page) => {
+        for (const path of ['/start/', '/es/start/', '/ar/start/']) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          const go = await page.locator('.learn .btn--primary').boundingBox();
+          const bar = await page.locator('nav.wcb-nav').boundingBox();
+          assert.ok(go && go.y + go.height <= bar.y, `${path}: the start button is on the first screen`);
+          assert.equal(await page.locator('.learn ol a').count(), 5, `${path}: five steps`);
+          const size = await page.evaluate(() => {
+            const d = document.documentElement;
+            return { screens: d.scrollHeight / d.clientHeight, spill: d.scrollWidth - d.clientWidth };
+          });
+          assert.ok(size.screens <= 2.5, `${path}: ${size.screens.toFixed(2)} screens long`);
+          assert.ok(size.spill <= 0, `${path}: scrolls sideways by ${size.spill}px`);
+          if (path === '/ar/start/') {
+            const n = await page.locator('.learn .n').first().boundingBox();
+            const what = await page.locator('.learn .what').first().boundingBox();
+            assert.ok(n.x > what.x, 'Arabic: the step number sits on the right');
+          }
+        }
+      });
+    },
+  },
+  {
+    name: 'Learn has one next step from start to Build',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        for (const prefix of ['', '/ar']) {
+          await page.goto(`${BASE}${prefix}/start/`, { waitUntil: 'load' });
+          await page.locator('.learn .btn--primary').click();
+          const steps = [];
+          for (let i = 0; i < 20 && new URL(page.url()).pathname !== `${prefix}/build/`; i++) {
+            steps.push((await page.locator('.learn-step').innerText()).match(/\d/)[0]);
+            assert.equal(await page.locator('a[rel="next"]').count(), 1, page.url());
+            const href = await page.locator('a[rel="next"]').getAttribute('href');
+            await page.locator('a[rel="next"]').click();
+            await page.waitForURL(`${BASE}${href}`);
+          }
+          assert.equal(new URL(page.url()).pathname, `${prefix}/build/`);
+          assert.deepEqual([...new Set(steps)], ['1', '2', '3', '4', '5']);
+        }
+      });
+    },
+  },
+  {
     name: 'Rail never covers content',
     async run(browser) {
       for (const viewport of [{ width: 1280, height: 900 }, { width: 640, height: 900 }]) {

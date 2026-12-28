@@ -1,16 +1,23 @@
 ---
-title: What this is
-description: A 3-minute orientation to We Can Just Build Things — the catalog, the guided flow, and the policy engine that sit above your AI agent.
+title: Learn
+description: 'Five steps to lead the work when AI agents do the building: what they do, what stays with you, and how to keep the result accountable.'
 entry_type: page
+tableOfContents: false
 sidebar:
   order: 1
 ---
 
-import { Steps, Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import LearnPath from '../../../components/learn/LearnPath.astro';
+
+<LearnPath />
+
+<details>
+<summary>What this is</summary>
 
 **We Can Just Build Things** is an open operational system for building production-grade,
-privacy-respecting software with AI agents — without having to already be a
-developer to make the decisions that matter.
+privacy-respecting software with AI agents. You are the architect: you direct the agents and make the
+decisions that matter.
 
 It exists because people with ideas hit a wall the moment they try to act on
 them. Not a wall of capability — a wall of **navigation**. There is no shortage
@@ -26,7 +33,7 @@ it — **enforced by tooling, not by good intentions in a README.**
 Signing in is optional. If you want to, sign in with your Bluesky account;
 there is nothing to install.
 
-## The three things it gives you
+### What it gives you
 
 <CardGrid>
   <LinkCard
@@ -51,36 +58,11 @@ there is nothing to install.
   />
 </CardGrid>
 
-## How you'll actually use it
-
-<Steps>
-
-1. **Start from your problem, not a tool.** Walk the [build flow](/pie/about/) to
-   turn an intent ("my community needs to document evictions safely") into a
-   shape: what you have, what's missing, what the working theory is.
-
-2. **Get a screened shortlist.** By the end you have concrete components, each
-   marked verified or under review, that match your stage, your stack, and the values you care about.
-
-3. **Hand the frame to an agent.** Point Goose or Claude Code at the
-   [recipes](/recipes/) and [skills](/contribute/). The agent runs *inside* a
-   set of decisions that have already been made, verified, and documented.
-
-4. **Ship something accountable.** The output is a stable artifact someone can
-   audit — pinned dependencies, a clean provider posture, a real license.
-
-</Steps>
-
-<Aside type="tip" title="You don't have to become a developer">
-The person defining what their community needs never has to become an engineer.
-But the product they deliver should be indistinguishable from one built by a
-professional team. That gap is what the catalog, the flow, and the policy engine
-close.
-</Aside>
-
-## Who it's for
+### Who it's for
 
 This is **not** built for the founder who already controls the agent network and
 sets the norms. It's built for the organizer, the nonprofit, the feminist tech
 collective — the person who has to *trust* a system without being able to see
 inside it. Read [why that distinction matters →](/start/vs-harness/)
+
+</details>

@@ -88,7 +88,7 @@ The three ideas are one argument, and the order matters:
 
 **The short version**, for sharing and for the top of the section. Martin rejected the
 first one: random snippets, no narrative flow. This one says who made it, who leads,
-and who decides, in that order. Waiting for his answer:
+and who decides, in that order. Martin called it "fine for now" on 2026-12-28:
 
 > AI learned what it knows from all of us. Here you put it to work for your community.
 > Together you decide what is worth building, you direct the agents that build it, and
@@ -220,8 +220,8 @@ step 1, which can go sooner.
 5. The project's instructions say "builders who direct AI agents, whatever their background".
 6. The rule that matters most: nothing may connect a builder to Meta, OpenAI or xAI, or
    let them collect any data.
+7. The short version is "fine for now".
 
 ## Still open
 
-1. Does the new short version work?
-2. Until the reader arrives, does new text stay in English for the browser to translate?
+1. Until the reader arrives, does new text stay in English for the browser to translate?

@@ -10,7 +10,9 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-26-sister-site-redesign-design.md`, with Martin's direction of 2026-12-27 in `docs/superpowers/specs/2026-12-27-one-voice-and-workbench-link-design.md`
 
-**Status:** waiting for Martin's approval. No Learn or Check code has changed. Builds on https://github.com/MartinMontero/wecanjustbuildthings.dev/pull/97.
+**Status:** approved by Martin, 2026-12-28. Tasks 1 and 2 are https://github.com/MartinMontero/wecanjustbuildthings.dev/pull/98. Tasks 3 to 5 are on the local branch `redesign/learn-path`.
+
+**Changed while building:** the plan had step 4 lead to `/build/` and also had "next" pass through all five steps. Build has no "next", so step 4 offers Build beside the next page and step 5 ends there. The next button is `src/components/learn/LearnNext.astro`, shown by the footer, instead of a Pagination override. PIE pages keep their own reading order. The landing page drops the old "How you'll actually use it" list, which step 1's "How it works" already covers.
 
 ## What is wrong today
 

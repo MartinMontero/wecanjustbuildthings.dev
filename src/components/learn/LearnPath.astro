@@ -1,0 +1,67 @@
+---
+/** The Learn landing page: how the work is shared out, then the five steps in order. */
+import { langOf } from '../../lib/nav-sections.ts';
+import { LEARN_PATH, localHref } from '../../lib/learn-path.ts';
+
+const lang = langOf(Astro.url.pathname);
+const t = {
+  en: {
+    lead: 'An agent can write the code now. It cannot tell you what deserves to exist, who it should serve, or when to stop. You bring that judgment, and you answer for what ships. These five steps show you how to lead the work.',
+    start: 'Start with step 1',
+    path: 'The five steps',
+    unsure: 'Still working out what to build?',
+  },
+  es: {
+    lead: 'Hoy un agente puede escribir el código. No puede decirte qué merece existir, a quién debe servir ni cuándo parar. Ese criterio lo pones tú, y tú respondes por lo que se lanza. Estos cinco pasos te enseñan a dirigir el trabajo.',
+    start: 'Empieza por el paso 1',
+    path: 'Los cinco pasos',
+    unsure: '¿Aún no sabes qué construir?',
+  },
+  ar: {
+    lead: 'يستطيع الوكيل اليوم أن يكتب الشيفرة. لكنه لا يستطيع أن يخبرك بما يستحق أن يوجد، ولا بمن ينبغي أن يخدم، ولا متى يتوقف. هذا الحكم لك، وأنت المسؤول عمّا يُطلَق. تعلّمك هذه الخطوات الخمس كيف تقود العمل.',
+    start: 'ابدأ بالخطوة 1',
+    path: 'الخطوات الخمس',
+    unsure: 'ما زلت تفكّر فيما ستبنيه؟',
+  },
+}[lang];
+const first = (i: number) => localHref(LEARN_PATH[i]!.pages[0]!.path, lang);
+const workbench = LEARN_PATH.find((s) => s.id === 'decide')!.aside!;
+---
+
+<div class="learn not-content">
+  <p class="lead">{t.lead}</p>
+  <p><a class="btn btn--primary" href={first(0)}>{t.start} <span aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span></a></p>
+  <h2 id="path">{t.path}</h2>
+  <ol>
+    {LEARN_PATH.map((s, i) => (
+      <li>
+        <a href={first(i)}>
+          <span class="n" aria-hidden="true">{i + 1}</span>
+          <span class="what"><strong>{s.title[lang]}</strong><span>{s.why[lang]}</span></span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <p class="unsure">{t.unsure} <a href={workbench.href}>{workbench.title[lang]}</a></p>
+</div>
+
+<style>
+  .learn { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+  .learn p, .learn h2, .learn ol { margin: 0; padding: 0; }
+  .lead { line-height: 1.6; color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; gap: var(--space-2xs); text-decoration: none; }
+  h2 { font-size: var(--step-2); line-height: 1.2; color: var(--ink); }
+  h2::before { content: none; }
+  ol { display: grid; gap: var(--space-xs); list-style: none; }
+  li a {
+    display: flex; align-items: center; gap: var(--space-sm);
+    min-block-size: 3rem; padding: var(--space-xs) var(--space-sm);
+    background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius);
+    color: var(--ink-soft); text-decoration: none;
+  }
+  li a:hover { border-color: var(--structure); }
+  .n { flex: none; inline-size: 1.5rem; font-family: var(--font-display); font-size: var(--step-2); font-weight: var(--weight-bold); color: var(--structure); text-align: center; }
+  .what { display: grid; gap: var(--space-3xs); line-height: 1.4; }
+  .what strong { color: var(--ink); }
+  .unsure a { display: inline-flex; align-items: center; min-block-size: 2.75rem; color: var(--structure); font-weight: var(--weight-medium); }
+</style>

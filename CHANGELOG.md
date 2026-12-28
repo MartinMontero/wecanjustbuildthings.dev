@@ -6,6 +6,8 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 ## 2026-12-28
 
 ### Changed
+- **Learn** opens on a path of five steps, with one next step on every page. The side menu follows
+  the same order, and everything else sits under Reference. No address changed.
 - The Learn pages no longer recommend Aider, which requires OpenAI's code library.
 - **Check** says "clean" only when everything a package needs was checked. It now says when a
   package needs code from a blocked company, and when we have not checked.

@@ -11,6 +11,6 @@ export const onRequest = defineRouteMiddleware((context) => {
   const section = sectionOf(context.url.pathname);
   route.sidebar = trimSidebar(route.sidebar, section);
   if (route.sidebar.length === 0) route.hasSidebar = false;
-  // Previous/next follow the reading order, which only Learn has.
-  if (section !== 'learn') route.pagination = { prev: undefined, next: undefined };
+  // Learn has one next step instead (src/components/learn/LearnNext.astro).
+  route.pagination = { prev: undefined, next: undefined };
 });

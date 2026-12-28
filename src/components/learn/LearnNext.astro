@@ -1,0 +1,33 @@
+---
+/** The end of a Learn page: one next step, and the tool that fits this point. */
+import { langOf, sectionOf } from '../../lib/nav-sections.ts';
+import { localHref, nextInPath, stepOf } from '../../lib/learn-path.ts';
+
+const path = Astro.url.pathname;
+const lang = langOf(path);
+const next = nextInPath(path);
+const here = stepOf(path);
+// The tool belongs to the end of its step, not to every page in it.
+const isLast = here && here.step.pages.at(-1)!.path === path.replace(/^\/(es|ar)(?=\/)/, '').replace(/\/*$/, '/');
+const aside = isLast ? here.step.aside : undefined;
+const nextWord = { en: 'Next', es: 'Siguiente', ar: 'التالي' }[lang];
+const isLanding = /^\/(?:(?:es|ar)\/)?start\/?$/.test(path);
+---
+
+{
+  sectionOf(path) === 'learn' && next && !isLanding && (
+    <div class="learn-next">
+      <a class="btn btn--primary" href={next.href} rel="next">
+        <span>{nextWord}: {next.title}</span>
+        <span aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span>
+      </a>
+      {aside && <a class="learn-next__aside" href={localHref(aside.href, lang)}>{aside.title[lang]}</a>}
+    </div>
+  )
+}
+
+<style>
+  .learn-next { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); }
+  .learn-next .btn { display: inline-flex; align-items: center; gap: var(--space-2xs); text-decoration: none; }
+  .learn-next__aside { display: inline-flex; align-items: center; min-block-size: 2.75rem; color: var(--structure); font-weight: var(--weight-medium); }
+</style>
