@@ -30,6 +30,12 @@ export const REMOVED: RemovedEntry[] = [
     removed: '2026-12-28',
   },
   {
+    name: 'Void',
+    ecosystem: 'js',
+    reason: "Rebuilt in 2026 with OpenAI's Codex as one of its parts.",
+    removed: '2026-12-28',
+  },
+  {
     name: 'Quivr',
     ecosystem: 'py',
     reason: "Pulls in `facebookgo/clock`, a code library made by Meta (github.com/facebookarchive/clock).",
@@ -153,6 +159,7 @@ export const REMOVED: RemovedEntry[] = [
       ['smolagents', 'py'],
       ['Stagehand', 'js'],
       ['txtai', 'py'],
+      ['SWE-agent', 'py'],
     ] as const
   ).map(([name, ecosystem]) => ({ name, ecosystem, reason: 'Can be set to send data to OpenAI, and has no provider lockdown recipe yet.', removed: '2026-12-28' })),
 ];

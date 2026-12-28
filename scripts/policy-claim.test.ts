@@ -21,6 +21,10 @@ test('an unread or missing record never reads as "no dependency"', () => {
   assert.match(policyClaim('direct'), /declares no dependency/);
 });
 
-test('the Goose page points to its lockdown recipe', () => {
-  assert.match(readFileSync('src/content/docs/catalog/goose.mdx', 'utf8'), /\/recipes\/goose-provider-lockdown\//);
+test('the Goose and Ollama pages point to their lockdown recipes', () => {
+  for (const tool of ['goose', 'ollama']) {
+    const text = readFileSync(`src/content/docs/catalog/${tool}.mdx`, 'utf8');
+    assert.ok(text.includes(`/recipes/${tool}-provider-lockdown/`), tool);
+    assert.match(text, /^provider_agnostic: true/m, tool);
+  }
 });

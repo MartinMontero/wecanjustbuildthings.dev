@@ -28,11 +28,12 @@ test('a removed tool is recognised by the display name an import would use', () 
 });
 
 test('AI tools that can be pointed at a banned company stay out until they have a lockdown recipe', () => {
-  assert.equal(REMOVED.filter((r) => r.reason.includes('lockdown recipe')).length, 66);
+  assert.equal(REMOVED.filter((r) => r.reason.includes('lockdown recipe')).length, 67);
   assert.ok(isRemoved({ name: 'OpenCode', ecosystem: 'js' }));
   assert.ok(isRemoved({ name: 'AnythingLLM', ecosystem: 'js' }));
   assert.equal(isRemoved({ name: 'Goose', ecosystem: 'rust' }), false, 'Goose has its recipe');
-  assert.equal(isRemoved({ name: 'Ollama', ecosystem: 'go' }), false, 'Ollama stays while its recipe is written');
+  assert.equal(isRemoved({ name: 'Ollama', ecosystem: 'go' }), false, 'Ollama has its recipe');
+  assert.ok(isRemoved({ name: 'SWE-agent', ecosystem: 'py' }));
 });
 
 test('a full rebuild leaves removed tools out, although its source list still names them', () => {
@@ -45,6 +46,10 @@ test('a full rebuild leaves removed tools out, although its source list still na
 
 test('Python zstandard bundles the same Meta code as Rust zstd', () => {
   assert.equal(isRemoved({ name: 'zstandard', ecosystem: 'py' }), true);
+});
+
+test('Void stays out while OpenAI\'s Codex is one of its parts', () => {
+  assert.ok(isRemoved({ name: 'Void', ecosystem: 'js' }));
 });
 
 test('Quivr stays out while it pulls in code Meta made', () => {

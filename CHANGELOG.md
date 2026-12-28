@@ -50,11 +50,12 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   Laminar, Langflow, Langfuse, LiveKit Agents, Mastra, mcp-agent, n8n, NeMo Guardrails, Notte,
   OpenCode, OpenHands, OpenLLMetry, PraisonAI, PydanticAI, Qwen Code, Ruflo, Semantic Kernel,
   Strands Agents, Swarms, TEN Framework, Warp and Weave. Each can come back once it has a recipe.
-  Goose has one. Ollama stays while its recipe is written.
+  Goose and Ollama have one.
 - 26 more for the same reason, found by a second search: Activepieces, Agno, Arize Phoenix, AutoGen,
   BeeAI Framework, bolt.diy, Bytebot, Continue.dev, Flowise, LaVague, Lead-Agent, LlamaIndex,
   Microsoft Agent Framework, Onyx, Open Interpreter, OWL, Plandex, R2R, RAGFlow, Rebuff, Roo Code,
   SeleniumSelfHealing.Reqnroll, Skyvern, smolagents, Stagehand and txtai.
+- SWE-agent, for the same reason, and Void, which was rebuilt with OpenAI's Codex as one of its parts.
   AnythingLLM also leaves the models page.
 - Quivr, which pulls in a small code library made by Meta under an old account name.
 
@@ -64,6 +65,8 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   reach OpenAI through a ChatGPT sign-in.
 - The first provider-lockdown recipe: set Goose to a permitted AI company and block Meta,
   OpenAI and xAI on the builder's own computer. Every recipe must now forbid Meta as well.
+- A lockdown recipe for Ollama: turn its cloud features off, and block the addresses it can use to
+  pass messages to OpenAI.
 - Go modules are blocked for every GitHub account on the blocklist, not a separate shorter list.
 - React, React Native and Metro keep their "made by Meta" label when the Catalog is rebuilt, even
   though their code moved to another GitHub account.

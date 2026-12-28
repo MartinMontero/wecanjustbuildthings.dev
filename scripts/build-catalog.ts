@@ -28,7 +28,10 @@ import { isRemoved } from './lib/removed.ts';
 import type { Ecosystem } from '../enforcement/types.ts';
 
 /** AI tools admitted because a recipe keeps them away from the excluded companies. */
-const LOCKDOWN_RECIPES: Record<string, string> = { Goose: '/recipes/goose-provider-lockdown/' };
+const LOCKDOWN_RECIPES: Record<string, string> = {
+  Goose: '/recipes/goose-provider-lockdown/',
+  Ollama: '/recipes/ollama-provider-lockdown/',
+};
 const dependencyRecords = JSON.parse(readFileSync('data/catalog-dependencies.json', 'utf8')).tools as Record<string, { depth: string } | undefined>;
 
 interface SeedRow {
