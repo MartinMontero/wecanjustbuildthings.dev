@@ -38,6 +38,7 @@ test('detects the addresses Meta and OpenAI use to collect data from a page or a
   const cases: Array<[string, string]> = [
     ['https://connect.facebook.net/en_US/fbevents.js', 'meta'], // the Meta Pixel and login script
     ['https://www.facebook.com/tr?id=1&ev=PageView', 'meta'], // the Pixel without JavaScript
+    ['https://www.facebook.com/tr/?id=1&ev=PageView', 'meta'],
     ['https://api.llama.com/v1/chat', 'meta'],
     ['https://llama.developer.meta.com/x', 'meta'],
     ['https://chatgpt.com/backend-api/codex', 'openai'],

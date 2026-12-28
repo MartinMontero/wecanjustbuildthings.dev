@@ -13,13 +13,14 @@
  * Flags: --limit <n>  --out <dir>  --source <csv|seed>
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fetchRegistry, type RegistryInfo } from './lib/registries.ts';
 import { fetchGitHubMeta, maintenanceStatus, parseGitHubRepo } from './lib/github.ts';
 import { getCached } from './lib/http.ts';
 import { uniqueSlug } from './slugify.ts';
 import { loadExcludedOrgs } from '../enforcement/config.ts';
 import { matchDependency, matchGitHubOwner } from '../enforcement/matcher.ts';
+import { originOf } from './lib/origin.ts';
 import { isRemoved } from './lib/removed.ts';
 import type { Ecosystem } from '../enforcement/types.ts';
 
@@ -210,7 +211,7 @@ function dedupeMerge(rows: SeedRow[]): SeedRow[] {
   return [...map.values()];
 }
 
-function loadRows(): SeedRow[] {
+export function loadRows(): SeedRow[] {
   // --add <file>: build ONLY the rows in <file> into the catalog, leaving every
   // existing entry untouched. Lets us integrate a handful of new tools without a
   // full regen (which, without a GitHub token, would drop verified entries back
@@ -436,7 +437,6 @@ async function buildEntry(row: SeedRow, used: Set<string>, spdxIds: Set<string>)
   // (Meta) that ships permissively-licensed, non-data-routing libraries (React,
   // Lexical, …) is INCLUDED with a visible origin advisory rather than blocked;
   // its data-routing SDKs are still caught by the name screen below.
-  let originAdvisory: string | undefined;
   if (gh) {
     const ownerHit = matchGitHubOwner(gh.owner, orgs);
     if (ownerHit) {
@@ -446,9 +446,9 @@ async function buildEntry(row: SeedRow, used: Set<string>, spdxIds: Set<string>)
         console.warn(`  ✗ ${slug}: blocked — repo owner "${gh.owner}" → ${ownerHit.org_key}`);
         return { slug, name: row.name, ecosystem: row.ecosystem, verification_status: 'blocked' };
       }
-      originAdvisory = ownerHit.org_key;
     }
   }
+  const originAdvisory = originOf(row, gh?.owner, orgs);
   // Name/coordinate screen (catches registry packages owned by excluded orgs,
   // including Meta's data-routing SDKs like facebook-nodejs-business-sdk).
   if (matchDependency({ name: row.name, ecosystem: row.ecosystem, source_file: 'seed' }, orgs).length > 0) {
@@ -615,7 +615,10 @@ async function main(): Promise<void> {
   console.log(`\nDone: ${built.length} entries — ${verified} verified, ${review} under review, ${blocked} blocked.`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exitCode = 1;
-});
+// Only when run as a command, so a test can import the functions above.
+if (basename(process.argv[1] ?? '') === 'build-catalog.ts') {
+  main().catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  });
+}

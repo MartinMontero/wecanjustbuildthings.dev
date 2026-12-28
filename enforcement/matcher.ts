@@ -67,7 +67,9 @@ export function matchDependency(dep: DependencyRef, orgs: ExcludedOrg[]): Policy
       }
       case 'go': {
         const lname = name.toLowerCase();
-        const hit = org.go_module_prefixes.find((pre) => {
+        // A module on GitHub is owned by the account in its path, so every listed account counts here too.
+        const prefixes = [...org.go_module_prefixes, ...org.github_orgs.map((o) => `github.com/${o}/`)];
+        const hit = prefixes.find((pre) => {
           const lpre = pre.toLowerCase();
           return lname === lpre.replace(/\/$/, '') || lname.startsWith(lpre);
         });

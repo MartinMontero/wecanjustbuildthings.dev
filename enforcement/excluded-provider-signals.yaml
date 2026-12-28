@@ -59,6 +59,7 @@ meta:
     - facebook.com/tr?           # the Pixel's address when it runs without JavaScript
     - api.meta.ai                # Meta's model service
     - auth.meta.com
+    - facebook.com/tr/?          # the same address, written with a slash
     - api.llama.com              # Meta's hosted Llama service
     - llama.developer.meta.com
   imports:
