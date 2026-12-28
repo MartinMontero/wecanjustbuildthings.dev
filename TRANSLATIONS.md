@@ -35,6 +35,7 @@ A translated page lives at `src/content/docs/<locale>/<same path as English>`.
 All other narrative pages were machine-translated (es + ar) and need a native
 speaker's pass for tone and idiom before being considered final:
 
+- The messages for a plan that arrives in a link, added 2026-12-28 to the plan check on the Build page.
 - Catalog-status wording, rewritten 2026-12-27 on the About, Security, Build, Catalog,
   Goose, skills, Pie and Start pages and in the Catalog and Build Studio islands: check
   how "screened", "verified" and "under review" read in both languages.

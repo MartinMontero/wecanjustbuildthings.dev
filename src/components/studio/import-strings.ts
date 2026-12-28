@@ -12,6 +12,7 @@ export type Outcome = 'carries' | 'needs_ok' | 'review' | 'rule' | 'unchecked' |
 export interface ImportStrings {
   head: string; intro: string; pick: string; reading: string; again: string; back: string;
   refused: string; refusedHelp: string; details: string; tooBig: string;
+  fromLink: string; linkRefused: string; linkHelp: string; linkOldBrowser: string;
   found: string; carryOn: string; wordsOnly: string;
   tally: (carry: number, left: number) => string;
   labels: Record<ReportLabel, [tone: 'ok' | 'warn' | 'danger' | 'pending', title: string, action: string]>;
@@ -41,6 +42,10 @@ export const IMPORT_STR: Record<Lang, ImportStrings> = {
     refusedHelp: 'Save the handoff again from the workbench, then open the new file here.',
     details: 'What was wrong:',
     tooBig: 'The file is larger than 256 KB, so it was not read.',
+    fromLink: 'This plan came in a link. Carry on only if it is yours, or you trust who sent it.',
+    linkRefused: 'The plan in this link could not be read',
+    linkHelp: 'The link may have been cut short. Go back to the workbench and try again, or save the plan as a file and open it here.',
+    linkOldBrowser: 'This browser cannot open a plan from a link. Save it as a file at the workbench, then open the file here.',
     found: 'Here is what we found',
     carryOn: 'Carry on with this plan',
     wordsOnly: 'Only your words carry over: the name, goal, reason and what good looks like. No tool does, because the check could not finish.',
@@ -112,6 +117,10 @@ export const IMPORT_STR: Record<Lang, ImportStrings> = {
     refusedHelp: 'Guarda el traspaso otra vez desde el workbench y abre aquí el archivo nuevo.',
     details: 'Qué falló (en inglés):',
     tooBig: 'El archivo pesa más de 256 KB, así que no se leyó.',
+    fromLink: 'Este plan llegó en un enlace. Continúa solo si es tuyo o si confías en quien lo envió.',
+    linkRefused: 'No se pudo leer el plan de este enlace',
+    linkHelp: 'Puede que el enlace esté cortado. Vuelve al workbench e inténtalo de nuevo, o guarda el plan como archivo y ábrelo aquí.',
+    linkOldBrowser: 'Este navegador no puede abrir un plan desde un enlace. Guárdalo como archivo en el workbench y abre el archivo aquí.',
     found: 'Esto es lo que encontramos',
     carryOn: 'Continuar con este plan',
     wordsOnly: 'Solo se incluyen tus palabras: el nombre, la meta, el porqué y cómo se ve un buen resultado. No se incluye ninguna herramienta, porque la revisión no pudo terminar.',
@@ -183,6 +192,10 @@ export const IMPORT_STR: Record<Lang, ImportStrings> = {
     refusedHelp: 'احفظ ملف التسليم مرة أخرى من workbench، ثم افتح الملف الجديد هنا.',
     details: 'ما الخطأ (بالإنجليزية):',
     tooBig: 'حجم الملف أكبر من 256 KB، لذلك لم يُقرأ.',
+    fromLink: 'وصلت هذه الخطة في رابط. تابع فقط إذا كانت خطتك أو كنت تثق بمن أرسلها.',
+    linkRefused: 'تعذّرت قراءة الخطة في هذا الرابط',
+    linkHelp: 'ربما وصل الرابط ناقصاً. ارجع إلى workbench وحاول مرة أخرى، أو احفظ الخطة كملف وافتحه هنا.',
+    linkOldBrowser: 'لا يستطيع هذا المتصفح فتح خطة من رابط. احفظها كملف في workbench، ثم افتح الملف هنا.',
     found: 'هذا ما وجدناه',
     carryOn: 'تابع بهذه الخطة',
     wordsOnly: 'تنتقل كلماتك فقط: الاسم والهدف والسبب وكيف يبدو النجاح. لا تنتقل أي أداة لأن الفحص لم يكتمل.',

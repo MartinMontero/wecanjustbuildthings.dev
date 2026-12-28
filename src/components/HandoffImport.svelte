@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
    * HandoffImport — reads an `aiw.handoff/1.x` brief from the AI Research
-   * Workbench, shows what WeCan found, and hands Build Studio only what
+   * Workbench, from a file or a link, shows what WeCan found, and hands Build Studio only what
    * carryPlan() allows (contract DECISIONS.md D3, D7 and D10).
    *
    * Privacy and safety (contract DECISIONS.md D7):
-   *   - the file is read in the browser with File.text(); its contents are never
-   *     sent anywhere. The only requests are the two static files Build Studio
+   *   - the file is read in the browser with File.text(), and a link by
+   *     link.ts (D11). The contents are never sent anywhere. The only requests are the two static files Build Studio
    *     already loads, /catalog.json and /policy.json. Nothing reaches /api/*.
    *   - every piece of brief text is rendered with {...} text interpolation,
    *     never {@html}, and brief addresses are shown as a domain, never linked
@@ -16,9 +16,10 @@
    *
    * Build Studio shows this only when PUBLIC_HANDOFF_IMPORT=on (BuildPage.astro).
    */
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import Receipt from './Receipt.svelte';
   import { parseHandoff, HANDOFF_LIMITS, type Handoff } from '../lib/handoff/schema.ts';
+  import { readPlanLink, type LinkProblem } from '../lib/handoff/link.ts';
   import { reconcile, type CatalogItem, type ReconciliationReport, type PieceRow, STATUS_ORDER } from '../lib/handoff/reconcile.ts';
   import { carries, carryPlan, type CarriedPlan } from '../lib/handoff/carry.ts';
   import { uniqueNames } from '../lib/studio-stack.ts';
@@ -27,7 +28,8 @@
   import type { ExcludedOrg, ProviderSignals } from '../../enforcement/types.ts';
 
   /** onedit: the plan on screen changed, so any question about the old one is void. */
-  let { lang, oncarry, onedit, onback }: { lang: Lang; oncarry: (plan: CarriedPlan) => void; onedit: () => void; onback: () => void } = $props();
+  /** linked: a plan that arrived in a link. It is read without a click; nothing carries until the builder says so. */
+  let { lang, linked, oncarry, onedit, onback }: { lang: Lang; linked: { data: string } | null; oncarry: (plan: CarriedPlan) => void; onedit: () => void; onback: () => void } = $props();
   const t = $derived(IMPORT_STR[lang]);
   const num = (n: number) => n.toLocaleString(lang);
 
@@ -36,7 +38,11 @@
   let unknownFields = $state<string[]>([]);
   let errors = $state<string[]>([]);
   let tooBig = $state(false);
+  let linkProblem = $state<LinkProblem | null>(null);
+  let fromLink = $state(false);
   let busy = $state(false);
+  // Counts what was opened, so a slow read never replaces a newer one.
+  let turn = 0;
   let foundHead = $state<HTMLElement | null>(null);
   let acknowledged = $state<Set<string>>(new Set());
   let input = $state<HTMLInputElement | null>(null);
@@ -56,24 +62,51 @@
     report = reconcile({ handoff, catalog: sources.catalog, policy: sources.policy, acknowledged });
   }
 
-  async function onFile(e: Event) {
+  function clear() {
     onedit();
+    turn += 1;
+    errors = []; tooBig = false; linkProblem = null; fromLink = false; busy = false;
+    report = null; handoff = null; unknownFields = []; acknowledged = new Set();
+  }
+
+  async function onFile(e: Event) {
+    clear();
     const file = (e.currentTarget as HTMLInputElement).files?.[0];
-    errors = []; tooBig = false; report = null; handoff = null; unknownFields = []; acknowledged = new Set();
     if (!file) return;
     if (file.size > HANDOFF_LIMITS.maxBytes) { tooBig = true; return; }
+    await open(() => file.text());
+  }
+
+  async function onLink(data: string) {
+    clear();
+    fromLink = true;
+    await open(async () => {
+      const r = await readPlanLink(data);
+      if (r.ok) return r.text;
+      linkProblem = r.problem;
+      return null;
+    });
+  }
+  $effect(() => { const l = linked; if (l) untrack(() => { void onLink(l.data); }); });
+
+  /** Reads a plan and checks it. The text is untrusted, whichever way it came. */
+  async function open(read: () => Promise<string | null>) {
+    const mine = turn;
     busy = true;
     try {
-      const parsed = parseHandoff(await file.text());
+      const text = await read();
+      if (mine !== turn || text === null) return;
+      const parsed = parseHandoff(text);
       if (!parsed.ok) { errors = parsed.errors; return; }
+      await loadSources();
+      if (mine !== turn) return;
       handoff = parsed.handoff;
       unknownFields = parsed.unknownFields;
-      await loadSources();
       run();
       await tick();
       foundHead?.focus();
     } finally {
-      busy = false;
+      if (mine === turn) busy = false;
     }
   }
 
@@ -86,8 +119,7 @@
   }
 
   async function reset() {
-    onedit();
-    report = null; handoff = null; errors = []; tooBig = false; unknownFields = []; acknowledged = new Set();
+    clear();
     await tick(); // the file picker mounts again once the report is cleared
     if (input) { input.value = ''; input.focus(); }
   }
@@ -126,8 +158,12 @@
     {/if}
     {#if tooBig}
       <Receipt status="warn" title={t.refused} action={t.tooBig} />
+    {:else if linkProblem === 'unsupported'}
+      <Receipt status="warn" title={t.linkRefused} action={t.linkOldBrowser} />
+    {:else if linkProblem}
+      <Receipt status="warn" title={t.linkRefused} action={t.linkHelp} />
     {:else if errors.length}
-      <Receipt status="warn" title={t.refused} action={t.refusedHelp} />
+      <Receipt status="warn" title={fromLink ? t.linkRefused : t.refused} action={fromLink ? t.linkHelp : t.refusedHelp} />
       <p class="meta">{t.details} <span lang="en" dir="ltr">{errors.join(' ')}</span></p>
     {/if}
   </div>
@@ -136,6 +172,7 @@
     {@const [st, title, action] = t.labels[report.label]}
     <h2 bind:this={foundHead} tabindex="-1">{t.found}</h2>
     <p class="meta">{t.from(handoff.project.name, (handoff.provenance?.exported_at ?? handoff.created_at).slice(0, 10))}</p>
+    {#if fromLink}<p class="from-link">{t.fromLink}</p>{/if}
     <div class="result" role="status">
       <Receipt status={st} {title} {action} />
       <p>{checked ? t.tally(carrying, gates.length - carrying) : t.wordsOnly}</p>

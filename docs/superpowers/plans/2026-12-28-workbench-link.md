@@ -34,6 +34,15 @@ The three steps, in the same words on both sites:
 - **The browser's history keeps it.** I tested Chromium with a page that cleaned its address at once. The marker was still in the browser's history, session and cache files. A website cannot remove it. If someone has history sync turned on, their browser may copy it to their browser account. The approved design says this about notes only; it is true of the whole plan. Firefox and Safari are not tested.
 - **The Workbench is published by hand** with `npm run deploy`. It has no automatic checks on GitHub.
 
+## Found while building, 2026-12-28
+
+The two libraries hardly overlap. All six of the Workbench's ready-made starting points were
+checked with every piece they suggest: 44 pieces to build on, and none carries over at once. One would
+carry after the builder ticks its box; the other 43 are not in WeCan's Catalog. Across the Workbench's
+whole library (2,063 items), 1,551 would count as something to build on: 5 carry at once,
+25 need a tick, 8 are blocked and 1,513 are unknown to WeCan. The link works, but most plans will
+arrive with only their words. Closing that gap is its own piece of work, and Martin decides when.
+
 ## Decisions for Martin
 
 1. **The history problem.** The plan's name, goal, reasons and pieces would stay in the builder's own browser history.

@@ -12,6 +12,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { deflateRawSync } from 'node:zlib';
 import { unzipSync, strFromU8 } from 'fflate';
 import { chromium } from 'playwright';
 import { LEARN_PATH } from '../src/lib/learn-path.ts';
@@ -81,6 +82,8 @@ async function openPlan(page, path = '/build/', edit = (p) => p) {
   await page.locator('.handoff input[type=file]').setInputFiles({ name: 'p.handoff.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(plan)) });
   await page.locator('.handoff .btn--primary').waitFor({ timeout: 20000 });
 }
+/** The address the Workbench makes for a plan (contract D11). */
+const planLink = (plan) => `#plan=1.${deflateRawSync(JSON.stringify(plan)).toString('base64url')}`;
 /** Two real catalog tools, one verified and one under review with a recorded commit. */
 const catalogSample = async () => {
   const items = JSON.parse(readFileSync('dist/catalog.json', 'utf8')).filter((i) => i.kind !== 'dataset' && !i.advisory && i.repo);
@@ -475,6 +478,13 @@ const TESTS = [
         await railReady(page);
         assert.ok(await page.locator('#studio-problem').isVisible());
         assert.equal(await page.locator('#start-fresh, #handoff-head, .handoff').count(), 0);
+      });
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/build/#plan=1.abc`, { waitUntil: 'load' });
+        await railReady(page);
+        assert.equal(page.url(), `${BASE}/build/`, 'the plan leaves the address');
+        assert.equal(await page.evaluate(() => window.__wcbPlanLink), undefined);
+        assert.equal(await page.locator('.handoff').count(), 0);
       });
     },
   },
@@ -1020,6 +1030,106 @@ const TESTS = [
         const s = await readSession(page);
         assert.deepEqual(s.adjustments.extra, []);
         assert.ok(s.plan.leftOut.length > 0 && s.plan.leftOut.every((l) => l.status === 'unchecked' || l.status === 'blocked'));
+      });
+    },
+  },
+  {
+    name: 'A plan link opens checked, leaves the address clean, and is never sent',
+    planImport: true,
+    async run(browser) {
+      const data = planLink(JSON.parse(readFileSync(SAMPLE_PLAN, 'utf8')));
+      for (const path of LANG_PATHS) await withPage(browser, {}, async (page) => {
+        const sent = [];
+        page.on('request', (r) => sent.push([r.url(), r.postData() ?? '', JSON.stringify(r.headers())].join(' ')));
+        // The address as the page's other scripts would first see it.
+        await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { window.__firstAddress = location.href; }));
+        await page.goto(`${BASE}${path}${data}`, { waitUntil: 'load' });
+        await page.locator('.handoff .btn--primary').waitFor({ timeout: 20000 });
+        assert.equal(page.url(), `${BASE}${path}`);
+        assert.equal(await page.evaluate(() => window.__firstAddress), `${BASE}${path}`, 'clean before other scripts run');
+        assert.equal(await page.evaluate(() => window.__wcbPlanLink), undefined, 'not left behind for other scripts');
+        assert.ok(await page.locator('.handoff .from-link').isVisible(), 'says the plan came in a link');
+        assert.ok(await page.locator('.handoff .row').count() > 1);
+        const s = await readSession(page);
+        assert.ok(!s?.intent?.projectName && !s?.plan, 'nothing carries before the builder says so');
+        assert.ok(sent.length > 3);
+        const mark = data.slice(8, 60);
+        assert.deepEqual(sent.filter((r) => r.includes(mark) || r.includes('Reconciliation sampler')), []);
+        await page.locator('.handoff .btn--primary').click();
+        await page.locator('.from-plan').waitFor();
+        assert.equal((await readSession(page)).intent.projectName, 'Reconciliation sampler');
+      });
+    },
+  },
+  {
+    name: 'A plan link that cannot be read says so and offers the file',
+    planImport: true,
+    async run(browser) {
+      const { links } = JSON.parse(readFileSync('spec/handoff/fixtures/links.json', 'utf8'));
+      const bad = links.filter((l) => !l.ok);
+      for (const l of bad) await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/build/#plan=${l.data}`, { waitUntil: 'load' });
+        await page.getByText('The plan in this link could not be read').waitFor({ timeout: 20000 });
+        assert.ok(await page.locator('.handoff input[type=file]').isEnabled(), l.name);
+        assert.equal(page.url(), `${BASE}/build/`, l.name);
+        assert.equal(await page.locator('.handoff .btn--primary').count(), 0, l.name);
+      });
+      // Text that unpacks but is not a plan.
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/build/${planLink({ schema: 'aiw.handoff/9.0' })}`, { waitUntil: 'load' });
+        await page.getByText('The plan in this link could not be read').waitFor({ timeout: 20000 });
+      });
+      await withPage(browser, {}, async (page) => {
+        await page.addInitScript(() => { delete window.DecompressionStream; });
+        await page.goto(`${BASE}/build/#plan=${links[0].data}`, { waitUntil: 'load' });
+        await page.getByText('This browser cannot open a plan from a link').waitFor({ timeout: 20000 });
+        // The file still works there.
+        await page.locator('.handoff input[type=file]').setInputFiles(SAMPLE_PLAN);
+        await page.locator('.handoff .btn--primary').waitFor({ timeout: 20000 });
+        assert.equal(await page.locator('.handoff .from-link').count(), 0);
+      });
+    },
+  },
+  {
+    name: 'A plan link asks before replacing saved work, and a second link, reload and Back behave',
+    planImport: true,
+    async run(browser) {
+      const plan = JSON.parse(readFileSync(SAMPLE_PLAN, 'utf8'));
+      await withPage(browser, {}, async (page) => {
+        await seedSession(page);
+        await page.goto(`${BASE}/learn/`, { waitUntil: 'load' });
+        await page.goto(`${BASE}/build/${planLink(plan)}`, { waitUntil: 'load' });
+        await page.locator('.handoff .btn--primary').waitFor({ timeout: 20000 });
+        await page.waitForFunction((k) => Array.isArray(JSON.parse(localStorage.getItem(k)).skills), SESSION_KEY);
+        assert.equal((await readSession(page)).intent.projectName, 'neighbours');
+        await page.locator('.handoff .btn--primary').click();
+        assert.equal(await page.locator('.ask').count(), 1);
+        // A second link in the same tab replaces the plan on screen, and withdraws the question.
+        plan.project.name = 'Second plan';
+        await page.evaluate((h) => { location.hash = h; }, planLink(plan));
+        await page.locator('.handoff').getByText('“Second plan”').waitFor();
+        assert.equal(page.url(), `${BASE}/build/`);
+        assert.equal(await page.locator('.ask').count(), 0);
+        await page.locator('.handoff .btn--primary').click();
+        await page.locator('.ask .keep').click();
+        assert.equal((await readSession(page)).intent.projectName, 'neighbours');
+        // A reload opens the saved project, with no error and no plan.
+        await page.reload({ waitUntil: 'load' });
+        await railReady(page);
+        assert.equal(await page.locator('.handoff').count(), 0);
+        assert.equal((await readSession(page)).intent.projectName, 'neighbours');
+      });
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/learn/`, { waitUntil: 'load' });
+        await page.goto(`${BASE}/build/${planLink(plan)}`, { waitUntil: 'load' });
+        await page.locator('.handoff .btn--primary').waitFor({ timeout: 20000 });
+        // Leaving the plan and choosing to bring one shows the empty file picker.
+        await page.locator('.handoff .nav .btn--text').click();
+        await page.locator('#handoff-head').click();
+        await page.locator('.handoff input[type=file]').waitFor();
+        assert.equal(await page.locator('.handoff .row').count(), 0);
+        await page.goBack({ waitUntil: 'load' });
+        assert.equal(new URL(page.url()).pathname, '/learn/');
       });
     },
   },

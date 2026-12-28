@@ -47,7 +47,9 @@ const { links } = JSON.parse(readFileSync(join(root, "fixtures/links.json"), "ut
 let opened = 0;
 for (const l of links) {
   const got = openLink(l.data);
-  const right = l.ok ? got.text !== undefined && isDeepStrictEqual(JSON.parse(got.text), JSON.parse(readFileSync(join(root, "fixtures", l.same_as), "utf8"))) : got.reason === l.reason;
+  let plan;
+  try { plan = JSON.parse(got.text); } catch { /* not a plan: reported below */ }
+  const right = l.ok ? plan !== undefined && isDeepStrictEqual(plan, JSON.parse(readFileSync(join(root, "fixtures", l.same_as), "utf8"))) : got.reason === l.reason;
   if (right) opened++;
   else problems.push(`fixtures/links.json, ${l.name}: expected ${l.ok ? "the plan in " + l.same_as : l.reason}, got ${got.reason ?? "a different plan"}`);
 }
