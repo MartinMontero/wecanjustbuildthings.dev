@@ -51,6 +51,10 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   OpenCode, OpenHands, OpenLLMetry, PraisonAI, PydanticAI, Qwen Code, Ruflo, Semantic Kernel,
   Strands Agents, Swarms, TEN Framework, Warp and Weave. Each can come back once it has a recipe.
   Goose has one. Ollama stays while its recipe is written.
+- 26 more for the same reason, found by a second search: Activepieces, Agno, Arize Phoenix, AutoGen,
+  BeeAI Framework, bolt.diy, Bytebot, Continue.dev, Flowise, LaVague, Lead-Agent, LlamaIndex,
+  Microsoft Agent Framework, Onyx, Open Interpreter, OWL, Plandex, R2R, RAGFlow, Rebuff, Roo Code,
+  SeleniumSelfHealing.Reqnroll, Skyvern, smolagents, Stagehand and txtai.
   AnythingLLM also leaves the models page.
 - Quivr, which pulls in a small code library made by Meta under an old account name.
 

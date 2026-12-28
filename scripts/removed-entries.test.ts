@@ -28,7 +28,7 @@ test('a removed tool is recognised by the display name an import would use', () 
 });
 
 test('AI tools that can be pointed at a banned company stay out until they have a lockdown recipe', () => {
-  assert.equal(REMOVED.filter((r) => r.reason.includes('lockdown recipe')).length, 40);
+  assert.equal(REMOVED.filter((r) => r.reason.includes('lockdown recipe')).length, 66);
   assert.ok(isRemoved({ name: 'OpenCode', ecosystem: 'js' }));
   assert.ok(isRemoved({ name: 'AnythingLLM', ecosystem: 'js' }));
   assert.equal(isRemoved({ name: 'Goose', ecosystem: 'rust' }), false, 'Goose has its recipe');
