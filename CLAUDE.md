@@ -1,10 +1,10 @@
 # CLAUDE.md — wecanjustbuildthings.dev
 
-Astro Starlight site on Cloudflare that guides non-developers through
-agentic software development. Four components share ONE client-side build-session
+Astro Starlight site on Cloudflare that guides builders who direct AI agents,
+whatever their background, through agentic software development. Four components share ONE client-side build-session
 object: Build Studio, Mentor Engine, Skills Creator, Catalog. Plus a Hosting Cost
 Estimator module and a dataset-backed catalog pipeline (Astro 7 Content Layer Zod
-schema, 2,160 catalog entries — the generated figure: `node scripts/catalog-count.mjs` → `data/catalog-count.json`; 1,331 tools/libraries/etc + 829 datasets).
+schema, 2,157 catalog entries — the generated figure: `node scripts/catalog-count.mjs` → `data/catalog-count.json`; 1,328 tools/libraries/etc + 829 datasets).
 
 ## Project graph
 
@@ -60,7 +60,8 @@ schema, 2,160 catalog entries — the generated figure: `node scripts/catalog-co
 
 ## What this is & where things live (consolidated from the former `Claude.md`)
 
-- AUDIENCE: end users are NON-DEVELOPERS; contributors are technical. Every feature must
+- AUDIENCE: builders who direct AI agents, whatever their background; contributors are
+  technical. Write in plain language. Every feature must
   empower the builder, augment their ability, and protect their privacy and security.
 - It drives **Goose** — the AAIF / Linux Foundation open-source agent runtime
   (`github.com/aaif-goose/goose`, docs `goose-docs.ai`) — as a USER-FACING runtime. Goose
@@ -76,7 +77,7 @@ schema, 2,160 catalog entries — the generated figure: `node scripts/catalog-co
 - ONE shared client-side build session (`src/lib/build-session.ts`) is read/written by
   Build Studio, Mentor Engine, Skills Creator, and Catalog. Pass typed fields, not history.
 - MCP / trust boundary: the Catalog is the trust boundary; generated recipes reference ONLY
-  allowlisted, vetted extensions/skills; never surface raw MCP config to non-devs. Rely on
+  allowlisted, vetted extensions/skills; never surface raw MCP config to builders. Rely on
   Goose "Trust & Execute" consent + the extension allowlist + least privilege.
 - Recipe serializer + deeplink: `src/lib/goose-recipe.ts`, `src/lib/goose-deeplink.ts`.
   Always assert a deeplink starts with `goose://recipe?config=` and round-trips.

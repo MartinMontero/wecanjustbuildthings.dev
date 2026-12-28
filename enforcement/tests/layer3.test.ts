@@ -34,6 +34,23 @@ test('endpoint matching is case-insensitive (DNS hosts)', () => {
   assert.ok(code.some((f) => f.org_key === 'xai' && f.signal_kind === 'endpoint'));
 });
 
+test('detects the addresses Meta and OpenAI use to collect data from a page or app', () => {
+  const cases: Array<[string, string]> = [
+    ['https://connect.facebook.net/en_US/fbevents.js', 'meta'], // the Meta Pixel and login script
+    ['https://www.facebook.com/tr?id=1&ev=PageView', 'meta'], // the Pixel without JavaScript
+    ['https://www.facebook.com/tr/?id=1&ev=PageView', 'meta'],
+    ['https://api.llama.com/v1/chat', 'meta'],
+    ['https://llama.developer.meta.com/x', 'meta'],
+    ['https://chatgpt.com/backend-api/codex', 'openai'],
+  ];
+  for (const [url, org] of cases) {
+    const found = scanText(`load("${url}");\n`, 'a.ts', compiled);
+    assert.ok(found.some((f) => f.org_key === org && f.signal_kind === 'endpoint'), url);
+  }
+  // An ordinary link to a page is not a data-collecting address.
+  assert.equal(scanText('href="https://www.facebook.com/groups/tenants"\n', 'a.ts', compiled).length, 0);
+});
+
 test('detects Meta business SDK import', () => {
   const py = scanText(`from facebook_business.api import FacebookAdsApi\n`, 'a.py', compiled);
   assert.ok(py.some((f) => f.org_key === 'meta' && f.signal_kind === 'import'));

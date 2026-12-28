@@ -600,7 +600,7 @@ const TESTS = [
         await page.locator('.results .card').first().waitFor({ timeout: 20000 });
         const few = await page.locator('.results .card').count();
         assert.equal(await page.locator('.search-all').count(), 1);
-        assert.doesNotMatch(await page.locator('.search input').getAttribute('placeholder'), /2160/, 'the box says what it searches');
+        assert.doesNotMatch(await page.locator('.search input').getAttribute('placeholder'), new RegExp(JSON.parse(readFileSync('data/catalog-count.json', 'utf8')).total), 'the box says what it searches');
         await page.locator('.search-all').click();
         await page.waitForURL('**/catalog/?q=redis');
         assert.ok((await page.locator('.results .card').count()) >= few);

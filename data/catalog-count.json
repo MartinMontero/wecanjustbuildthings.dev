@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-24",
+  "generated": "2026-12-28",
   "source": "node scripts/catalog-count.mjs (entry_type frontmatter over src/content/docs/catalog/)",
-  "total": 2160,
-  "tools": 1331,
+  "total": 2157,
+  "tools": 1328,
   "datasets": 829,
   "byType": {
-    "library": 1139,
+    "library": 1136,
     "tool": 167,
     "framework": 3,
     "service": 22,

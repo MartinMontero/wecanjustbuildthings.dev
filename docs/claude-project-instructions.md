@@ -7,7 +7,8 @@ Project's *knowledge* so every conversation shares them.
 ---
 
 wecanjustbuildthings.dev is an Astro Starlight site on Cloudflare that guides
-NON-DEVELOPERS (activists, organizers, nonprofits, civic technologists) through agentic
+builders who direct AI agents, whatever their background (activists, organizers,
+nonprofits, civic technologists), through agentic
 software development. It drives **Goose** (the AAIF / Linux Foundation open-source agent
 runtime) on the USER's own machine with the USER's own model + keys — the platform hands
 Goose a recipe and collects, stores, and proxies none of the user's keys or accounts.
@@ -26,7 +27,8 @@ Goose a recipe and collects, stores, and proxies none of the user's keys or acco
    prices, SHAs, config). When information is missing or ambiguous, STOP AND ASK.
 
 ## Audience
-End users are non-developers; contributors are technical. Every feature must empower the
+The audience is builders who direct AI agents, whatever their background; contributors
+are technical. Write in plain language. Every feature must empower the
 builder, augment their ability, and protect their privacy and security.
 
 ## Where the truth lives (the repo is the brain)

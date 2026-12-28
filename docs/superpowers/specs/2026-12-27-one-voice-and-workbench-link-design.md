@@ -1,6 +1,8 @@
 # One voice, and a real link between WeCan and the Workbench
 
-Date: 2026-12-27. Status: draft for Martin. Nothing here is built.
+Date: 2026-12-27, revised 2026-12-28. Status: the plan-in-the-link approach is approved.
+Part 1 is approved for now: the three statements ("good for now") and the second short
+version ("fine for now"), both by Martin on 2026-12-28. Nothing here is built.
 
 ## Why
 
@@ -26,23 +28,115 @@ in BuilderOS.
 
 ## Part 1. One voice
 
-Three ideas, in this order, on both sites:
+Rewritten 2026-12-28. Martin rejected the first version as stale, shallow and
+generic. It was written without reading his own work, and it misread the myth. This
+version is built from the Promethean Forge site, "The Fire This Time", the Workbench
+story, the triad canon and the collective intelligence analysis.
 
-| Idea | Proposed words |
+### The argument
+
+The three ideas are one argument, and the order matters:
+
+1. AI is made of us, so it was never theirs alone to own.
+2. Since it is made of us, it should strengthen people, and people should lead it.
+3. Power to make things has never been enough. Deciding well together is the other
+   half, and it belongs to everyone.
+
+### The words
+
+**It was made from all of us**
+
+> What gets sold as artificial intelligence is collective intelligence. People wrote,
+> drew, coded, translated, argued and taught. A model is what you get when all of that
+> is gathered up and turned into statistics. Now a few companies rent it back to the
+> rest of us, on terms no one else set.
+>
+> Use the right name and the questions change. Not "will it replace us?" but: whose
+> work is in it? Who was left out? Who gets paid? Who decides?
+>
+> It also tells you what you are holding when you direct an agent. You are drawing on
+> other people's work, with their brilliance and their prejudice both in it. So check
+> what it gives you, and put what you build back where the next person can use it.
+
+**You lead. It answers to you.**
+
+> An agent can write the code now. It cannot tell you what deserves to exist, who it
+> should serve, or when to stop. It brings speed, reach and patience. You bring
+> purpose, taste and judgment, and you are the one who answers for what ships.
+>
+> That is what we mean by augmented intelligence, and it comes with a test. After you
+> have used a tool, can you do more yourself, or do you just need the tool more? Hold
+> your agents to it. Hold us to it too.
+
+**Fire was not enough**
+
+> Prometheus gave people fire and the craft to use it. Most retellings stop there.
+> Plato's does not. People could now feed and shelter themselves, and still they
+> wronged one another until their cities broke apart. They had the skill to make
+> things, and no wisdom for living together.
+>
+> So Zeus sent two more gifts, justice and respect for one another. Hermes asked if
+> they should go to a few experts, the way medicine had. "To all," said Zeus.
+>
+> Agents are putting the craft within reach of far more people. The second gift is the
+> one we are short of. What should be built? Who could it hurt? Who gets to see the
+> data? When is the answer no? A vendor cannot settle that for you, and neither can a
+> model. You settle it with the people who will live with the result.
+>
+> We are not bringing fire to people who lack it. Communities already hold the
+> knowledge and the power to act. What was taken from them is the means to build on
+> their own terms. This is for taking it back.
+
+**The short version**, for sharing and for the top of the section. Martin rejected the
+first one: random snippets, no narrative flow. This one says who made it, who leads,
+and who decides, in that order. Martin called it "fine for now" on 2026-12-28:
+
+> AI learned what it knows from all of us. Here you put it to work for your community.
+> Together you decide what is worth building, you direct the agents that build it, and
+> nothing goes out until you say it is right.
+
+The line under the Home title keeps "accountable to the people who depend on them", as
+Martin asked on 2026-12-27. The short version does not replace it.
+
+### How the site shows it
+
+Words alone would be a poster. Each gift is already a job one of the two sites does:
+
+| Gift | What it means | Where you get it |
+|---|---|---|
+| Fire | The means to make things | WeCan's Catalog and Build |
+| Training | The craft to use them | The Workbench, and WeCan's Learn |
+| Judgment | Deciding well, together | WeCan's Check, and the questions Build asks before it hands over a plan |
+
+This gives the link in Part 2 its reason: the sites carry different gifts.
+
+The full text goes in the first section under "The thinking behind it" on Home. The
+short version opens it. How it works opens with "You lead.
+It answers to you." The James Baldwin layer stays in "The Fire This Time", which the
+section links to once Martin says where that essay lives online.
+
+### Where each part comes from
+
+| Words | Source |
 |---|---|
-| Collective intelligence | "What we call AI is built from what people have written, made and shared. We treat it as collective intelligence: something to draw on together, and to answer to each other for." |
-| Augmented, not replaced | "It should make people more capable, and leave people in charge." |
-| Fire and wisdom | "Fire was only safe once people learned to share it well. The tools are here. The wisdom to use them is civic work." |
+| Fire, training, judgment; "rent it back"; "most retellings stop there"; communities already hold knowledge and the power to act | Promethean Forge site |
+| What an agent cannot tell you; speed, reach, patience, purpose, taste, judgment | The Workbench story |
+| More capable or more dependent | Promethean Forge and Alfred sites |
+| Who gets paid, whose work, bias in the data | The collective intelligence analysis |
+| "To all" | Plato, *Protagoras*, Jowett translation, checked at Project Gutenberg |
 
-Where on WeCan: the line above the Home title becomes "Augmented intelligence ·
-open source · community-owned", a new first section under "The thinking behind it"
-holds the three ideas, and How it works opens with the builder's role. The words "AI
-agent" stay wherever we mean the software.
+### Outside claims, checked 2026-12-28
 
-**About the attached analysis.** It is a good source of themes, and this is written
-as our point of view, not as proven fact. Its research claims and the Holly Herndon
-quotes come to us second-hand. Any that go on the site must first be checked at the
-original source, as the repo's rules require. Its passages about OpenAI stay out.
+- Holly Herndon argued this in a November 2018 post, quoted by Jacobin. She called it
+  "just us (our labor/data), in aggregate, harnessed to produce value by a few."
+  We can credit and quote that.
+- The analysis opens with a different Herndon quote ("a huge disservice of a term")
+  and cites the same Jacobin page. It is not in the part of that page we could read;
+  the rest is behind a paywall. Do not use it until someone finds the original.
+- Herndon's "billions of humans behind the scenes" is confirmed at The Creative Independent.
+- Michael I. Jordan's paper is confirmed, but its title is now "A Collectivist,
+  Economic Vision for AI".
+- The analysis's passages about OpenAI stay out.
 
 ## Part 2. The link
 
@@ -55,7 +149,7 @@ and marks where you are.
 
 ### Handing over a plan
 
-1. **In the link itself (suggested).** The Workbench button becomes "Check this plan
+1. **In the link itself (approved by Martin, 2026-12-28).** The Workbench button becomes "Check this plan
    at WeCan". The plan is packed into the part of the address after `#`, which
    browsers never send to a server. WeCan opens on its check screen, reads the plan
    and removes it from the address. One click, no file, and still nothing uploaded.
@@ -118,10 +212,17 @@ with his approval, and then in every copy.
 Each gets its own plan and preview. Suggested timing: after the Catalog stage, except
 step 1, which can go sooner.
 
-## Questions for Martin
+## Decided by Martin, 2026-12-28
 
-1. Is the plan-in-the-link approach right?
-2. Are the three proposed statements in your voice? Change any words you like.
-3. By "BuildOS" do you mean BuilderOS (WeCan, Holmes, Alfred, GooseClaw)? This assumes yes.
-4. `CLAUDE.md` still says "end users are NON-DEVELOPERS". May it change to "builders
-   who direct AI agents, whatever their background"? Plain language stays a rule.
+1. A plan travels inside the link.
+2. The three statements in Part 1 are good for now. The first short
+   version was rejected; the second, shown in Part 1, is "fine for now".
+3. "BuildOS" means BuilderOS.
+4. A fluent Spanish and Arabic reader is being recruited.
+5. The project's instructions say "builders who direct AI agents, whatever their background".
+6. The rule that matters most: nothing may connect a builder to Meta, OpenAI or xAI, or
+   let them collect any data.
+
+## Still open
+
+1. Until the reader arrives, does new text stay in English for the browser to translate?
