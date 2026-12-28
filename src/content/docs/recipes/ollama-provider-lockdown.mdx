@@ -107,7 +107,7 @@ end, after a comma.
 
 <Tabs>
   <TabItem label="macOS">
-    ```sh
+    ```sh wrap
     launchctl setenv NO_PROXY "openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
     ```
 
@@ -115,7 +115,7 @@ end, after a comma.
     again after each restart, before you open Ollama.
   </TabItem>
   <TabItem label="Windows">
-    ```powershell
+    ```powershell wrap
     setx NO_PROXY "openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
     ```
 
@@ -124,7 +124,7 @@ end, after a comma.
   <TabItem label="Linux">
     Run `sudo systemctl edit ollama.service` again and add this line under the one from step 1:
 
-    ```ini
+    ```ini wrap
     Environment="NO_PROXY=openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
     ```
 
@@ -176,7 +176,7 @@ On Windows, type `curl.exe` where these say `curl`. Do the checks in order.
 4. Check Ollama itself, because it can have different settings from your terminal. These
    two ask it to contact OpenAI and ChatGPT:
 
-   ```sh
+   ```sh wrap
    curl http://localhost:11434/api/codex/v1/models -H "Authorization: Bearer test"
    curl http://localhost:11434/api/codex/v1/models -H "Authorization: Bearer test" -H "ChatGPT-Account-ID: test"
    ```

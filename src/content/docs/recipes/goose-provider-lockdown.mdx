@@ -46,7 +46,7 @@ Then set it for Goose and for the helper agents it starts. This example uses Ant
   <TabItem label="macOS / Linux">
     Add these lines to `~/.zshrc` or `~/.bashrc`, then open a new terminal:
 
-    ```sh
+    ```sh wrap
     export GOOSE_PROVIDER=anthropic
     export GOOSE_SUBAGENT_PROVIDER=anthropic
     ```
@@ -105,21 +105,21 @@ end, after a comma.
   <TabItem label="macOS / Linux">
     Add this line to `~/.zshrc` or `~/.bashrc`, then open a new terminal:
 
-    ```sh
+    ```sh wrap
     export NO_PROXY="openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
     ```
 
     If you use Goose's desktop app on a Mac, also run this, then quit Goose and open it
     again. Your Mac forgets it when it restarts, so run it again after each restart.
 
-    ```sh
+    ```sh wrap
     launchctl setenv NO_PROXY "openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
     ```
   </TabItem>
   <TabItem label="Windows">
     Run this in PowerShell, then open a new window and restart Goose:
 
-    ```powershell
+    ```powershell wrap
     setx NO_PROXY "openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
     ```
   </TabItem>
@@ -146,13 +146,13 @@ end, after a comma.
 
 3. Start Goose with a blocked provider on purpose, using a made-up key. On macOS or Linux:
 
-   ```sh
+   ```sh wrap
    OPENAI_API_KEY=test goose run --no-session --provider openai --model test --text "hello"
    ```
 
    On Windows, in a PowerShell window you close afterwards:
 
-   ```powershell
+   ```powershell wrap
    $env:OPENAI_API_KEY='test'; goose run --no-session --provider openai --model test --text "hello"
    ```
 
