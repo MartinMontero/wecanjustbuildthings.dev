@@ -6,6 +6,7 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 ## 2026-12-28
 
 ### Changed
+- The Learn pages no longer recommend Aider, which requires OpenAI's code library.
 - The project's own instructions describe the audience as builders who direct AI agents,
   whatever their background.
 
@@ -15,6 +16,11 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - 16 AI tools that require OpenAI's own code library: AgentScope, AgentVerse, BabyAGI, CAMEL-AI,
   Cognee, Composio, CrewAI, DeepEval, GPT-Engineer, gptme, Khoj, MetaGPT, Opik, Preloop, Ragas
   and Vocode.
+- 23 more tools that the new dependency check found requiring the same library: AgenticsJS,
+  Aider, browser-use, ChatDev, continual-harness, Devika, GitHub Agentic Workflows (gh-aw),
+  GPT Pilot, Graphiti (Zep), GraphRAG, Guardrails AI, Haystack, Invariant, LLMling-Agent,
+  LocalAI, Mem0, OmniParser, Pipecat, Promptfoo, RA.Aid, RepoAgent, Self-Operating Computer
+  and SuperAGI.
 
 ### Security
 - The blocklist knows Meta's new GitHub name, `meta`, and five more accounts Meta publishes from.

@@ -42,8 +42,39 @@ export const REMOVED: RemovedEntry[] = [
     'ragas',
     'vocode',
   ].map((name) => ({ name, ecosystem: 'py', reason: "Requires OpenAI's own code library to run.", removed: '2026-12-28' })),
+  // Found by the dependency check the same day, each in the tool's own package or repository.
+  ...(
+    [
+      ["AgenticsJS", 'js'],
+      ["Aider", 'py'],
+      ["browser-use", 'py'],
+      ["ChatDev", 'py'],
+      ["continual-harness", 'py'],
+      ["Devika", 'py'],
+      ["GitHub Agentic Workflows (gh-aw)", 'go'],
+      ["GPT Pilot", 'py'],
+      ["Graphiti (Zep)", 'py'],
+      ["GraphRAG", 'py'],
+      ["Guardrails AI", 'py'],
+      ["Haystack", 'py'],
+      ["Invariant", 'py'],
+      ["LLMling-Agent", 'py'],
+      ["LocalAI", 'go'],
+      ["Mem0", 'py'],
+      ["OmniParser", 'py'],
+      ["Pipecat", 'py'],
+      ["Promptfoo", 'js'],
+      ["RA.Aid", 'py'],
+      ["RepoAgent", 'py'],
+      ["Self-Operating Computer", 'py'],
+      ["SuperAGI", 'py'],
+    ] as const
+  ).map(([name, ecosystem]) => ({ name, ecosystem, reason: "Requires OpenAI's own code library to run.", removed: '2026-12-28' })),
 ];
 
+/** "Browser Use", "browser_use" and "browser-use" are the same tool. */
+const key = (name: string) => name.toLowerCase().replace(/[\s._-]+/g, '-');
+
 export function isRemoved(row: { name: string; ecosystem: string }): boolean {
-  return REMOVED.some((r) => r.ecosystem === row.ecosystem && r.name === row.name.toLowerCase());
+  return REMOVED.some((r) => r.ecosystem === row.ecosystem && key(r.name) === key(row.name));
 }

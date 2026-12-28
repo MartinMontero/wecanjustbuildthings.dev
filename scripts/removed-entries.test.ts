@@ -15,6 +15,13 @@ test('the 16 tools that require OpenAI code are gone and stay gone', () => {
   for (const name of gone) assert.ok(REMOVED.some((r) => r.name === name), name);
 });
 
+test('a removed tool is recognised by the display name an import would use', () => {
+  assert.ok(isRemoved({ name: 'Browser Use', ecosystem: 'py' }));
+  assert.ok(isRemoved({ name: 'CAMEL-AI', ecosystem: 'py' }));
+  for (const r of REMOVED) assert.ok(isRemoved(r), r.name);
+  assert.equal(REMOVED.filter((r) => r.reason.includes('OpenAI')).length, 39);
+});
+
 test('every removed tool has a reason, and no page', () => {
   assert.ok(REMOVED.length >= 2);
   for (const r of REMOVED) {
