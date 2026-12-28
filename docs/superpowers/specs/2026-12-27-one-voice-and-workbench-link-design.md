@@ -222,7 +222,6 @@ step 1, which can go sooner.
 5. The project's instructions say "builders who direct AI agents, whatever their background".
 6. The rule that matters most: nothing may connect a builder to Meta, OpenAI or xAI, or
    let them collect any data.
-7. The short version is "fine for now".
 
 ## Still open
 
