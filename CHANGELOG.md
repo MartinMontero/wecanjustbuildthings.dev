@@ -45,6 +45,13 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - On phones, controls reached with a keyboard no longer hide behind the bottom menu,
   and neither does the Catalog's "in your build" bar.
 
+- In the Catalog, "Clear all" keeps the need you chose, and a longer list is still long
+  when you come back to it. Keyboard and screen-reader visitors keep their place after
+  "Try again", and a failure to load is announced.
+- Searching the Catalog for a name shown on a card, such as "atproto (dart)", finds it.
+- `bitcoin-payment-instructions`, `lightning`, `lightning-invoice` and `secp256k1` link to
+  their new home at git.rust-bitcoin.org.
+
 ### Security
 - Bluesky sign-in reads at most 64 KB of any one response.
 - Updated packages used to build, test and deploy the site, including Wrangler 4.177.0.

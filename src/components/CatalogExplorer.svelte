@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { catalogMatches, compareItems, facetCounts, hasDescription, readView, writeView, type CatalogView, type FacetDim, type SortMode } from '../lib/catalog-filter.ts';
+  import { onMount, tick } from 'svelte';
+  import { PAGE_SIZE, catalogMatches, compareItems, facetCounts, hasDescription, readView, writeView, type CatalogView, type FacetDim, type SortMode } from '../lib/catalog-filter.ts';
   import { NEEDS, isNeed, toolsForNeed, type NeedId } from '../lib/catalog-needs.ts';
   import { loadSession, updateSession, subscribeSession, toggleExtraTool, type BuildSession } from '../lib/build-session.ts';
   import { catalogBuildBase, catalogBuildHref } from '../lib/catalog-cta.ts';
@@ -31,12 +31,11 @@
   let { lang: initialLang = 'en' }: { lang?: string } = $props();
   const lang = normalizeLang(initialLang);
   const t = STRINGS[lang];
-  const PAGE = 12;
 
   let items = $state<IndexedItem[]>([]);
   let loading = $state(true);
   let failed = $state(false);
-  let limit = $state(PAGE);
+  let limit = $state(PAGE_SIZE);
   let filtersOpen = $state(false); // open on computers, set once mounted
 
   // ---------- what the visitor is looking at (kept in the page address) ----------
@@ -45,13 +44,12 @@
   let sort = $state<SortMode>('uses');
   let facets = $state.raw<CatalogView['facets']>(readView('').facets);
   let placed = $state(false); // true once the address has been read
-  const view = $derived<CatalogView>({ need, text: q, sort, facets });
+  const view = $derived<CatalogView>({ need, text: q, sort, facets, shown: limit });
 
   function readAddress() {
     const v = readView(location.search);
     need = isNeed(v.need) ? v.need : null;
-    q = v.text; sort = v.sort; facets = v.facets;
-    limit = PAGE;
+    q = v.text; sort = v.sort; facets = v.facets; limit = v.shown;
   }
   onMount(() => {
     readAddress();
@@ -72,23 +70,37 @@
   const prefix = lang === 'en' ? '' : `/${lang}`; // stay in the visitor's language
   const home = `${prefix}/catalog/`;
   /** Needs are links, so they work before this script does. Choosing one again lets it go. */
-  const needHref = (id: NeedId) => writeView({ ...view, need: need === id ? null : id }) || home;
+  const needHref = (id: NeedId) => writeView({ ...view, need: need === id ? null : id, shown: PAGE_SIZE }) || home;
   function chooseNeed(e: MouseEvent, id: NeedId | null) {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // open in a new tab, as asked
     e.preventDefault();
     const next = need === id ? null : id;
-    history.pushState(null, '', location.pathname + writeView({ ...view, need: next }));
+    history.pushState(null, '', location.pathname + writeView({ ...view, need: next, shown: PAGE_SIZE }));
     need = next;
-    limit = PAGE;
+    limit = PAGE_SIZE;
   }
   function toggleFacet(dim: FacetDim, value: string) {
     const set = new Set(facets[dim]);
     set.has(value) ? set.delete(value) : set.add(value);
     facets = { ...facets, [dim]: set };
-    limit = PAGE;
+    limit = PAGE_SIZE;
   }
+  /** Clears the search and filters. The need stays: it has its own way out. */
   function clearAll() {
-    need = null; q = ''; facets = readView('').facets; limit = PAGE;
+    q = ''; facets = readView('').facets; limit = PAGE_SIZE;
+    void keepPlace();
+  }
+  /** When the button just pressed has gone, keyboard and screen-reader visitors
+   *  continue from what replaced it, not from the top of the page. */
+  let resultsTitle = $state<HTMLElement>();
+  let retryButton = $state<HTMLElement>();
+  async function keepPlace() {
+    await tick();
+    if (!document.activeElement || document.activeElement === document.body) (retryButton ?? resultsTitle)?.focus();
+  }
+  async function tryAgain() {
+    await loadCatalog();
+    await keepPlace();
   }
 
   // ---------- the shared build ----------
@@ -121,9 +133,8 @@
       if (!res.ok) throw new Error(String(res.status));
       const raw = (await res.json()) as Item[];
       const names = uniqueNames(raw); // two tools can share a name; the build keeps them apart
-      items = raw.map((it) => ({
+      items = raw.map((it) => ({ ...it, name: names.get(it.url) ?? it.name })).map((it) => ({
         ...it,
-        name: names.get(it.url) ?? it.name,
         _hay: `${it.name} ${it.desc} ${it.ecosystem} ${it.category} ${it.license} ${it.protocols.join(' ')}`.toLowerCase(),
       }));
       // The plain lists below the explorer are for visitors it cannot serve.
@@ -134,7 +145,7 @@
       loading = false;
     }
   }
-  onMount(loadCatalog);
+  onMount(() => { void loadCatalog(); });
 
   const query = $derived({ text: q, facets });
   const base = $derived(need ? toolsForNeed(need, items) : items);
@@ -159,7 +170,7 @@
   <div class="live">
     <label class="search">
       <span class="sr-only">{t.searchLabel}</span>
-      <input type="search" placeholder={t.search(base.length)} bind:value={q} oninput={() => (limit = PAGE)} />
+      <input type="search" placeholder={t.search(base.length)} bind:value={q} oninput={() => (limit = PAGE_SIZE)} />
     </label>
 
     <nav class="needs" aria-labelledby="needs-title">
@@ -188,14 +199,14 @@
       </div>
       <p class="sr-only" role="status">{t.loading}</p>
     {:else if failed}
-      <div class="state">
+      <div class="state" role="alert">
         <Receipt status="danger" title={t.errorTitle} evidence={t.loadFailed}>
-          <button type="button" class="state-btn" onclick={loadCatalog}>{t.retry}</button>
+          <button type="button" class="state-btn" bind:this={retryButton} onclick={tryAgain}>{t.retry}</button>
         </Receipt>
       </div>
     {:else}
       <div class="results-head">
-        <h2>{need ? t.needs[need] : t.everything}</h2>
+        <h2 tabindex="-1" bind:this={resultsTitle}>{need ? t.needs[need] : t.everything}</h2>
         <p class="results-count" role="status">{t.results(filtered.length)}</p>
         <label class="sort">
           {t.sort}
@@ -229,7 +240,7 @@
           {#if filtered.length === 0}
             <div class="state">
               <Receipt status="pending" title={t.emptyTitle} evidence={t.emptyHint}>
-                {#if need}<button type="button" class="state-btn search-all" onclick={(e) => chooseNeed(e, null)}>{t.searchAll}</button>{/if}
+                {#if need}<button type="button" class="state-btn search-all" onclick={(e) => { chooseNeed(e, null); void keepPlace(); }}>{t.searchAll}</button>{/if}
                 <button type="button" class="state-btn" onclick={clearAll}>{t.clearAll}</button>
               </Receipt>
             </div>
@@ -268,11 +279,11 @@
             {/each}
           </ul>
           {#if filtered.length > limit}
-            <button type="button" class="more" onclick={() => (limit += PAGE)}>{t.showMore(filtered.length - limit)}</button>
+            <button type="button" class="more" onclick={() => (limit += PAGE_SIZE)}>{t.showMore(filtered.length - limit)}</button>
           {/if}
           {#if need && filtered.length}
             <p class="need-note">{t.needNote}</p>
-            <button type="button" class="state-btn search-all" onclick={(e) => chooseNeed(e, null)}>{t.searchAll}</button>
+            <button type="button" class="state-btn search-all" onclick={(e) => { chooseNeed(e, null); void keepPlace(); }}>{t.searchAll}</button>
           {/if}
         </div>
       </div>
