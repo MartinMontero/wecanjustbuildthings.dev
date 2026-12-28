@@ -17,8 +17,8 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   whatever their background.
 
 ### Removed
-- `rocksdb` and `zstd`. Both are wrappers around code made by Meta, and their pages wrongly
-  said they had no Meta-owned part. A rebuild of the Catalog can no longer bring them back.
+- `rocksdb`, `zstd` and `zstandard`. All three are wrappers around code made by Meta, and their
+  pages wrongly said they had no Meta-owned part. A rebuild of the Catalog can no longer bring them back.
 - 16 AI tools that require OpenAI's own code library: AgentScope, AgentVerse, BabyAGI, CAMEL-AI,
   Cognee, Composio, CrewAI, DeepEval, GPT-Engineer, gptme, Khoj, MetaGPT, Opik, Preloop, Ragas
   and Vocode.
@@ -42,6 +42,9 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   reach OpenAI through a ChatGPT sign-in.
 - The first provider-lockdown recipe: set Goose to a permitted AI company and block Meta,
   OpenAI and xAI on the builder's own computer. Every recipe must now forbid Meta as well.
+- Go modules are blocked for every GitHub account on the blocklist, not a separate shorter list.
+- React, React Native and Metro keep their "made by Meta" label when the Catalog is rebuilt, even
+  though their code moved to another GitHub account.
 - X (formerly Twitter) is excluded together with xAI: its accounts, packages, API, embedded
   posts and ad pixel.
 - The Catalog check now looks at what each tool depends on, not only at its name. A tool with
