@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { requiredPackages } from './lib/required-packages.ts';
+import { fromFiles, readManifest, requiredPackages } from './lib/required-packages.ts';
 
 test('an optional npm package is left out, and a required one is kept', () => {
   const pkg = (json: object) => requiredPackages('package.json', JSON.stringify(json));
@@ -20,4 +20,29 @@ test('an optional Cargo package is left out, and a required one is kept', () => 
   assert.deepEqual(cargo('[dependencies]\nasync-openai = { version = "0.2", optional = false }\n'), ['async-openai']);
   assert.deepEqual(cargo('[dependencies.async-openai]\nversion = "0.2"\n'), ['async-openai']);
   assert.deepEqual(cargo("[target.'cfg(unix)'.dependencies]\nasync-openai = { version = \"0.2\", optional = true }\n"), []);
+});
+
+test('a requirements file that points somewhere else is not fully read', () => {
+  const read = (text: string) => readManifest('requirements.txt', text);
+  assert.deepEqual(read('requests>=2\n--index-url https://pypi.org/simple\n-c limits.txt\n'), { names: ['requests'], unread: [] });
+  for (const line of ['-r base.txt', '--requirement=base.txt', '-e ./plugin', 'git+https://github.com/a/b', 'https://x.org/a.whl', './local']) {
+    const r = read(`requests\n${line}\n`);
+    assert.deepEqual(r.names, ['requests'], line);
+    assert.equal(r.unread.length, 1, line);
+  }
+  assert.deepEqual(read('git+https://github.com/a/b#egg=openai').names, ['openai']);
+});
+
+test('a pyproject that keeps its list elsewhere is not fully read', () => {
+  assert.equal(readManifest('pyproject.toml', '[project]\nname = "x"\ndynamic = ["version", "dependencies"]\n').unread.length, 1);
+  assert.equal(readManifest('pyproject.toml', '[project]\nname = "x"\ndynamic = ["version"]\ndependencies = ["a"]\n').unread.length, 0);
+});
+
+test('one unreadable or unfinished file stops a repository from counting as read', () => {
+  const files = (py: string) => [{ file: 'pyproject.toml', ecosystem: 'py' as const, text: py }, { file: 'package.json', ecosystem: 'js' as const, text: '{"dependencies":{"zod":"4"}}' }];
+  const broken = fromFiles('a/b', 'py', files('[project\n'));
+  assert.equal(broken.depth, 'partial');
+  assert.match(broken.why!, /pyproject\.toml/);
+  assert.equal(fromFiles('a/b', 'py', files('[project]\ndependencies = ["requests"]\n')).depth, 'direct');
+  assert.equal(fromFiles('a/b', 'py', [{ file: 'requirements.txt', ecosystem: 'py', text: 'requests\n-r more.txt' }]).depth, 'partial');
 });

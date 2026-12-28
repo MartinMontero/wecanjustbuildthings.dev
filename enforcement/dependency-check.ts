@@ -9,6 +9,8 @@ import type { Ecosystem, ExcludedOrg, PolicyMatch } from './types.ts';
 export interface DependencyRecord {
   package: string;
   version?: string;
+  /** The day this record was read (YYYY-MM-DD). Each record has its own. */
+  checked?: string;
   /**
    * all     every package it pulls in, however deep
    * direct  only the packages it names itself
@@ -35,25 +37,29 @@ export interface DependencyHit extends PolicyMatch {
 
 export interface DependencyCheckResult {
   blocked: DependencyHit[];
-  /** Matches that are waiting for a person to decide (data/dependency-review.json). */
-  review: DependencyHit[];
   /** Tools with no record at all. These fail the run. */
   missing: string[];
   /** Tools whose dependencies could not be fully read. Counted, never called clean. */
   unchecked: string[];
-  /** Review entries that match nothing any more, so the list cannot go stale unseen. */
-  staleReview: string[];
+  /** Tools whose record is too old to rely on, or has no date. */
+  old: string[];
+}
+
+/** A new release can add a dependency, so a record stops counting after this many days. */
+export const MAX_AGE_DAYS = 90;
+
+export function isOld(checked: string | undefined, today: Date): boolean {
+  const read = Date.parse(checked ?? '');
+  return Number.isNaN(read) || today.getTime() - read > MAX_AGE_DAYS * 86_400_000;
 }
 
 export function checkDependencies(
   tools: CatalogTool[],
   records: Record<string, DependencyRecord>,
-  reviewSlugs: string[],
   orgs: ExcludedOrg[],
+  today: Date = new Date(),
 ): DependencyCheckResult {
-  const out: DependencyCheckResult = { blocked: [], review: [], missing: [], unchecked: [], staleReview: [] };
-  const waiting = new Set(reviewSlugs);
-  const matched = new Set<string>();
+  const out: DependencyCheckResult = { blocked: [], missing: [], unchecked: [], old: [] };
 
   for (const tool of tools) {
     const record = Object.hasOwn(records, tool.slug) ? records[tool.slug] : undefined;
@@ -61,17 +67,13 @@ export function checkDependencies(
       out.missing.push(tool.slug);
       continue;
     }
+    if (isOld(record.checked, today)) out.old.push(tool.slug);
     const ecosystem = record.ecosystem ?? tool.ecosystem;
     const hits = record.requires.flatMap((name) =>
       matchDependency({ name, ecosystem, source_file: tool.slug }, orgs).map((m) => ({ ...m, slug: tool.slug, requires: name })),
     );
-    if (hits.length > 0) {
-      matched.add(tool.slug);
-      (waiting.has(tool.slug) ? out.review : out.blocked).push(...hits);
-    } else if (record.depth === 'none' || record.depth === 'partial') {
-      out.unchecked.push(tool.slug);
-    }
+    if (hits.length > 0) out.blocked.push(...hits);
+    else if (record.depth === 'none' || record.depth === 'partial') out.unchecked.push(tool.slug);
   }
-  out.staleReview = reviewSlugs.filter((s) => !matched.has(s));
   return out;
 }

@@ -15,8 +15,9 @@ más allá de una terminal.
 <Aside type="caution" title="Trae tu propia clave de modelo — y mantenla limpia">
 Todo el sentido de este proyecto es que lo que construyas no pase por proveedores
 excluidos. Cuando configures tu agente, usa un proveedor de modelos permitido
-(Anthropic, DeepSeek, Kimi, OpenRouter o Ollama local). Consulta
-[Recetas](/es/recipes/) para conocer el patrón y cómo verificarlo.
+(Anthropic, DeepSeek, Kimi, OpenRouter o Ollama local), nunca Meta, OpenAI ni xAI. En
+OpenRouter, elige un modelo que no sea de ninguna de las tres. Para Goose, sigue
+[la receta de bloqueo](/recipes/goose-provider-lockdown/) (en inglés).
 </Aside>
 
 ## 1. Instala un harness
@@ -29,7 +30,7 @@ excluidos. Cuando configures tu agente, usa un proveedor de modelos permitido
     ```sh wrap
     # Consulta https://goose-docs.ai/ para el instalador actual
     curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash
-    goose configure   # choose Anthropic / OpenRouter / Ollama — not OpenAI or xAI
+    goose configure   # choose Anthropic / OpenRouter / Ollama — not Meta, OpenAI or xAI
     ```
   </TabItem>
   <TabItem label="Claude Code">

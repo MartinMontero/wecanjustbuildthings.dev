@@ -12,9 +12,22 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - **Check** says "clean" only when everything a package needs was checked. It now says when a
   package needs code from a blocked company, and when we have not checked. Problems come first,
   each with a link to find another tool, and packages first made by Meta, such as React, say so.
+- **Check** now looks at the version you ask for. It shows which version it read, never answers for
+  a different one, and stops saying "clean" when its record is more than 90 days old.
+- **Build** pins the version whose dependencies were checked. It marks any tool we could not fully
+  read, on screen and in the files, and never picks one for you.
+- 78 Catalog pages said a tool "declares no dependency" on a blocked company when we had not been
+  able to read its dependencies. They now say that.
+- The Goose guide, the Quickstart and Build name Meta alongside OpenAI and xAI, link to the Goose
+  lockdown recipe, and explain what to watch for with OpenRouter.
 
 ### Fixed
-- Rebuilding the Catalog no longer overwrites pages written by hand, such as `rsky`.
+- A tool that needs a blocked package now always fails the policy check. A waiting list used to let it through.
+- Dependency files that point to another file, or cannot be read, no longer count as fully read.
+- Check reads `openai==1.0` and npm nicknames for blocked packages, which it used to miss.
+- A lockdown recipe must forbid all three companies in every setting, not only between them.
+- Rebuilding the Catalog no longer overwrites pages written by hand, such as `rsky`. That holds when it
+  builds into another folder, and whatever the capitals in the file name.
 - The Goose install command, which led to a missing page, in all three languages.
 - Long commands in the Quickstart and the Goose guide wrap, so nobody has to scroll sideways.
 - The project's own instructions describe the audience as builders who direct AI agents,
@@ -38,6 +51,10 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   OpenCode, OpenHands, OpenLLMetry, PraisonAI, PydanticAI, Qwen Code, Ruflo, Semantic Kernel,
   Strands Agents, Swarms, TEN Framework, Warp and Weave. Each can come back once it has a recipe.
   Goose has one. Ollama stays while its recipe is written.
+- 26 more for the same reason, found by a second search: Activepieces, Agno, Arize Phoenix, AutoGen,
+  BeeAI Framework, bolt.diy, Bytebot, Continue.dev, Flowise, LaVague, Lead-Agent, LlamaIndex,
+  Microsoft Agent Framework, Onyx, Open Interpreter, OWL, Plandex, R2R, RAGFlow, Rebuff, Roo Code,
+  SeleniumSelfHealing.Reqnroll, Skyvern, smolagents, Stagehand and txtai.
   AnythingLLM also leaves the models page.
 - Quivr, which pulls in a small code library made by Meta under an old account name.
 

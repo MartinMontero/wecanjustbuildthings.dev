@@ -14,12 +14,15 @@ export interface StackCandidate {
   kind?: string;
   verification?: string;
   advisory?: string | null;
+  /** How much of what it needs was read (see enforcement/dependency-check.ts). */
+  deps?: string | null;
 }
 
 /**
- * #4 — eligibility for a generated stack. Every catalog entry has already passed
- * the automated Meta/OpenAI/xAI screening (it could not publish otherwise), so it
- * is genuinely policy-clean; `verified` is the *additional* human-review bar.
+ * #4 — eligibility for a generated stack. No catalog entry is owned by an excluded
+ * company or known to need one's code (it could not publish otherwise). For some, what
+ * they need could not be read: those stay available but are labelled (dependencyNote)
+ * and never picked for the builder. `verified` is the *additional* human-review bar.
  * Generated stacks therefore admit both `verified` and `under_review` entries —
  * the Studio labels which is which (★) rather than silently presenting all as
  * fully vetted — but never `blocked` (failed) entries or datasets.
@@ -35,7 +38,14 @@ export function eligibleForStack(it: StackCandidate): boolean {
  * e.g. `react` is never the default app framework over Svelte.
  */
 export function autoPickable(it: StackCandidate): boolean {
-  return !it.advisory;
+  return !it.advisory && it.deps !== 'none' && it.deps !== 'partial';
+}
+
+/** What to say about a tool whose dependencies were not read all the way down. */
+export function dependencyNote(it: StackCandidate): string {
+  if (it.deps === 'all') return '';
+  if (it.deps === 'direct') return 'we read only the packages it names itself';
+  return 'we have not been able to read what it needs; check it yourself';
 }
 
 /** Sort key: 0 for clean entries, 1 for advisory ones — orders advisory tools
@@ -45,9 +55,9 @@ export function advisoryRank(it: StackCandidate): number {
 }
 
 /**
- * #3 — pin a generated package.json's dependencies to the concrete, license-
- * verified version recorded for each catalog entry (frontmatter `version`),
- * instead of the unbounded `latest`. We emit an EXACT version (not a `^` range),
+ * #3 — pin a generated package.json's dependencies to the version whose own
+ * dependencies were checked, or else the one on the catalog page, instead of the
+ * unbounded `latest`. We emit an EXACT version (not a `^` range),
  * so a starter installs the same screened version rather than a compatible-but-
  * unscreened newer minor/patch. Entries with no recorded version fall back to
  * `latest`. A leading `v` (some ecosystems tag releases `v1.2.3`) is stripped so
@@ -55,11 +65,11 @@ export function advisoryRank(it: StackCandidate): number {
  * a committed lockfile is still what freezes the full transitive tree.
  */
 export function pinnedDependencies(
-  jsDeps: { name: string; version?: string | null }[],
+  jsDeps: { name: string; version?: string | null; checkedVersion?: string | null }[],
 ): Record<string, string> {
   return Object.fromEntries(
     jsDeps.map((it) => {
-      const v = it.version?.trim().replace(/^v/, '');
+      const v = (it.checkedVersion ?? it.version)?.trim().replace(/^v/, '');
       return [it.name, v ? v : 'latest']; // exact pin, not a `^` range
     }),
   );

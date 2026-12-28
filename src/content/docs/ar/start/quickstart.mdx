@@ -15,8 +15,9 @@ import { Steps, Tabs, TabItem, Aside, Code } from '@astrojs/starlight/components
 <Aside type="caution" title="أحضر مفتاح النموذج الخاص بك — وأبقِه نظيفًا">
 الغرض الكامل من هذا المشروع هو ألا يمر ما تبنيه عبر مزوِّدين
 مُستبعَدين. عند تهيئة الوكيل، استخدم مزوِّد نموذج مسموحًا به
-(Anthropic أو DeepSeek أو Kimi أو OpenRouter أو Ollama المحلي). راجع
-[الوصفات](/ar/recipes/) لمعرفة النمط وكيفية التحقق منه.
+(Anthropic أو DeepSeek أو Kimi أو OpenRouter أو Ollama المحلي)، لا Meta ولا OpenAI ولا xAI. وفي
+OpenRouter اختر نموذجًا ليس من إحدى الشركات الثلاث. ومع Goose، اتبع
+[وصفة القفل](/recipes/goose-provider-lockdown/) (بالإنجليزية).
 </Aside>
 
 ## 1. ثبّت هيكل تشغيل
@@ -29,7 +30,7 @@ import { Steps, Tabs, TabItem, Aside, Code } from '@astrojs/starlight/components
     ```sh wrap
     # See https://goose-docs.ai/ for the current installer
     curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash
-    goose configure   # choose Anthropic / OpenRouter / Ollama — not OpenAI or xAI
+    goose configure   # choose Anthropic / OpenRouter / Ollama — not Meta, OpenAI or xAI
     ```
   </TabItem>
   <TabItem label="Claude Code">

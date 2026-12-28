@@ -43,6 +43,10 @@
       uncheckedTitle: string;
       uncheckedAction: (unchecked: number, total: number) => string;
       requires: (via: string, org: string) => string;
+      checkedAt: (version: string) => string;
+      uncheckedVersion: (version: string | undefined) => string;
+      uncheckedVersionNeeds: (version: string, via: string, org: string) => string;
+      uncheckedOld: string;
       uncheckedDirect: string;
       uncheckedNone: string;
       indexFailed: string;
@@ -83,6 +87,10 @@
       uncheckedAction: (unchecked, total) =>
         `We could not check everything that ${unchecked} of ${total} ${unchecked === 1 ? 'needs' : 'need'}. Look at ${unchecked === 1 ? 'it' : 'them'} yourself before you rely on ${unchecked === 1 ? 'it' : 'them'}.`,
       requires: (via, org) => `needs ${via}, which is blocked with ${org}`,
+      checkedAt: (v) => `version checked: ${v}`,
+      uncheckedVersion: (v) => (v ? `We checked version ${v}, not the one you asked for. We found nothing blocked in it, but another version can need other packages.` : 'You asked for one version, and we do not know which one we checked.'),
+      uncheckedVersionNeeds: (v, via, org) => `We checked version ${v}, not the one you asked for. That one needs ${via}, which is blocked with ${org}, so look at yours before you use it.`,
+      uncheckedOld: 'Nothing blocked when we last checked, but that was more than 90 days ago.',
       uncheckedDirect: 'Nothing blocked in the packages it names itself. We have not checked what those packages need.',
       uncheckedNone: 'Its name is not on the blocklist. We have not checked what it needs.',
       indexFailed: 'The list of what each package needs could not be loaded, so only names were checked. Reload the page to try again.',
@@ -123,6 +131,10 @@
       uncheckedAction: (unchecked, total) =>
         `No pudimos revisar todo lo que ${unchecked === 1 ? 'necesita' : 'necesitan'} ${unchecked} de ${total}. ${unchecked === 1 ? 'Revísala' : 'Revísalas'} por tu cuenta antes de confiar en ${unchecked === 1 ? 'ella' : 'ellas'}.`,
       requires: (via, org) => `necesita ${via}, bloqueado junto con ${org}`,
+      checkedAt: (v) => `versión revisada: ${v}`,
+      uncheckedVersion: (v) => (v ? `Revisamos la versión ${v}, no la que pediste. No encontramos nada bloqueado en ella, pero otra versión puede necesitar otros paquetes.` : 'Pediste una versión concreta y no sabemos cuál revisamos.'),
+      uncheckedVersionNeeds: (v, via, org) => `Revisamos la versión ${v}, no la que pediste. Esa necesita ${via}, bloqueado junto con ${org}, así que revisa la tuya antes de usarla.`,
+      uncheckedOld: 'No había nada bloqueado en la última revisión, pero fue hace más de 90 días.',
       uncheckedDirect: 'No hay nada bloqueado en los paquetes que nombra. No hemos revisado lo que necesitan esos paquetes.',
       uncheckedNone: 'Su nombre no está en la lista de bloqueo. No hemos revisado lo que necesita.',
       indexFailed: 'No se pudo cargar la lista de lo que necesita cada paquete, así que solo se revisaron los nombres. Recarga la página para intentarlo de nuevo.',
@@ -163,6 +175,10 @@
       uncheckedAction: (unchecked, total) =>
         `لم نتمكن من فحص كل ما تحتاجه الاعتمادات التالية: ${unchecked} من أصل ${total}. افحصها بنفسك قبل الاعتماد عليها.`,
       requires: (via, org) => `يحتاج ${via}، وهو محظور مع ${org}`,
+      checkedAt: (v) => `الإصدار الذي فُحص: ${v}`,
+      uncheckedVersion: (v) => (v ? `فحصنا الإصدار ${v}، لا الإصدار الذي طلبته. لم نجد فيه شيئًا محظورًا، لكن إصدارًا آخر قد يحتاج إلى حزم أخرى.` : 'طلبت إصدارًا محددًا، ولا نعرف أي إصدار فحصنا.'),
+      uncheckedVersionNeeds: (v, via, org) => `فحصنا الإصدار ${v}، لا الإصدار الذي طلبته. ذلك الإصدار يحتاج ${via}، وهو محظور مع ${org}، فافحص إصدارك قبل استخدامه.`,
+      uncheckedOld: 'لم يكن هناك شيء محظور في آخر فحص، لكنه جرى قبل أكثر من 90 يومًا.',
       uncheckedDirect: 'لا شيء محظور في الحزم التي يذكرها مباشرة. لم نفحص ما تحتاجه تلك الحزم.',
       uncheckedNone: 'اسمه غير موجود في قائمة الحظر. لم نفحص ما يحتاجه.',
       indexFailed: 'تعذّر تحميل قائمة ما تحتاجه كل حزمة، لذلك فُحصت الأسماء فقط. أعد تحميل الصفحة للمحاولة مجددًا.',
@@ -274,6 +290,10 @@
   const isBad = (v: Verdict) => v.kind === 'blocked' || v.kind === 'requires';
   const blockedCount = $derived(rows.filter((r) => isBad(r.verdict)).length);
   const uncheckedCount = $derived(rows.filter((r) => r.verdict.kind === 'unchecked').length);
+  function why(v: Extract<Verdict, { kind: 'unchecked' }>): string {
+    if (v.depth === 'version') return v.at && v.via && v.org ? t.uncheckedVersionNeeds(v.at, v.via, orgNames[v.org] ?? v.org) : t.uncheckedVersion(v.at);
+    return { direct: t.uncheckedDirect, old: t.uncheckedOld, none: t.uncheckedNone }[v.depth];
+  }
   const word = (v: Verdict) =>
     ({ blocked: t.blockedWord, requires: t.requiresWord, clean: t.cleanWord, unchecked: t.uncheckedWord })[v.kind];
 </script>
@@ -321,6 +341,7 @@
             <span class="row__head">
               <span class="row__name">{r.name}</span>
               <span class="row__eco">{r.ecosystem}</span>
+              {#if (r.verdict.kind === 'clean' || r.verdict.kind === 'requires' || (r.verdict.kind === 'unchecked' && r.verdict.depth !== 'version')) && r.verdict.at}<span class="row__eco">{t.checkedAt(r.verdict.at)}</span>{/if}
               <span class="row__tag" class:tag--bad={isBad(r.verdict)} class:tag--unsure={r.verdict.kind === 'unchecked'}>
                 {word(r.verdict)}
               </span>
@@ -330,7 +351,7 @@
             {:else if r.verdict.kind === 'requires'}
               <span class="row__chain">{r.name} → {t.requires(r.verdict.via, orgNames[r.verdict.org] ?? r.verdict.org)}</span>
             {:else if r.verdict.kind === 'unchecked'}
-              <span class="row__why">{r.verdict.depth === 'direct' ? t.uncheckedDirect : t.uncheckedNone}</span>
+              <span class="row__why">{why(r.verdict)}</span>
             {/if}
             {#if 'madeBy' in r.verdict && r.verdict.madeBy}
               <span class="row__why row__made">{t.madeBy(orgNames[r.verdict.madeBy] ?? r.verdict.madeBy)}</span>

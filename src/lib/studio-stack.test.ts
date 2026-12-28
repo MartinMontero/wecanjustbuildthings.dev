@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { eligibleForStack, autoPickable, advisoryRank, pinnedDependencies, receiptLine, hasVerifiedReceipt, uniqueNames, resolveSeed } from './studio-stack.ts';
+import { dependencyNote, eligibleForStack, autoPickable, advisoryRank, pinnedDependencies, receiptLine, hasVerifiedReceipt, uniqueNames, resolveSeed } from './studio-stack.ts';
 
 test('pinnedDependencies pins to each entry\'s recorded version, not "latest" (#3)', () => {
   const deps = [
@@ -175,4 +175,18 @@ test('a page address finds that exact tool, and a plain name still works', () =>
   assert.equal(resolveSeed('@atproto/api', items), '@atproto/api');
   assert.equal(resolveSeed('nothing-like-this', items), null);
   assert.equal(resolveSeed('/catalog/nothing/', items), null);
+});
+
+test('a starter pins the version whose dependencies were checked', () => {
+  assert.deepEqual(pinnedDependencies([{ name: 'acorn', version: '8.17.0', checkedVersion: '8.19.2' }, { name: 'zod', version: '4.0.0', checkedVersion: null }]), { acorn: '8.19.2', zod: '4.0.0' });
+});
+
+test('a tool whose dependencies could not be read is never picked for the builder, and says so', () => {
+  assert.equal(autoPickable({ deps: 'none' }), false);
+  assert.equal(autoPickable({ deps: 'partial' }), false);
+  assert.equal(autoPickable({ deps: 'direct' }), true);
+  assert.match(dependencyNote({ deps: 'none' }), /not been able to read what it needs/);
+  assert.match(dependencyNote({ deps: 'direct' }), /only the packages it names itself/);
+  assert.equal(dependencyNote({ deps: 'all' }), '');
+  assert.match(dependencyNote({}), /not been able/);
 });

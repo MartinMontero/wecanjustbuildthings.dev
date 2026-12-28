@@ -44,7 +44,7 @@ en: {
   bpEmpty: 'Tell me what you want to build first — go back and describe it in a sentence or two.',
   add: 'Need something specific? Search the full catalog', selected: 'building blocks chosen', loading: 'Loading the catalog…',
   dlzip: '⬇ Download your starter folder (.zip)', copyPrompt: 'Copy the instructions for your AI agent',
-  policyClean: 'Policy re-checked in your browser: every piece in this blueprint is clean of Meta, OpenAI, and xAI.', policyHit: 'Excluded-vendor match — handoff paused.', policyHitDetail: 'These tools match the exclusion policy. Remove them from your stack to continue:',
+  policyClean: 'Policy re-checked in your browser: no piece in this blueprint is made by Meta, OpenAI or xAI, except where marked.', policyHit: 'Excluded-vendor match — handoff paused.', policyHitDetail: 'These tools match the exclusion policy. Remove them from your stack to continue:',
   runLocal: 'New to Goose? Start here →', ghGuide: 'How to connect GitHub →',
   ghError: 'Connecting to GitHub didn’t finish. Try again, or download the folder below.',
   zipDesc: 'A ready-to-open folder with everything inside: the project’s rules, the plan, the build instructions, and the list of safe tools. Hand it to Goose or Claude Code and start building.',
@@ -113,7 +113,7 @@ es: {
   bpEmpty: 'Primero dime qué quieres construir — vuelve y descríbelo en una o dos frases.',
   add: '¿Necesitas algo específico? Busca en todo el catálogo', selected: 'bloques elegidos', loading: 'Cargando el catálogo…',
   dlzip: '⬇ Descargar tu carpeta inicial (.zip)', copyPrompt: 'Copiar las instrucciones para tu agente de IA',
-  policyClean: 'Política re-verificada en tu navegador: todas las piezas de este plano están libres de Meta, OpenAI y xAI.', policyHit: 'Coincidencia con un proveedor excluido — entrega en pausa.', policyHitDetail: 'Estas herramientas coinciden con la política de exclusión. Quítalas de tu stack para continuar:',
+  policyClean: 'Política re-verificada en tu navegador: ninguna pieza de este plano es de Meta, OpenAI o xAI, salvo donde se indica.', policyHit: 'Coincidencia con un proveedor excluido — entrega en pausa.', policyHitDetail: 'Estas herramientas coinciden con la política de exclusión. Quítalas de tu stack para continuar:',
   runLocal: '¿Nuevo en Goose? Empieza aquí →', ghGuide: 'Cómo conectar GitHub →',
   ghError: 'La conexión con GitHub no terminó. Inténtalo de nuevo o descarga la carpeta abajo.',
   zipDesc: 'Una carpeta lista para abrir con todo dentro: las reglas del proyecto, el plan, las instrucciones de construcción y la lista de herramientas seguras. Entrégala a Goose o Claude Code y empieza a construir.',
@@ -183,7 +183,7 @@ ar: {
   bpEmpty: 'أخبرني أولاً بما تريد بناءه — ارجع وصِفه في جملة أو جملتين.',
   add: 'تحتاج شيئاً محدداً؟ ابحث في الكتالوج كاملاً', selected: 'لبنات مختارة', loading: 'جارٍ تحميل الكتالوج…',
   dlzip: '⬇ نزّل مجلد البداية (.zip)', copyPrompt: 'انسخ تعليمات وكيل الذكاء الاصطناعي',
-  policyClean: 'أُعيد فحص السياسة في متصفحك: كل القطع في هذا المخطط خالية من Meta وOpenAI وxAI.', policyHit: 'تطابق مع مزوّد مستبعد — التسليم متوقف.', policyHitDetail: 'هذه الأدوات تطابق سياسة الاستبعاد. أزلها من مجموعتك للمتابعة:',
+  policyClean: 'أُعيد فحص السياسة في متصفحك: لا قطعة في هذا المخطط من صنع Meta أو OpenAI أو xAI، إلا حيث يُذكر ذلك.', policyHit: 'تطابق مع مزوّد مستبعد — التسليم متوقف.', policyHitDetail: 'هذه الأدوات تطابق سياسة الاستبعاد. أزلها من مجموعتك للمتابعة:',
   runLocal: 'جديد على Goose؟ ابدأ هنا ←', ghGuide: 'كيفية ربط GitHub ←',
   ghError: 'لم يكتمل الاتصال بـ GitHub. حاول مرة أخرى، أو نزّل المجلد أدناه.',
   zipDesc: 'مجلد جاهز للفتح يحوي كل شيء: قواعد المشروع، والخطة، وتعليمات البناء، وقائمة الأدوات الآمنة. سلّمه لـ Goose أو Claude Code وابدأ البناء.',
@@ -374,8 +374,8 @@ export const MENTOR_STR: Record<Lang, MentorStrings> = {
   },
 };
 
-export const ADV: Record<Lang, { worksWith: string; conflict: string; metaOrigin: string; dormant: string; abandoned: string; providerPicker: string }> = {
-  en: { worksWith: 'Works with', conflict: 'Two tools here do the same job — you usually need only one:', metaOrigin: 'Built by Meta — admitted only because it’s permissively licensed and routes no data to them.', dormant: 'Looks dormant — check it’s still maintained before depending on it.', abandoned: 'Looks abandoned — prefer an active alternative if you can.', providerPicker: 'Has a model-provider picker — lock it to permitted providers (never OpenAI / xAI).' },
-  es: { worksWith: 'Funciona con', conflict: 'Dos herramientas aquí hacen lo mismo — normalmente solo necesitas una:', metaOrigin: 'Hecha por Meta — admitida solo porque tiene licencia permisiva y no le envía datos.', dormant: 'Parece inactiva — comprueba que siga mantenida antes de depender de ella.', abandoned: 'Parece abandonada — prefiere una alternativa activa si puedes.', providerPicker: 'Tiene un selector de proveedor de modelo — bloquéalo a proveedores permitidos (nunca OpenAI / xAI).' },
-  ar: { worksWith: 'يعمل مع', conflict: 'أداتان هنا تؤدّيان الوظيفة نفسها — عادةً تحتاج واحدة فقط:', metaOrigin: 'من صنع Meta — قُبِلت فقط لأنها بترخيص متساهل ولا تُرسل أي بيانات إليها.', dormant: 'تبدو خاملة — تأكّد من أنها ما زالت مُصانة قبل الاعتماد عليها.', abandoned: 'تبدو مهجورة — يُفضَّل بديل نشط إن أمكن.', providerPicker: 'تحتوي على مُحدِّد مزوّد نماذج — اقفله على المزوّدين المسموح بهم (أبداً OpenAI / xAI).' },
+export const ADV: Record<Lang, { worksWith: string; conflict: string; metaOrigin: string; dormant: string; abandoned: string; providerPicker: string; unread: string }> = {
+  en: { worksWith: 'Works with', conflict: 'Two tools here do the same job — you usually need only one:', metaOrigin: 'Built by Meta — admitted only because it’s permissively licensed and routes no data to them.', dormant: 'Looks dormant — check it’s still maintained before depending on it.', abandoned: 'Looks abandoned — prefer an active alternative if you can.', providerPicker: 'Has a model-provider picker — lock it to permitted providers (never Meta, OpenAI or xAI).', unread: 'We could not read everything this tool needs. Check it yourself before you rely on it.' },
+  es: { worksWith: 'Funciona con', conflict: 'Dos herramientas aquí hacen lo mismo — normalmente solo necesitas una:', metaOrigin: 'Hecha por Meta — admitida solo porque tiene licencia permisiva y no le envía datos.', dormant: 'Parece inactiva — comprueba que siga mantenida antes de depender de ella.', abandoned: 'Parece abandonada — prefiere una alternativa activa si puedes.', providerPicker: 'Tiene un selector de proveedor de modelo — bloquéalo a proveedores permitidos (nunca Meta, OpenAI ni xAI).', unread: 'No pudimos leer todo lo que necesita esta herramienta. Revísala por tu cuenta antes de depender de ella.' },
+  ar: { worksWith: 'يعمل مع', conflict: 'أداتان هنا تؤدّيان الوظيفة نفسها — عادةً تحتاج واحدة فقط:', metaOrigin: 'من صنع Meta — قُبِلت فقط لأنها بترخيص متساهل ولا تُرسل أي بيانات إليها.', dormant: 'تبدو خاملة — تأكّد من أنها ما زالت مُصانة قبل الاعتماد عليها.', abandoned: 'تبدو مهجورة — يُفضَّل بديل نشط إن أمكن.', providerPicker: 'تحتوي على مُحدِّد مزوّد نماذج — اقفله على المزوّدين المسموح بهم (أبداً Meta أو OpenAI أو xAI).', unread: 'لم نتمكن من قراءة كل ما تحتاجه هذه الأداة. افحصها بنفسك قبل الاعتماد عليها.' },
 };

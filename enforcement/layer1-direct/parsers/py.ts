@@ -34,6 +34,9 @@ export function parsePyprojectToml(content: string, file: string): ManifestParse
   if (Array.isArray(project?.dependencies)) {
     for (const d of project.dependencies as unknown[]) push(pep508Name(String(d)), 'project.dependencies');
   }
+  if (Array.isArray(project?.dynamic) && (project.dynamic as unknown[]).includes('dependencies')) {
+    warnings.push(`${file}: its dependencies are listed somewhere else (dynamic)`);
+  }
   const optional = project?.['optional-dependencies'] as Record<string, unknown[]> | undefined;
   if (optional) {
     for (const [group, list] of Object.entries(optional)) {
@@ -71,8 +74,12 @@ export function parseRequirementsTxt(content: string, file: string): ManifestPar
   const warnings: string[] = [];
   for (const rawLine of content.split(/\r?\n/)) {
     const line = rawLine.trim();
-    if (!line || line.startsWith('#') || line.startsWith('-')) continue;
-    const name = pep508Name(line);
+    if (!line || line.startsWith('#')) continue;
+    // Another file, a folder or a web address: what it brings in is not in this file.
+    const elsewhere = /^(-r|--requirement|-e|--editable)\b|^(git|hg|svn|bzr)\+|^[a-z]+:\/\/|^[./]/i.test(line);
+    if (elsewhere) warnings.push(`${file}: "${line}" was not followed`);
+    else if (line.startsWith('-')) continue;
+    const name = elsewhere ? (/#egg=([A-Za-z0-9._-]+)/.exec(line)?.[1] ?? null) : pep508Name(line);
     if (name) deps.push({ name, ecosystem: 'py', source_file: file, dep_type: 'requirements' });
   }
   return { deps, warnings };

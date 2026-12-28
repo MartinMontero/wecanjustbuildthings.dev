@@ -11,7 +11,7 @@ sidebar:
 import PolicyChecker from '../../components/PolicyChecker.svelte';
 
 Paste what your project depends on. The check runs on your device. To look up
-licenses, only the package names are sent to the public registries. You can turn
-that off under Options.
+licenses, each package name and its ecosystem go to our own server, which asks the
+public registries. Nothing else is sent. You can turn that off under Options.
 
 <PolicyChecker client:load />

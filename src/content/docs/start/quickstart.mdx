@@ -8,15 +8,16 @@ sidebar:
 
 import { Steps, Tabs, TabItem, Aside, Code } from '@astrojs/starlight/components';
 
-This walks you from zero to a policy-clean starting point for an AT
+This walks you from zero to a starting point that follows the policy for an AT
 Protocol or general open-source tool, using an AI agent as a skilled collaborator. It assumes nothing
 beyond a terminal.
 
 <Aside type="caution" title="Bring your own model key — and keep it clean">
 This project's whole point is that what you build does not route through excluded
 providers. When you configure your agent, use a permitted model provider
-(Anthropic, DeepSeek, Kimi, OpenRouter, or local Ollama). See
-[Recipes](/recipes/) for the pattern and how to verify it.
+(Anthropic, DeepSeek, Kimi, OpenRouter, or local Ollama), never Meta, OpenAI or xAI. In
+OpenRouter, choose a model that isn't from one of the three. For Goose, follow
+[the lockdown recipe](/recipes/goose-provider-lockdown/).
 </Aside>
 
 ## 1. Install a harness
@@ -29,7 +30,7 @@ providers. When you configure your agent, use a permitted model provider
     ```sh wrap
     # See https://goose-docs.ai/ for the current installer
     curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash
-    goose configure   # choose Anthropic / OpenRouter / Ollama — not OpenAI or xAI
+    goose configure   # choose Anthropic / OpenRouter / Ollama — not Meta, OpenAI or xAI
     ```
   </TabItem>
   <TabItem label="Claude Code">

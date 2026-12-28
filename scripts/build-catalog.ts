@@ -21,10 +21,15 @@ import { getCached } from './lib/http.ts';
 import { uniqueSlug } from './slugify.ts';
 import { loadExcludedOrgs } from '../enforcement/config.ts';
 import { matchDependency, matchGitHubOwner } from '../enforcement/matcher.ts';
-import { GENERATED_LINE, handwrittenPages, isHandwritten } from './lib/handwritten.ts';
+import { GENERATED_LINE, assertGenerated, handwrittenPages, isHandwritten } from './lib/handwritten.ts';
+import { lockdownNote, policyClaim } from './lib/policy-claim.ts';
 import { originOf } from './lib/origin.ts';
 import { isRemoved } from './lib/removed.ts';
 import type { Ecosystem } from '../enforcement/types.ts';
+
+/** AI tools admitted because a recipe keeps them away from the excluded companies. */
+const LOCKDOWN_RECIPES: Record<string, string> = { Goose: '/recipes/goose-provider-lockdown/' };
+const dependencyRecords = JSON.parse(readFileSync('data/catalog-dependencies.json', 'utf8')).tools as Record<string, { depth: string } | undefined>;
 
 interface SeedRow {
   name: string;
@@ -187,7 +192,7 @@ function loadSeed(): SeedRow[] {
  *  the curated seed augments the audit rather than producing duplicate slugs. */
 function dedupeMerge(rows: SeedRow[]): SeedRow[] {
   const map = new Map<string, SeedRow>();
-  const handwritten = handwrittenPages(CATALOG_DIR);
+  const handwritten = handwrittenPages(CATALOG_DIR, OUT_DIR);
   for (const r of rows) {
     if (isRemoved(r)) continue; // taken out on purpose; see scripts/lib/removed.ts
     if (isHandwritten(r, handwritten)) continue; // a person wrote this page; keep it
@@ -527,7 +532,7 @@ async function buildEntry(row: SeedRow, used: Set<string>, spdxIds: Set<string>)
     aos_repos_list: row.aos_repos_list ?? [],
     pie_anchor: row.pie_anchor,
     // Admitted only because a lockdown recipe targets it (src/content/docs/recipes/).
-    provider_agnostic: row.name === 'Goose',
+    provider_agnostic: Object.hasOwn(LOCKDOWN_RECIPES, row.name),
     verification_status,
     origin_advisory: originAdvisory,
     verified_at: new Date().toISOString().slice(0, 10),
@@ -571,14 +576,15 @@ ${
     ? `<Aside type="caution" title="${advisoryOrg.display_name.split(' (')[0]}-origin">This library is built by ${advisoryOrg.display_name.split(' (')[0]}, an organization the catalog excludes. It is included because it is permissively licensed (<code>${spdx ?? 'see source'}</code>) and does not route user data to ${advisoryOrg.display_name.split(' (')[0]} — but you should make the dependency choice with your eyes open. See the [exclusion policy](/policies/) for how origin advisories work.</Aside>\n`
     : ''
 }
-## Why it's in the catalog
+${Object.hasOwn(LOCKDOWN_RECIPES, row.name) ? lockdownNote(LOCKDOWN_RECIPES[row.name]!) : ''}## Why it's in the catalog
 
-${GENERATED_LINE}${originAdvisory ? ' (see the origin advisory above)' : ': it declares no dependency owned by Meta, OpenAI, or xAI at the direct level'}. See
+${GENERATED_LINE}${originAdvisory ? ' (see the origin advisory above)' : policyClaim(dependencyRecords[slug]?.depth)}. See
 [how enforcement works](/policies/enforcement/) for the full three-layer check.
 `;
 
   mkdirSync(OUT_DIR, { recursive: true });
   const outPath = join(OUT_DIR, `${slug}.mdx`);
+  assertGenerated(outPath);
   // Only write when something other than the datestamp changed, so regens stay
   // reviewable (the existing file keeps its prior verified_at when unchanged).
   if (!(existsSync(outPath) && stripVolatile(readFileSync(outPath, 'utf8')) === stripVolatile(body))) {
@@ -591,11 +597,11 @@ async function main(): Promise<void> {
   const spdxIds = await loadSpdxIds();
   const rows = loadRows().slice(0, LIMIT);
   // Reserve the pages people wrote, so a package that shares a name gets another address.
-  const used = new Set<string>(handwrittenPages(CATALOG_DIR).keys());
+  const used = new Set<string>(handwrittenPages(CATALOG_DIR, OUT_DIR).keys());
   // In --add mode, also reserve every existing catalog slug so a new entry can
   // never silently overwrite one already on disk.
   if (flag('add') && existsSync(OUT_DIR)) {
-    for (const f of readdirSync(OUT_DIR)) if (f.endsWith('.mdx')) used.add(f.replace(/\.mdx$/, ''));
+    for (const f of readdirSync(OUT_DIR)) if (/\.mdx$/i.test(f)) used.add(f.replace(/\.mdx$/i, '').toLowerCase());
   }
   const built: BuiltEntry[] = [];
 

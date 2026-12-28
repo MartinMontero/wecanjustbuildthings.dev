@@ -131,8 +131,9 @@ export const RESPONSE_JSON_SCHEMA: JsonSchema = {
 };
 
 const RECIPE_INSTRUCTIONS =
-  'Read the constitution and never violate it. Use only the listed, policy-clean ' +
-  'dependencies (nothing owned by Meta, OpenAI, or xAI). Run `npm run enforce` before ' +
+  'Read the constitution and never violate it. Use only the listed ' +
+  'dependencies (nothing owned by Meta, OpenAI, or xAI). ' +
+  'Tell the builder about any marked as not fully read. Run `npm run enforce` before ' +
   'every commit. Use your own permitted, BYOK model provider.';
 
 /** Render the mentor persona as a leading instruction block (carried in the deeplink). */
@@ -224,7 +225,7 @@ export function buildGooseRecipe(
   return {
     version: '1.0.0',
     title: input.title,
-    description: `Build ${input.slug} — policy-clean (no Meta/OpenAI/xAI), via wecanjustbuildthings.dev`,
+    description: `Build ${input.slug} — no Meta/OpenAI/xAI, via wecanjustbuildthings.dev`,
     instructions,
     prompt: input.prompt,
     extensions,

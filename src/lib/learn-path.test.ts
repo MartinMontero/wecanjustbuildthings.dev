@@ -7,7 +7,7 @@ import { LEARN_PATH, REFERENCE, nextInPath, stepOf } from './learn-path.ts';
 const LANGS: Lang[] = ['en', 'es', 'ar'];
 const file = (path: string, lang: Lang) => {
   const base = `src/content/docs${lang === 'en' ? '' : `/${lang}`}${path.replace(/\/$/, '')}`;
-  return [`${base}.mdx`, `${base}/index.mdx`].find((f) => existsSync(f));
+  return [`${base}.mdx`, `${base}.md`, `${base}/index.mdx`, `${base}/index.md`].find((f) => existsSync(f));
 };
 const inPath = LEARN_PATH.flatMap((s) => s.pages.map((p) => p.path));
 const inReference = REFERENCE.flatMap((g) => g.pages.map((p) => p.path));
@@ -15,8 +15,8 @@ const inReference = REFERENCE.flatMap((g) => g.pages.map((p) => p.path));
 test('every Learn page is in exactly one step or in Reference', () => {
   const pages = (readdirSync('src/content/docs', { recursive: true }) as string[])
     .map((f) => f.replaceAll('\\', '/'))
-    .filter((f) => f.endsWith('.mdx') && !/^(es|ar|catalog)\//.test(f))
-    .map((f) => `/${f.replace(/\.mdx$/, '').replace(/(^|\/)index$/, '')}/`.replace('//', '/'))
+    .filter((f) => /\.mdx?$/.test(f) && !/^(es|ar|catalog)\//.test(f))
+    .map((f) => `/${f.replace(/\.mdx?$/, '').replace(/(^|\/)index$/, '')}/`.replace('//', '/'))
     .filter((p) => sectionOf(p) === 'learn' && p !== '/start/');
   assert.deepEqual([...inPath, ...inReference].sort(), pages.sort());
 });

@@ -6,7 +6,7 @@
   import type { ExcludedOrg, Ecosystem } from '../../enforcement/types.ts';
   import { detectSignals, pickQuestions, reflect, reflectFromResponse, type ConstraintId } from '../lib/mentor-engine.ts';
   import { chemistry, partnersOf } from '../lib/chemistry.ts';
-  import { eligibleForStack, advisoryRank, autoPickable, pinnedDependencies, receiptLine, hasVerifiedReceipt, uniqueNames, resolveSeed } from '../lib/studio-stack.ts';
+  import { dependencyNote, eligibleForStack, advisoryRank, autoPickable, pinnedDependencies, receiptLine, hasVerifiedReceipt, uniqueNames, resolveSeed } from '../lib/studio-stack.ts';
   import { APP_FRAMEWORKS, NEED_CATEGORY } from '../lib/catalog-needs.ts';
   import { slugifySkill, skillToMd, type DraftSkill } from '../lib/skill-doc.ts';
   import { mentorPersonaSkill } from '../lib/mentor-persona.ts';
@@ -31,6 +31,8 @@
     licenseUrl?: string | null; commit?: string | null; verifiedAt?: string | null;
     advisory?: string | null; blockedReason?: string | null; providerAgnostic?: boolean;
     maintenance?: string; version?: string | null;
+    /** How much of what it needs was read, and the version that was read. */
+    deps?: string | null; checkedVersion?: string | null;
   }
 
   // ---------- i18n ----------
@@ -131,7 +133,7 @@
 
     // Only fully verified tool entries are eligible for a generated stack (#4):
     // the catalog shows under_review / blocked / dataset entries, but the Studio
-    // must never fold those into a stack it calls verified + policy-clean.
+    // must never fold a dataset or a blocked entry into a stack.
     try { const res = await fetch('/catalog.json'); const all: (Omit<Item, 'packageName'> & { kind?: string })[] = await res.json();
       const names = uniqueNames(all);
       items = all.filter(eligibleForStack).map((i) => ({ ...i, packageName: i.name, name: names.get(i.url) ?? i.name }));
@@ -328,7 +330,7 @@
   // The catalog is already enforced at build, so this should always be clean.
   // The result is SURFACED (a ✓ badge in the blueprint) and ENFORCED (a match
   // pauses the handoff step) — the live guarantee that what the builder downloads
-  // is policy-clean. If /policy.json can't load, policyOrgs stays empty and no
+  // is not owned by a blocked company. If /policy.json can't load, policyOrgs stays empty and no
   // claim is made either way; the build-time CI engine remains the authority.
   const policyMatches = $derived.by(() => {
     if (!policyOrgs.length) return [] as Array<{ name: string; org: string }>;
@@ -432,6 +434,7 @@
     if (it.maintenance === 'dormant') out.push(adv.dormant);
     if (it.maintenance === 'abandoned') out.push(adv.abandoned);
     if (it.providerAgnostic) out.push(adv.providerPicker);
+    if (it.deps === 'none' || it.deps === 'partial') out.push(adv.unread);
     return out;
   }
   const stackTools = $derived.by(() => {
@@ -513,15 +516,20 @@ ${reflection.constraints.map((c) => `- ${m.c[c]}`).join('\n')}
 ## Protocols
 ${protoList.length ? protoList.join(', ') : 'general'}
 
-## Stack (policy-clean — no Meta/OpenAI/xAI; ★ = license verified at a commit; the rest passed the same policy screening and are still under review)
-${chosenItems.map((it) => `- ${it.verification === 'verified' ? '★ ' : ''}${it.name} (${it.ecosystem}, ${it.license}${hasVerifiedReceipt(it) ? `, license @ ${it.commit!.slice(0, 7)}` : ''})${it.advisory ? ` [${it.advisory}-origin advisory; permissively licensed]` : ''} — ${it.desc}`).join('\n') || '- <select tools>'}
+## Stack (none is made by Meta, OpenAI or xAI, except where marked; ★ = license verified at a commit; the rest are still under review)
+${chosenItems.map((it) => `- ${it.verification === 'verified' ? '★ ' : ''}${it.name} (${it.ecosystem}, ${it.license}${hasVerifiedReceipt(it) ? `, license @ ${it.commit!.slice(0, 7)}` : ''})${it.advisory ? ` [${it.advisory}-origin advisory; permissively licensed]` : ''}${unreadNote(it)} — ${it.desc}`).join('\n') || '- <select tools>'}
 `);
 
+  /** Travels into the files, so an unread tool is never passed on as a clean one. */
+  function unreadNote(it: Item): string {
+    const note = dependencyNote(it);
+    return note ? ` [${note}]` : '';
+  }
   const jsDeps = $derived(chosenItems.filter((it) => it.ecosystem === 'js'));
   const otherDeps = $derived(chosenItems.filter((it) => it.ecosystem !== 'js'));
 
-  // #3 — pin each JS dep to the concrete version recorded on its
-  // catalog entry (frontmatter `version`) instead of unbounded `latest`. This is a
+  // #3 — pin each JS dep to the version whose dependencies we checked (or the one
+  // on its catalog entry) instead of unbounded `latest`. This is a
   // pure client-side read of already-loaded catalog data — no per-dependency
   // network call, so the user's stack composition never leaves the browser.
   const packageJson = $derived(JSON.stringify({
@@ -583,8 +591,8 @@ PROTOCOLS: ${protoList.length ? protoList.join(', ') : 'general'}
 RULES (binding — see constitution.md):
 - Read .specify/memory/constitution.md FIRST and never violate it.
 - Read skills/*.SKILL.md and follow the builder's own methods exactly; if a skill conflicts with a task, surface it and ask.
-- Use ONLY these policy-clean dependencies (no Meta/OpenAI/xAI, screened by enforcement). ★ = license verified at a commit; the rest passed the same policy screening and are still under review — prefer ★ where a choice exists:
-${chosenItems.map((it) => `    - ${it.verification === 'verified' ? '★ ' : ''}${it.name} (${it.ecosystem})${it.advisory ? ` [${it.advisory}-origin advisory]` : ''}${receiptLine(it, 'plain')}`).join('\n') || '    - <none selected>'}
+- Use ONLY these dependencies (none is made by Meta, OpenAI or xAI, except where marked). ★ = license verified at a commit; the rest are still under review — prefer ★ where a choice exists:
+${chosenItems.map((it) => `    - ${it.verification === 'verified' ? '★ ' : ''}${it.name} (${it.ecosystem})${it.advisory ? ` [${it.advisory}-origin advisory]` : ''}${receiptLine(it, 'plain')}${unreadNote(it)}`).join('\n') || '    - <none selected>'}
 ${protocols.has('atproto') ? '- For AT Protocol, use @atproto/api as the primary SDK; prefer OAuth (DPoP) over App Passwords.\n' : ''}- No dependency or provider owned by Meta, OpenAI, or xAI — directly or transitively.
 - Run \`npm run enforce\` before every commit. Add rate
   limiting, test auth paths, and never swallow trust-path errors.
@@ -613,11 +621,12 @@ Start by writing specs/001-${slug}/plan.md from the spec, then tasks.md, then im
 
 ${problem || 'An open-source project.'}
 
-Scaffolded by wecanjustbuildthings.dev — every dependency is screened against the
-Meta/OpenAI/xAI exclusion policy.
+Scaffolded by wecanjustbuildthings.dev — every dependency's name and maker is checked
+against the Meta/OpenAI/xAI exclusion policy. Where we could not read everything a tool
+needs, its line says so.
 
 ## Stack
-${chosenItems.map((it) => `- [${it.name}](${it.repo || it.url}) — ${it.desc}${receiptLine(it, 'markdown')}`).join('\n') || '- (none)'}
+${chosenItems.map((it) => `- [${it.name}](${it.repo || it.url}) — ${it.desc}${receiptLine(it, 'markdown')}${unreadNote(it)}`).join('\n') || '- (none)'}
 
 ## Build it with an agent
 1. Configure your agent (Goose or Claude Code) with a permitted, BYOK provider.
