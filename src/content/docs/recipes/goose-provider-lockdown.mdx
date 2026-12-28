@@ -170,10 +170,11 @@ end, after a comma.
   list above.
 - **Extensions you add to Goose.** Each one can contact its own servers. Add only the
   ones you have checked.
-- **A test on a real computer.** We checked these steps against Goose's source code. On
-  28 December 2026, on Windows with Goose 1.48.0, we also confirmed that a proxy goes around
-  the hosts file, and that Goose obeys `NO_PROXY`. We have not yet tested the two together,
-  or macOS or Linux, so do every check in step 4 and trust what you see.
+- **What we tested.** On 28 December 2026 we ran Goose 1.64.0 on Linux, in a sealed space
+  with no way out to the internet. With only the hosts file, a proxy got around the block.
+  With steps 2 and 3 in place, Goose could not reach OpenAI or xAI, with a proxy or without
+  one. We have not tested Meta's provider, macOS, or the hosts file on Windows, so do every
+  check in step 4 and trust what you see.
 - **Software that redirects all your traffic**, such as some VPNs and company security tools.
   The last check in step 4 shows whether yours gets around the block.
 - **New addresses.** We read Goose's source at commit

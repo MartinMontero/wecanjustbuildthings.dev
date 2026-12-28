@@ -195,10 +195,12 @@ On Windows, type `curl.exe` where these say `curl`. Do the checks in order.
 - **Ollama's own servers.** Ollama still contacts `ollama.com` to download models and check
   for updates.
 - **Apps you connect to Ollama.** Each one can contact its own servers.
-- **What we tested.** On 28 December 2026, on Windows with Ollama 0.40.16, we ran step 1 and
-  the first two checks. We also confirmed that a proxy goes around the hosts file, and that
-  Ollama obeys `NO_PROXY`. We have not yet tested the hosts file and `NO_PROXY` together, or
-  macOS or Linux, so do every check in step 5 and trust what you see.
+- **What we tested.** On 28 December 2026 we ran step 1 and the first two checks on Windows
+  with Ollama 0.40.16. We then ran Ollama 0.40.26 on Linux, in a sealed space with no way
+  out to the internet. With only the hosts file, a proxy got around the block. With steps 1
+  to 3 in place, Ollama could not reach OpenAI or ChatGPT, with a proxy or without one. We
+  have not tested macOS, or the hosts file on Windows, so do every check in step 5 and trust
+  what you see.
 - **Software that redirects all your traffic**, such as some VPNs and company security tools.
   Check 4 shows whether yours gets around the block.
 - **New addresses.** We read Ollama's source at commit
