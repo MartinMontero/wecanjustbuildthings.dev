@@ -10,13 +10,16 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   whatever their background.
 
 ### Removed
-- `rocksdb` and `zstd`. Both are wrappers around code made by Meta, and their pages wrongly
-  said they had no Meta-owned part. A rebuild of the Catalog can no longer bring them back.
+- `rocksdb`, `zstd` and `zstandard`. All three are wrappers around code made by Meta, and their
+  pages wrongly said they had no Meta-owned part. A rebuild of the Catalog can no longer bring them back.
 
 ### Security
 - The blocklist knows Meta's new GitHub name, `meta`, and five more accounts Meta publishes from.
 - The source scan now catches the Meta Pixel, Meta's hosted Llama service, and tools that
   reach OpenAI through a ChatGPT sign-in.
+- Go modules are blocked for every GitHub account on the blocklist, not a separate shorter list.
+- React, React Native and Metro keep their "made by Meta" label when the Catalog is rebuilt, even
+  though their code moved to another GitHub account.
 
 ## 2026-12-27
 

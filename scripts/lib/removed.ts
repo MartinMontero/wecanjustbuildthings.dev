@@ -23,6 +23,12 @@ export const REMOVED: RemovedEntry[] = [
     reason: "A Rust wrapper that bundles Zstandard, Meta's own compression library (github.com/meta/zstd).",
     removed: '2026-12-28',
   },
+  {
+    name: 'zstandard',
+    ecosystem: 'py',
+    reason: "A Python wrapper that bundles Zstandard, Meta's own compression library (github.com/meta/zstd).",
+    removed: '2026-12-28',
+  },
 ];
 
 export function isRemoved(row: { name: string; ecosystem: string }): boolean {

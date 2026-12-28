@@ -73,6 +73,18 @@ test('Meta is caught under every GitHub name it publishes from', () => {
   assert.equal(isExcluded(ref('github.com/metabase/x', 'go'), orgs), false);
 });
 
+test('a Go module is caught for every GitHub account on the list', () => {
+  for (const org of orgs) {
+    for (const owner of org.github_orgs) {
+      for (const name of [`github.com/${owner}`, `github.com/${owner}/x`, `github.com/${owner}/x/v2/pkg`]) {
+        assert.equal(isExcluded(ref(name, 'go'), orgs), true, name);
+      }
+      assert.equal(isExcluded(ref(`github.com/${owner}-fans/x`, 'go'), orgs), false, `${owner}-fans`);
+    }
+  }
+  assert.equal(isExcluded(ref('github.com/meta-pytorch/monarch-kubernetes', 'go'), orgs), true);
+});
+
 test('matching is case-insensitive (registries treat names case-insensitively)', () => {
   // Exact-match ecosystems must not be bypassable by capitalization.
   assert.equal(isExcluded(ref('OpenAI', 'js'), orgs), true);
