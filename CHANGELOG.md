@@ -14,6 +14,7 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   each with a link to find another tool, and packages first made by Meta, such as React, say so.
 
 ### Fixed
+- Rebuilding the Catalog no longer overwrites pages written by hand, such as `rsky`.
 - The Goose install command, which led to a missing page, in all three languages.
 - Long commands in the Quickstart and the Goose guide wrap, so nobody has to scroll sideways.
 - The project's own instructions describe the audience as builders who direct AI agents,

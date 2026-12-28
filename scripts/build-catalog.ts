@@ -7,7 +7,8 @@
  *
  * For each row it queries the primary registry and GitHub for the license
  * (verified at a commit SHA), maintenance status, and metadata, screens the
- * dependency against the exclusion policy, and writes one .mdx per entry.
+ * dependency against the exclusion policy, and writes one .mdx per entry. Pages a
+ * person wrote are left alone (scripts/lib/handwritten.ts).
  *
  * Run: npm run data:fetch     (alias for `tsx scripts/build-catalog.ts`)
  * Flags: --limit <n>  --out <dir>  --source <csv|seed>
@@ -20,6 +21,7 @@ import { getCached } from './lib/http.ts';
 import { uniqueSlug } from './slugify.ts';
 import { loadExcludedOrgs } from '../enforcement/config.ts';
 import { matchDependency, matchGitHubOwner } from '../enforcement/matcher.ts';
+import { GENERATED_LINE, handwrittenPages, isHandwritten } from './lib/handwritten.ts';
 import { originOf } from './lib/origin.ts';
 import { isRemoved } from './lib/removed.ts';
 import type { Ecosystem } from '../enforcement/types.ts';
@@ -123,7 +125,8 @@ function flag(name: string): string | undefined {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : undefined;
 }
-const OUT_DIR = flag('out') ?? 'src/content/docs/catalog';
+const CATALOG_DIR = 'src/content/docs/catalog';
+const OUT_DIR = flag('out') ?? CATALOG_DIR;
 const LIMIT = flag('limit') ? Number(flag('limit')) : Infinity;
 
 const orgs = loadExcludedOrgs();
@@ -184,8 +187,10 @@ function loadSeed(): SeedRow[] {
  *  the curated seed augments the audit rather than producing duplicate slugs. */
 function dedupeMerge(rows: SeedRow[]): SeedRow[] {
   const map = new Map<string, SeedRow>();
+  const handwritten = handwrittenPages(CATALOG_DIR);
   for (const r of rows) {
     if (isRemoved(r)) continue; // taken out on purpose; see scripts/lib/removed.ts
+    if (isHandwritten(r, handwritten)) continue; // a person wrote this page; keep it
     const key = `${r.ecosystem}::${r.name.toLowerCase().replace(/[-_.]+/g, '-')}`;
     const prev = map.get(key);
     if (!prev) {
@@ -568,7 +573,7 @@ ${
 }
 ## Why it's in the catalog
 
-This entry was screened against the [exclusion policy](/policies/)${originAdvisory ? ' (see the origin advisory above)' : ': it declares no dependency owned by Meta, OpenAI, or xAI at the direct level'}. See
+${GENERATED_LINE}${originAdvisory ? ' (see the origin advisory above)' : ': it declares no dependency owned by Meta, OpenAI, or xAI at the direct level'}. See
 [how enforcement works](/policies/enforcement/) for the full three-layer check.
 `;
 
@@ -582,14 +587,11 @@ This entry was screened against the [exclusion policy](/policies/)${originAdviso
   return { slug, name: row.name, ecosystem: row.ecosystem, license_spdx: spdx, verification_status };
 }
 
-/** Hand-authored catalog files the generator must never overwrite. */
-const PROTECTED_SLUGS = ['index', 'mozilla-data-collective', 'common-voice'];
-
 async function main(): Promise<void> {
   const spdxIds = await loadSpdxIds();
   const rows = loadRows().slice(0, LIMIT);
-  // Reserve protected slugs so uniqueSlug never reuses them for a generated entry.
-  const used = new Set<string>(PROTECTED_SLUGS);
+  // Reserve the pages people wrote, so a package that shares a name gets another address.
+  const used = new Set<string>(handwrittenPages(CATALOG_DIR).keys());
   // In --add mode, also reserve every existing catalog slug so a new entry can
   // never silently overwrite one already on disk.
   if (flag('add') && existsSync(OUT_DIR)) {
