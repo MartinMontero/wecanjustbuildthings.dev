@@ -109,3 +109,13 @@ export function uniqueNames(items: { name: string; url: string; ecosystem?: stri
   for (const it of items) if (!owner.has(it.name) || it.ecosystem === 'js') owner.set(it.name, it.url);
   return new Map(items.map((it) => [it.url, owner.get(it.name) === it.url ? it.name : `${it.name} (${it.ecosystem ?? it.url})`]));
 }
+
+/** The tool a "Build with this" link means, as the name the Studio uses for it.
+ *  `seed` is the tool's page address ("/catalog/atproto-dart/", in any language),
+ *  or its name, as older links have. Null when the catalog has no such tool. */
+export function resolveSeed(seed: string, items: { name: string; url: string; ecosystem?: string | null }[]): string | null {
+  const names = uniqueNames(items);
+  const page = /^(?:\/(?:es|ar))?(\/catalog\/[^/]+)\/?$/.exec(seed);
+  if (page) return names.get(`${page[1]}/`) ?? null;
+  return [...names.values()].find((n) => n === seed) ?? null;
+}

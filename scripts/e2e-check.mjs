@@ -490,6 +490,50 @@ const TESTS = [
     },
   },
   {
+    name: '"Build with this" adds that exact tool, even when two share a name',
+    async run(browser) {
+      for (const lang of ['', '/ar']) await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}${lang}/catalog/atproto-dart/`, { waitUntil: 'load' });
+        await page.locator('.build-with-this').click();
+        await page.waitForURL(`**${lang}/build/**`);
+        await railReady(page);
+        await page.waitForFunction(() => location.search === '');
+        const names = await page.locator('.piece .tool-name').allInnerTexts();
+        assert.deepEqual(names.filter((n) => n.startsWith('atproto')), ['atproto (dart)']);
+        const s = await readSession(page);
+        assert.deepEqual([s.adjustments.extra, s.seededTool], [['atproto (dart)'], 'atproto (dart)']);
+      });
+      // If the catalog cannot load, the tool stays in the address, so a reload still adds it.
+      await withPage(browser, {}, async (page) => {
+        await page.route('**/catalog.json', (r) => r.abort());
+        await page.goto(`${BASE}/build/?seed=%2Fcatalog%2Fatproto-dart%2F`, { waitUntil: 'load' });
+        await railReady(page);
+        assert.deepEqual((await readSession(page)).adjustments.extra, []);
+        await page.unroute('**/catalog.json');
+        await page.reload({ waitUntil: 'load' });
+        await railReady(page);
+        await page.waitForFunction(() => location.search === '');
+        assert.deepEqual((await readSession(page)).adjustments.extra, ['atproto (dart)']);
+      });
+    },
+  },
+  {
+    name: 'Two tools with one name can both go in the build',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/catalog/`, { waitUntil: 'load' });
+        await page.locator('.search input').fill('atproto');
+        for (const url of ['/catalog/atproto/', '/catalog/atproto-dart/']) {
+          const card = page.locator('.card', { has: page.locator(`a.card-name[href="${url}"]`) });
+          while (!(await card.count())) await page.locator('button.more').click();
+          await card.locator('.card-build').click();
+        }
+        assert.match(await page.locator('.build-tray__count').innerText(), /\b2\b/);
+        assert.deepEqual((await readSession(page)).adjustments.extra.sort(), ['atproto', 'atproto (dart)']);
+      });
+    },
+  },
+  {
     name: 'Connecting GitHub comes back to the same language',
     async run(browser) {
       await withPage(browser, {}, async (page) => {

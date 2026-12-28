@@ -11,13 +11,13 @@ const { entry } = Astro.locals.starlightRoute;
 const data = entry.data as {
   title: string;
   entry_type?: string;
-  dependency_name?: string;
   workbench?: boolean | 'wide';
 };
 
 const TOOL_TYPES = new Set(['tool', 'framework', 'library', 'service', 'protocol']);
 const isTool = Boolean(data.entry_type && TOOL_TYPES.has(data.entry_type));
-const seedName = data.dependency_name ?? data.title;
+// The page address, not the name: two entries can share a name.
+const seed = `${Astro.url.pathname.replace(/^\/(es|ar)(?=\/)/, '').replace(/\/$/, '')}/`;
 
 // Localize the button label AND the target from the page locale (house i18n
 // convention). Keep the link on the same locale as the page — mirroring
@@ -25,7 +25,7 @@ const seedName = data.dependency_name ?? data.title;
 // the English one.
 const locale = (Astro.currentLocale ?? 'en').slice(0, 2);
 const buildBase = locale === 'es' || locale === 'ar' ? `/${locale}/build/` : '/build/';
-const buildHref = `${buildBase}?seed=${encodeURIComponent(seedName)}`;
+const buildHref = `${buildBase}?seed=${encodeURIComponent(seed)}`;
 const buildLabel =
   locale === 'es' ? 'Construir con esto' : locale === 'ar' ? 'ابدأ البناء بهذه' : 'Build with this';
 ---

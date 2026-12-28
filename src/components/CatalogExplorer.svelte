@@ -3,6 +3,7 @@
   import { catalogMatches, compareItems, facetCounts, type CatalogQuery, type FacetDim } from '../lib/catalog-filter.ts';
   import { loadSession, updateSession, subscribeSession, toggleExtraTool, type BuildSession } from '../lib/build-session.ts';
   import { catalogBuildBase, catalogBuildHref } from '../lib/catalog-cta.ts';
+  import { uniqueNames } from '../lib/studio-stack.ts';
   import Receipt from './Receipt.svelte';
 
   interface Item {
@@ -318,8 +319,10 @@
       const res = await fetch('/catalog.json');
       if (!res.ok) throw new Error(String(res.status));
       const raw = (await res.json()) as Item[];
+      const names = uniqueNames(raw); // two tools can share a name; the build keeps them apart
       items = raw.map((it) => ({
         ...it,
+        name: names.get(it.url) ?? it.name,
         _hay: `${it.name} ${it.desc} ${it.ecosystem} ${it.category} ${it.license} ${it.protocols.join(' ')}`.toLowerCase(),
       }));
     } catch {

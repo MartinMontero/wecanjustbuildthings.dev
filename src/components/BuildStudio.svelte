@@ -6,7 +6,7 @@
   import type { ExcludedOrg, Ecosystem } from '../../enforcement/types.ts';
   import { detectSignals, pickQuestions, reflect, reflectFromResponse, type ConstraintId } from '../lib/mentor-engine.ts';
   import { chemistry, partnersOf } from '../lib/chemistry.ts';
-  import { eligibleForStack, advisoryRank, autoPickable, pinnedDependencies, receiptLine, hasVerifiedReceipt, uniqueNames } from '../lib/studio-stack.ts';
+  import { eligibleForStack, advisoryRank, autoPickable, pinnedDependencies, receiptLine, hasVerifiedReceipt, uniqueNames, resolveSeed } from '../lib/studio-stack.ts';
   import { slugifySkill, skillToMd, type DraftSkill } from '../lib/skill-doc.ts';
   import { mentorPersonaSkill } from '../lib/mentor-persona.ts';
   import { buildGooseRecipe, recipeToYaml, skillToSubRecipe, skillSubRecipePath, type ExtensionAllowlist } from '../lib/goose-recipe.ts';
@@ -73,6 +73,7 @@
   let removed = $state<Set<string>>(new Set());
   let extra = $state<Set<string>>(new Set());
   let seededTool = $state<string | null>(null);
+  let seedLink: string | null = null;
   // Slice B: the vetted Goose-extension allowlist (from /extensions.json) and the
   // extensions staged on the session — both feed the recipe serializer.
   let allowlist = $state<ExtensionAllowlist>({ byId: {} });
@@ -132,7 +133,8 @@
     // must never fold those into a stack it calls verified + policy-clean.
     try { const res = await fetch('/catalog.json'); const all: (Omit<Item, 'packageName'> & { kind?: string })[] = await res.json();
       const names = uniqueNames(all);
-      items = all.filter(eligibleForStack).map((i) => ({ ...i, packageName: i.name, name: names.get(i.url) ?? i.name })); } catch { /* offline */ }
+      items = all.filter(eligibleForStack).map((i) => ({ ...i, packageName: i.name, name: names.get(i.url) ?? i.name }));
+      if (seedLink) addSeed(resolveSeed(seedLink, all)); } catch { /* offline */ }
     // Load the same excluded-org policy the dependency checker uses, so the
     // Studio can re-verify its own assembled stack in-browser (Movement 4).
     try { const pr = await fetch('/policy.json'); policyOrgs = (await pr.json()).orgs ?? []; } catch { /* offline: stack stays unverified in-browser, flow still works */ }
@@ -148,8 +150,9 @@
       aiReflected = aiProposals.length > 0;
     }
     loading = false;
-    // Saving starts now, so a reload no longer needs the tool in the address.
-    if (new URLSearchParams(location.search).has('seed')) cleanAddress();
+    // Saving starts now, so a reload no longer needs the tool in the address,
+    // unless the catalog did not load: then a reload can still add it.
+    if (seedLink && items.length) cleanAddress();
   });
 
   /** Links that open the Studio at a certain place. Read before the catalog loads,
@@ -163,13 +166,15 @@
       else if (gh === 'error') ghResult = `error:${t.ghError}`;
       else ghConfigured = false;
     }
-    // "Build with this" in the Catalog lands here as ?seed=<tool>: add the tool,
-    // and open at the blueprint. The address is cleaned once the tool is saved.
-    const seed = params.get('seed');
-    if (seed) {
-      extra = new Set(extra).add(seed);
-      seededTool = seed; step = 2; view = 'steps';
-    }
+    // "Build with this" in the Catalog lands here as ?seed=<the tool's page or name>:
+    // open at the blueprint, and add the tool once the catalog says which it is.
+    seedLink = params.get('seed');
+    if (seedLink) { step = 2; view = 'steps'; }
+  }
+  function addSeed(name: string | null) {
+    if (!name || !items.some((i) => i.name === name)) return;
+    extra = new Set(extra).add(name);
+    seededTool = name;
   }
   function openFromHash() {
     if (planImport && location.hash === '#handoff-head') {
