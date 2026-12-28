@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { loadExcludedOrgs } from '../../enforcement/config.ts';
 import { buildCheckIndex, verdict } from './check-verdict.ts';
 
@@ -48,4 +49,11 @@ test('the same name in two languages gets two answers', () => {
 test('when the index did not load, nothing is called clean but blocked names still are', () => {
   assert.equal(verdict({ name: 'tidy', ecosystem: 'js' }, orgs, null).kind, 'unchecked');
   assert.equal(verdict({ name: 'openai', ecosystem: 'py' }, orgs, null).kind, 'blocked');
+});
+
+test('the saved record still has the extra packages Check answers for', () => {
+  const saved = JSON.parse(readFileSync('data/catalog-dependencies.json', 'utf8'));
+  assert.ok(Object.keys(saved.tools).length > 1000);
+  assert.ok(Object.keys(saved.packages ?? {}).length > 0, 'the "packages" section is missing');
+  assert.ok(saved.packages['js:@langchain/openai']);
 });
