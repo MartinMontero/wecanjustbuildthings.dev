@@ -11,6 +11,7 @@ openai:
     - api.openai.com
     - oai.azure.com            # Azure-hosted OpenAI; configurable, surfaced for review
     - api.openai.azure.com
+    - chatgpt.com/backend-api    # used by tools that sign in with a ChatGPT account
   imports:
     js_ts: ["from ['\"]openai['\"]", "from ['\"]openai/", "from ['\"]@openai/", "require\\(['\"]openai['\"]\\)", "import\\(['\"]openai['\"]\\)"]
     py: ["^\\s*import openai\\b", "^\\s*from openai\\b", "^\\s*from openai_agents\\b"]
@@ -47,6 +48,10 @@ meta:
     - whatsapp-business.facebook.com
     - api.whatsapp.com
     - business.facebook.com
+    - connect.facebook.net       # the Meta Pixel and Facebook login script
+    - facebook.com/tr?           # the Pixel's address when it runs without JavaScript
+    - api.llama.com              # Meta's hosted Llama service
+    - llama.developer.meta.com
   imports:
     js_ts:
       - "from ['\"]facebook-nodejs-business-sdk['\"]"

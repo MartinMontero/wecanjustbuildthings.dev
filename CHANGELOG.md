@@ -3,6 +3,21 @@
 All notable changes to wecanjustbuildthings.dev, MVP → v1 (2026-09-07).
 Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 
+## 2026-12-28
+
+### Changed
+- The project's own instructions describe the audience as builders who direct AI agents,
+  whatever their background.
+
+### Removed
+- `rocksdb` and `zstd`. Both are wrappers around code made by Meta, and their pages wrongly
+  said they had no Meta-owned part. A rebuild of the Catalog can no longer bring them back.
+
+### Security
+- The blocklist knows Meta's new GitHub name, `meta`, and five more accounts Meta publishes from.
+- The source scan now catches the Meta Pixel, Meta's hosted Llama service, and tools that
+  reach OpenAI through a ChatGPT sign-in.
+
 ## 2026-12-27
 
 ### Added

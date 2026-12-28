@@ -61,6 +61,18 @@ test('matchGitHubOwner screens excluded repo owners (used for the agentic list)'
   assert.equal(matchGitHubOwner('microsoft', orgs), null); // not excluded
 });
 
+test('Meta is caught under every GitHub name it publishes from', () => {
+  // Meta renamed its main GitHub account from `facebook` to `meta`. Old links
+  // still use the first name and new ones the second, so both must match.
+  for (const owner of ['facebook', 'meta', 'Meta', 'meta-llama', 'meta-quest', 'meta-pytorch', 'oculus-samples', 'facebookexperimental']) {
+    assert.equal(matchGitHubOwner(owner, orgs)?.org_key, 'meta', owner);
+  }
+  assert.equal(isExcluded(ref('github.com/meta/ent', 'go'), orgs), true);
+  // Names that only look alike stay clean.
+  for (const owner of ['metabase', 'metamask', 'react', 'pytorch']) assert.equal(matchGitHubOwner(owner, orgs), null, owner);
+  assert.equal(isExcluded(ref('github.com/metabase/x', 'go'), orgs), false);
+});
+
 test('matching is case-insensitive (registries treat names case-insensitively)', () => {
   // Exact-match ecosystems must not be bypassable by capitalization.
   assert.equal(isExcluded(ref('OpenAI', 'js'), orgs), true);

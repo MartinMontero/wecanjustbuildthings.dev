@@ -86,10 +86,16 @@ The three ideas are one argument, and the order matters:
 > knowledge and the power to act. What was taken from them is the means to build on
 > their own terms. This is for taking it back.
 
-**The short version**, for the line above the Home title and for sharing:
+**The short version**, for sharing and for the top of the section. Martin rejected the
+first one: random snippets, no narrative flow. This one says who made it, who leads,
+and who decides, in that order. Waiting for his answer:
 
-> The fire was made from all of us. Here are the tools to use it, and the checks to
-> use it well.
+> AI learned what it knows from all of us. Here you put it to work for your community.
+> Together you decide what is worth building, you direct the agents that build it, and
+> nothing goes out until you say it is right.
+
+The line under the Home title keeps "accountable to the people who depend on them", as
+Martin asked on 2026-12-27. The short version does not replace it.
 
 ### How the site shows it
 
@@ -104,7 +110,7 @@ Words alone would be a poster. Each gift is already a job one of the two sites d
 This gives the link in Part 2 its reason: the sites carry different gifts.
 
 The full text goes in the first section under "The thinking behind it" on Home. The
-short version replaces the line above the title. How it works opens with "You lead.
+short version opens it. How it works opens with "You lead.
 It answers to you." The James Baldwin layer stays in "The Fire This Time", which the
 section links to once Martin says where that essay lives online.
 
@@ -208,14 +214,14 @@ step 1, which can go sooner.
 ## Decided by Martin, 2026-12-28
 
 1. A plan travels inside the link.
-2. The first three statements were rejected. Part 1 is the replacement.
+2. The three statements in Part 1 are good for now. The short version was rejected.
 3. "BuildOS" means BuilderOS.
 4. A fluent Spanish and Arabic reader is being recruited.
+5. The project's instructions say "builders who direct AI agents, whatever their background".
+6. The rule that matters most: nothing may connect a builder to Meta, OpenAI or xAI, or
+   let them collect any data.
 
 ## Still open
 
-1. Do the new words in Part 1 stand?
-2. `CLAUDE.md` still says "end users are NON-DEVELOPERS". May it change to "builders
-   who direct AI agents, whatever their background"? Plain language stays a rule.
-3. Until the reader arrives, does new text stay in English for the browser to
-   translate, with the existing Spanish and Arabic pages kept as they are?
+1. Does the new short version work?
+2. Until the reader arrives, does new text stay in English for the browser to translate?

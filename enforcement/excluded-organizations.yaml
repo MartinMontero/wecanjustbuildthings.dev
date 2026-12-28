@@ -15,7 +15,9 @@
 
 meta:
   display_name: "Meta Platforms (Facebook, Instagram, WhatsApp, Threads, Reality Labs, Oculus)"
-  github_orgs: [facebook, facebookresearch, facebookincubator, facebookarchive, fbsamples, instagram, WhatsApp, oculus, reactnative-tvos]
+  # Meta renamed its main GitHub account from `facebook` to `meta` (checked 2026-12-28). Old links keep
+  # the first name, so both stay. `react` now belongs to a separate account and is not listed.
+  github_orgs: [meta, facebook, facebookexperimental, meta-llama, meta-quest, meta-pytorch, oculus-samples, facebookresearch, facebookincubator, facebookarchive, fbsamples, instagram, WhatsApp, oculus, reactnative-tvos]
   npm_scopes: ["@facebook", "@meta", "@oculus"]   # NB: @react-native* are community-published; Layer 3 disambiguates by import path
   npm_packages: [facebook-nodejs-business-sdk, react-native-fbsdk-next]
   pypi_maintainers: [facebook, meta, facebookresearch]
@@ -29,7 +31,7 @@ meta:
   maven_groups: [com.facebook, com.facebook.android, com.facebook.react, com.meta]
   pub_publishers: [facebook.com]
   pub_packages: [facebook_app_events]
-  go_module_prefixes: [github.com/facebook/, github.com/facebookincubator/, github.com/facebookresearch/, github.com/facebookarchive/]
+  go_module_prefixes: [github.com/meta/, github.com/facebook/, github.com/facebookexperimental/, github.com/facebookincubator/, github.com/facebookresearch/, github.com/facebookarchive/]
 
 openai:
   display_name: "OpenAI"

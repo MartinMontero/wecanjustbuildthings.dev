@@ -20,6 +20,7 @@ import { getCached } from './lib/http.ts';
 import { uniqueSlug } from './slugify.ts';
 import { loadExcludedOrgs } from '../enforcement/config.ts';
 import { matchDependency, matchGitHubOwner } from '../enforcement/matcher.ts';
+import { isRemoved } from './lib/removed.ts';
 import type { Ecosystem } from '../enforcement/types.ts';
 
 interface SeedRow {
@@ -183,6 +184,7 @@ function loadSeed(): SeedRow[] {
 function dedupeMerge(rows: SeedRow[]): SeedRow[] {
   const map = new Map<string, SeedRow>();
   for (const r of rows) {
+    if (isRemoved(r)) continue; // taken out on purpose; see scripts/lib/removed.ts
     const key = `${r.ecosystem}::${r.name.toLowerCase().replace(/[-_.]+/g, '-')}`;
     const prev = map.get(key);
     if (!prev) {
