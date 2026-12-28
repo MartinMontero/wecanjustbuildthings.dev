@@ -596,6 +596,7 @@ const TESTS = [
     name: 'Check never calls a tool clean when it needs blocked code or was not checked',
     async run(browser) {
       const paste = async (page, text) => {
+        await page.locator('.checker .options').evaluate((d) => { d.open = true; });
         await page.locator('.checker .cb input').uncheck(); // no license lookups: nothing leaves the page
         await page.locator('.checker textarea').fill(text);
         await page.locator('.checker .run:not([disabled])').click();
@@ -619,6 +620,40 @@ const TESTS = [
         await page.goto(`${BASE}/check/`, { waitUntil: 'load' });
         assert.deepEqual(await paste(page, 'openai py\nzod js'), ['blocked', 'not fully checked']);
         assert.match(await page.locator('.checker').innerText(), /only names were checked/);
+      });
+    },
+  },
+  {
+    name: 'Check fits the first phone screen and puts problems first',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 390, height: 844 } }, async (page) => {
+        await page.route('**/api/license**', (route) => route.abort());
+        for (const prefix of ['', '/es', '/ar']) {
+          await page.goto(`${BASE}${prefix}/check/`, { waitUntil: 'load' });
+          const bar = await page.locator('nav.wcb-nav').boundingBox();
+          const run = page.locator('.checker .run:not([disabled])');
+          await run.waitFor();
+          const button = await run.boundingBox();
+          const box = await page.locator('.checker textarea').boundingBox();
+          assert.ok(box.y > 0 && button.y + button.height <= bar.y, `${prefix}/check/: box and button are on the first screen`);
+          const filler = Array.from({ length: 200 }, (_, i) => `made-up-name-${i} js`);
+          await page.locator('.checker textarea').fill(['react js', ...filler, 'openai py', 'crewai py'].join('\n'));
+          await run.click();
+          await page.locator('.rows .row').first().waitFor();
+          const names = await page.locator('.rows .row__name').allInnerTexts();
+          assert.equal(names.length, 203);
+          assert.deepEqual(names.slice(0, 2), ['openai', 'crewai'], `${prefix}: blocked first`);
+          assert.deepEqual(
+            await page.locator('.row--blocked .row__another').evaluateAll((els) => els.map((e) => e.getAttribute('href'))),
+            [`${prefix}/catalog/`, `${prefix}/catalog/`],
+          );
+          assert.match(await page.locator('.row', { hasText: /^react/ }).locator('.row__made').innerText(), /Meta/);
+          assert.ok(await page.locator('.checker .result').evaluate((el) => el === document.activeElement), `${prefix}: focus moves to the result`);
+          const receipt = await page.locator('.checker .result .receipt').boundingBox();
+          assert.ok(receipt.y >= 0 && receipt.y < 400, `${prefix}: the answer is in view (${receipt.y})`);
+          const spill = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          assert.ok(spill <= 0, `${prefix}/check/: scrolls sideways by ${spill}px`);
+        }
       });
     },
   },
@@ -1112,6 +1147,52 @@ const TESTS = [
             .locator('a.wcb-nav__link[aria-current="page"]')
             .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
           assert.deepEqual(current, want ? [want] : [], `${path} current item`);
+        }
+      });
+    },
+  },
+  {
+    name: 'Learn opens on the path',
+    async run(browser) {
+      await withPage(browser, { viewport: { width: 390, height: 844 } }, async (page) => {
+        for (const path of ['/start/', '/es/start/', '/ar/start/']) {
+          await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+          const go = await page.locator('.learn .btn--primary').boundingBox();
+          const bar = await page.locator('nav.wcb-nav').boundingBox();
+          assert.ok(go && go.y + go.height <= bar.y, `${path}: the start button is on the first screen`);
+          assert.equal(await page.locator('.learn ol a').count(), 5, `${path}: five steps`);
+          const size = await page.evaluate(() => {
+            const d = document.documentElement;
+            return { screens: d.scrollHeight / d.clientHeight, spill: d.scrollWidth - d.clientWidth };
+          });
+          assert.ok(size.screens <= 2.5, `${path}: ${size.screens.toFixed(2)} screens long`);
+          assert.ok(size.spill <= 0, `${path}: scrolls sideways by ${size.spill}px`);
+          if (path === '/ar/start/') {
+            const n = await page.locator('.learn .n').first().boundingBox();
+            const what = await page.locator('.learn .what').first().boundingBox();
+            assert.ok(n.x > what.x, 'Arabic: the step number sits on the right');
+          }
+        }
+      });
+    },
+  },
+  {
+    name: 'Learn has one next step from start to Build',
+    async run(browser) {
+      await withPage(browser, {}, async (page) => {
+        for (const prefix of ['', '/ar']) {
+          await page.goto(`${BASE}${prefix}/start/`, { waitUntil: 'load' });
+          await page.locator('.learn .btn--primary').click();
+          const steps = [];
+          for (let i = 0; i < 20 && new URL(page.url()).pathname !== `${prefix}/build/`; i++) {
+            steps.push((await page.locator('.learn-step').innerText()).match(/\d/)[0]);
+            assert.equal(await page.locator('a[rel="next"]').count(), 1, page.url());
+            const href = await page.locator('a[rel="next"]').getAttribute('href');
+            await page.locator('a[rel="next"]').click();
+            await page.waitForURL(`${BASE}${href}`);
+          }
+          assert.equal(new URL(page.url()).pathname, `${prefix}/build/`);
+          assert.deepEqual([...new Set(steps)], ['1', '2', '3', '4', '5']);
         }
       });
     },

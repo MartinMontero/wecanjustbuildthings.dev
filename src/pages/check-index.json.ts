@@ -14,10 +14,10 @@ export const GET: APIRoute = () => {
     tools: Record<string, DependencyRecord>;
     packages: Record<string, DependencyRecord>;
   };
-  const items: Array<{ ecosystem: Ecosystem; record: DependencyRecord }> = [];
+  const items: Parameters<typeof buildCheckIndex>[0] = [];
   for (const e of collectDocEntries(join(root, 'src/content/docs/catalog')).entries) {
     const record = saved.tools[basename(e.file).replace(/\.mdx?$/, '')];
-    if (record) items.push({ ecosystem: e.frontmatter.ecosystem as Ecosystem, record });
+    if (record) items.push({ ecosystem: e.frontmatter.ecosystem as Ecosystem, record, origin: e.frontmatter.origin_advisory as string | undefined });
   }
   for (const [key, record] of Object.entries(saved.packages)) {
     items.push({ ecosystem: key.slice(0, key.indexOf(':')) as Ecosystem, record });

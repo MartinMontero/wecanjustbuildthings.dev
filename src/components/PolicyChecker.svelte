@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import type { ExcludedOrg, Ecosystem } from '../../enforcement/types.ts';
-  import { verdict, type CheckIndex, type Verdict } from '../lib/check-verdict.ts';
+  import { verdict, worstFirst, type CheckIndex, type Verdict } from '../lib/check-verdict.ts';
   import { parseDependencyInput, dependencyInputError } from '../lib/policy-input.ts';
   import Receipt from './Receipt.svelte';
 
@@ -47,10 +47,12 @@
       uncheckedNone: string;
       indexFailed: string;
       licensePending: string;
-      licenseNone: string;
-      ownedBy: (org: string, signal: string) => string;
-      scopeNote: string;
+      ownedBy: (org: string) => string;
       devSummary: string;
+      options: string;
+      resultLabel: string;
+      madeBy: (org: string) => string;
+      another: string;
       devNote: string;
     }
   > = {
@@ -69,7 +71,7 @@
       parseDetail: "That looks like a package.json but couldn't be parsed as JSON. Paste a valid package.json, or list one dependency per line.",
       cleanTitle: 'Clean',
       cleanAction: (n) =>
-        `${n === 1 ? 'It is' : `All ${n} are`} clean. We checked everything ${n === 1 ? 'it needs' : 'they need'}, and nothing belongs to Meta, OpenAI, or xAI.`,
+        `${n === 1 ? 'It is' : `All ${n} are`} clean. We checked everything ${n === 1 ? 'it needs' : 'they need'}, and nothing is blocked.`,
       blockedTitle: 'Blocked',
       blockedAction: (blocked, total) =>
         `${blocked} of ${total} ${blocked === 1 ? 'belongs to, or needs code from,' : 'belong to, or need code from,'} a company this project blocks. Each one says why below.`,
@@ -85,11 +87,12 @@
       uncheckedNone: 'Its name is not on the blocklist. We have not checked what it needs.',
       indexFailed: 'The list of what each package needs could not be loaded, so only names were checked. Reload the page to try again.',
       licensePending: '…',
-      licenseNone: '—',
-      ownedBy: (org, signal) => `owned by ${org} (matched ${signal})`,
-      scopeNote:
-        'The policy check runs entirely in your browser against the same list the CI engine uses. License lookups use the live edge API when available.',
-      devSummary: 'For developers',
+      ownedBy: (org) => `owned by ${org}`,
+      devSummary: 'Check a whole project from the command line',
+      options: 'Options',
+      resultLabel: 'Result',
+      madeBy: (org) => `First made by ${org}. The policy allows it as an open library, and marks it so you know.`,
+      another: 'Find another in the Catalog',
       devNote:
         'This screens direct names by ownership; the full engine also walks the transitive tree and scans source — run it on a real project with:',
     },
@@ -108,7 +111,7 @@
       parseDetail: 'Parece un package.json pero no se pudo analizar como JSON. Pega un package.json válido, o lista una dependencia por línea.',
       cleanTitle: 'Limpio',
       cleanAction: (n) =>
-        `${n === 1 ? 'Está limpia' : `Las ${n} están limpias`}. Revisamos todo lo que ${n === 1 ? 'necesita' : 'necesitan'} y nada es de Meta, OpenAI o xAI.`,
+        `${n === 1 ? 'Está limpia' : `Las ${n} están limpias`}. Revisamos todo lo que ${n === 1 ? 'necesita' : 'necesitan'} y no hay nada bloqueado.`,
       blockedTitle: 'Bloqueado',
       blockedAction: (blocked, total) =>
         `${blocked} de ${total} ${blocked === 1 ? 'es de una empresa que este proyecto bloquea, o necesita su código' : 'son de empresas que este proyecto bloquea, o necesitan su código'}. Abajo se explica el motivo de cada una.`,
@@ -124,11 +127,12 @@
       uncheckedNone: 'Su nombre no está en la lista de bloqueo. No hemos revisado lo que necesita.',
       indexFailed: 'No se pudo cargar la lista de lo que necesita cada paquete, así que solo se revisaron los nombres. Recarga la página para intentarlo de nuevo.',
       licensePending: '…',
-      licenseNone: '—',
-      ownedBy: (org, signal) => `propiedad de ${org} (coincidencia: ${signal})`,
-      scopeNote:
-        'La comprobación de la política se ejecuta por completo en tu navegador contra la misma lista que usa el motor de CI. Las búsquedas de licencias usan la API edge en vivo cuando está disponible.',
-      devSummary: 'Para desarrolladores',
+      ownedBy: (org) => `propiedad de ${org}`,
+      devSummary: 'Revisa un proyecto entero desde la línea de comandos',
+      options: 'Opciones',
+      resultLabel: 'Resultado',
+      madeBy: (org) => `La creó ${org}. La política la permite por ser una biblioteca abierta, y la señala para que lo sepas.`,
+      another: 'Busca otra en el Catálogo',
       devNote:
         'Esto examina nombres directos por propiedad; el motor completo también recorre el árbol transitivo y analiza el código — ejecútalo en un proyecto real con:',
     },
@@ -147,7 +151,7 @@
       parseDetail: 'يبدو أنه ملف package.json لكن تعذّر تحليله كـ JSON. الصق ملف package.json صالحًا، أو اذكر اعتمادًا واحدًا في كل سطر.',
       cleanTitle: 'نظيف',
       cleanAction: (n) =>
-        `جميع الاعتمادات نظيفة (${n}). فحصنا كل ما تحتاجه، ولا شيء منه مملوك لـ Meta أو OpenAI أو xAI.`,
+        `جميع الاعتمادات نظيفة (${n}). فحصنا كل ما تحتاجه، ولا شيء منه محظور.`,
       blockedTitle: 'محظور',
       blockedAction: (blocked, total) =>
         `${blocked} من أصل ${total}: مملوكة لشركة يحظرها هذا المشروع أو تحتاج إلى شيفرتها. السبب مذكور لكل منها في الأسفل.`,
@@ -163,11 +167,12 @@
       uncheckedNone: 'اسمه غير موجود في قائمة الحظر. لم نفحص ما يحتاجه.',
       indexFailed: 'تعذّر تحميل قائمة ما تحتاجه كل حزمة، لذلك فُحصت الأسماء فقط. أعد تحميل الصفحة للمحاولة مجددًا.',
       licensePending: '…',
-      licenseNone: '—',
-      ownedBy: (org, signal) => `مملوك لـ ${org} (تطابق: ${signal})`,
-      scopeNote:
-        'يعمل فحص السياسة بالكامل في متصفحك مقابل القائمة نفسها التي يستخدمها محرّك CI. تستخدم عمليات البحث عن الرخص واجهة الـ edge المباشرة عند توفّرها.',
-      devSummary: 'للمطوّرين',
+      ownedBy: (org) => `مملوك لـ ${org}`,
+      devSummary: 'افحص مشروعًا كاملًا من سطر الأوامر',
+      options: 'خيارات',
+      resultLabel: 'النتيجة',
+      madeBy: (org) => `أنشأتها ${org} في الأصل. تسمح بها السياسة لأنها مكتبة مفتوحة، وتشير إلى ذلك لتكون على علم.`,
+      another: 'ابحث عن بديل في الكتالوج',
       devNote:
         'يفحص هذا الأسماء المباشرة بحسب الملكية؛ ويتتبّع المحرّك الكامل أيضًا الشجرة الانتقالية ويفحص المصدر — شغّله على مشروع حقيقي مع:',
     },
@@ -199,6 +204,8 @@
     licenseState?: 'pending' | 'done' | 'na';
   }
   let rows = $state<Row[]>([]);
+  let result = $state<HTMLElement>();
+  const catalogHref = $derived(lang === 'en' ? '/catalog/' : `/${lang}/catalog/`);
 
   onMount(async () => {
     try {
@@ -210,7 +217,7 @@
       const data = await res.json();
       index = saved;
       orgs = data.orgs;
-      orgNames = Object.fromEntries(orgs.map((o) => [o.key, o.display_name]));
+      orgNames = Object.fromEntries(orgs.map((o) => [o.key, o.display_name.replace(/ \(.*\)$/, '')]));
       policyReady = true;
     } catch {
       policyFailed = true;
@@ -228,21 +235,30 @@
     return undefined;
   }
 
+  /** Bring the answer to the reader, wherever the button was. */
+  async function showResult() {
+    await tick();
+    result?.focus({ preventScroll: true });
+    result?.scrollIntoView({ block: 'start' });
+  }
+
   async function run() {
     if (!policyReady) return;
     // Malformed package.json → show a parse error, never a false "all clean".
     // dependencyInputError is the detector (its English sentence is the lib's
     // tested contract for other consumers); the island renders localized copy.
     parseError = dependencyInputError(input) ? t.parseDetail : '';
-    if (parseError) { rows = []; checked = true; return; }
+    if (parseError) { rows = []; checked = true; await showResult(); return; }
     const deps = parseDependencyInput(input, ecosystem);
-    rows = deps.map((d) => ({
+    const found: Row[] = deps.map((d) => ({
       name: d.name,
       ecosystem: d.ecosystem,
       verdict: verdict(d, orgs, index),
       licenseState: lookupLicenses ? 'pending' : 'na',
     }));
+    rows = worstFirst(found, (r) => r.verdict.kind);
     checked = true;
+    await showResult();
 
     if (lookupLicenses) {
       // Best-effort, in parallel; degrades gracefully when /api is absent.
@@ -265,23 +281,26 @@
 <div class="checker">
   <label class="field">
     <span>{t.fieldLabel}</span>
-    <textarea bind:value={input} rows="7" placeholder={'openai\nzod\n@atproto/api\ngithub.com/openai/openai-go go'}></textarea>
+    <textarea bind:value={input} rows="5" placeholder={'openai\nzod\n@atproto/api\ngithub.com/openai/openai-go go'}></textarea>
   </label>
-  <div class="controls">
-    <label>{t.ecosystemLabel}
-      <select bind:value={ecosystem}>
-        {#each ['js','rust','py','go','elixir','dart','ruby','kotlin','other'] as e}<option value={e}>{e}</option>{/each}
-      </select>
-    </label>
-    <label class="cb"><input type="checkbox" bind:checked={lookupLicenses} /> {t.lookupLabel}</label>
-    <button class="run" onclick={run} disabled={!policyReady}>{policyReady ? t.checkButton : t.loadingButton}</button>
-  </div>
+  <button class="btn btn--primary run" onclick={run} disabled={!policyReady}>{policyReady ? t.checkButton : t.loadingButton}</button>
+  <details class="options">
+    <summary>{t.options}</summary>
+    <div class="controls">
+      <label>{t.ecosystemLabel}
+        <select bind:value={ecosystem}>
+          {#each ['js','rust','py','go','elixir','dart','ruby','kotlin','other'] as e}<option value={e}>{e}</option>{/each}
+        </select>
+      </label>
+      <label class="cb"><input type="checkbox" bind:checked={lookupLicenses} /> {t.lookupLabel}</label>
+    </div>
+  </details>
 
   {#if policyFailed}
     <Receipt status="warn" title={t.policyFailTitle} action={t.policyFailAction} />
   {/if}
 
-  <div aria-live="polite">
+  <div class="result" role="region" aria-label={t.resultLabel} tabindex="-1" bind:this={result}>
     {#if checked && parseError}
       <Receipt status="warn" title={t.parseTitle} action={parseError} />
     {:else if checked && rows.length === 0}
@@ -307,18 +326,24 @@
               </span>
             </span>
             {#if r.verdict.kind === 'blocked'}
-              <span class="row__chain">{r.name} → {t.ownedBy(orgNames[r.verdict.org] ?? r.verdict.org, r.verdict.signal)}</span>
+              <span class="row__chain">{r.name} → {t.ownedBy(orgNames[r.verdict.org] ?? r.verdict.org)}</span>
             {:else if r.verdict.kind === 'requires'}
               <span class="row__chain">{r.name} → {t.requires(r.verdict.via, orgNames[r.verdict.org] ?? r.verdict.org)}</span>
             {:else if r.verdict.kind === 'unchecked'}
               <span class="row__why">{r.verdict.depth === 'direct' ? t.uncheckedDirect : t.uncheckedNone}</span>
             {/if}
-            <span class="row__license">{r.licenseState === 'pending' ? t.licensePending : (r.license ?? t.licenseNone)}</span>
+            {#if 'madeBy' in r.verdict && r.verdict.madeBy}
+              <span class="row__why row__made">{t.madeBy(orgNames[r.verdict.madeBy] ?? r.verdict.madeBy)}</span>
+            {/if}
+            {#if isBad(r.verdict)}
+              <a class="row__another" href={catalogHref}>{t.another}</a>
+            {:else if r.licenseState === 'pending' || r.license}
+              <span class="row__license">{r.licenseState === 'pending' ? t.licensePending : r.license}</span>
+            {/if}
           </li>
         {/each}
       </ul>
 
-      <p class="note">{t.scopeNote}</p>
       <details class="dev">
         <summary>{t.devSummary}</summary>
         <p>{t.devNote}</p>
@@ -346,17 +371,12 @@
   .controls { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; }
   .controls label { display: flex; gap: var(--space-2xs); align-items: center; color: var(--ink-soft); font-size: var(--step--1); }
   .cb { cursor: pointer; }
-  .run {
-    padding: 0.55rem var(--space-md);
-    border-radius: var(--radius);
-    border: 1px solid var(--structure);
-    background: var(--structure);
-    color: var(--on-structure);
-    cursor: pointer;
-    font-weight: var(--weight-bold);
-    min-block-size: 2.75rem;
-  }
+  .run { justify-self: start; align-self: flex-start; }
   .run:disabled { opacity: 0.55; cursor: default; }
+  .options summary { display: inline-flex; align-items: center; min-block-size: 2.75rem; cursor: pointer; color: var(--ink-soft); font-weight: var(--weight-medium); }
+  /* Focus lands here so a screen reader starts at the answer; it is not a control. */
+  .result { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); scroll-margin-block-start: 6rem; }
+  .result:focus { outline: none; }
 
   /* Per-row receipts: icon + word + color (never color alone), the blocked
      ownership chain rendered as a chain. */
@@ -385,6 +405,7 @@
   .row__tag.tag--bad { color: var(--danger-text); }
   .row__tag.tag--unsure { color: var(--warn-text); }
   .row__chain { font-family: var(--font-mono); font-size: var(--step--1); color: var(--ink-soft); overflow-wrap: anywhere; }
+  .row__another { justify-self: start; display: inline-flex; align-items: center; min-block-size: 2.75rem; color: var(--structure); font-weight: var(--weight-medium); }
   .row__license { font-family: var(--font-mono); font-size: var(--step--1); color: var(--ink); }
 
   .note { color: var(--ink-soft); font-size: var(--step--1); margin: 0; }

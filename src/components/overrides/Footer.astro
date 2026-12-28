@@ -1,23 +1,23 @@
 ---
 /**
  * Footer override — the last stock chrome, replaced (DESIGN §3). Keeps every
- * stock affordance (edit link, last-updated, prev/next pagination) via
+ * stock affordance (edit link, last-updated) via
  * Starlight's own components, then adds the workshop bench: the project
  * promise, the trust links, and the license/fork line as identity. Locale-aware
  * (en/es/ar) via the house inline string-table pattern; RTL-safe via logical
  * properties. Tokens only — no --sl-*, no raw hex.
  *
- * The three stock pieces are imported from Starlight's public `components/*`
+ * The stock pieces are imported from Starlight's public `components/*`
  * export. Since Starlight 0.42 ships compiled JS with its own type declarations,
  * the `virtual:starlight/components/*` modules these used to come from no longer
- * have public types (this project overrides none of the three, so the output is
+ * have public types (this project overrides none of them, so the output is
  * the same components either way).
  */
 import EditLink from '@astrojs/starlight/components/EditLink.astro';
 import LastUpdated from '@astrojs/starlight/components/LastUpdated.astro';
-import Pagination from '@astrojs/starlight/components/Pagination.astro';
 import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
 import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import LearnNext from '../learn/LearnNext.astro';
 import AccountWidget from '../AccountWidget.astro';
 
 type Lang = 'en' | 'es' | 'ar';
@@ -85,7 +85,7 @@ const links = [
     <EditLink />
     <LastUpdated />
   </div>
-  <Pagination />
+  <LearnNext />
   {/* The header drops these below 800px, and most pages have no second menu. */}
   <div class="wcb-footer__controls">
     <LanguageSelect />

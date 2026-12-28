@@ -12,8 +12,16 @@ import type { Ecosystem, ExcludedOrg } from '../../enforcement/types.ts';
 export type Verdict =
   | { kind: 'blocked'; org: string; signal: string }
   | { kind: 'requires'; org: string; via: string }
-  | { kind: 'clean' }
-  | { kind: 'unchecked'; depth: 'direct' | 'none' };
+  /** `madeBy`: an open library first made by an excluded company, which the policy allows. */
+  | { kind: 'clean'; madeBy?: string }
+  | { kind: 'unchecked'; depth: 'direct' | 'none'; madeBy?: string };
+
+const WORST = ['blocked', 'requires', 'unchecked', 'clean'];
+
+/** Problems first; equal answers keep the order they were pasted in. */
+export function worstFirst<T>(rows: readonly T[], kind: (row: T) => Verdict['kind']): T[] {
+  return [...rows].sort((a, b) => WORST.indexOf(kind(a)) - WORST.indexOf(kind(b)));
+}
 
 /** Short keys: this file is downloaded by every visitor who opens Check. */
 export interface CheckIndexEntry {
@@ -22,6 +30,8 @@ export interface CheckIndexEntry {
   /** The excluded package it needs, and the company behind it. */
   r?: string;
   o?: string;
+  /** The excluded company that first made it. */
+  m?: string;
 }
 export type CheckIndex = Record<string, CheckIndexEntry>;
 
@@ -34,13 +44,14 @@ function keyOf(name: string, ecosystem: Ecosystem): string {
 const isRepoName = (name: string, ecosystem: Ecosystem) => ecosystem !== 'go' && !name.startsWith('@') && name.includes('/');
 
 export function buildCheckIndex(
-  items: Array<{ ecosystem: Ecosystem; record: DependencyRecord }>,
+  items: Array<{ ecosystem: Ecosystem; record: DependencyRecord; origin?: string }>,
   orgs: ExcludedOrg[],
 ): CheckIndex {
   const out: CheckIndex = {};
-  for (const { ecosystem, record } of items) {
+  for (const { ecosystem, record, origin } of items) {
     if (isRepoName(record.package, ecosystem)) continue;
     const entry: CheckIndexEntry = { d: record.depth === 'all' ? 'a' : record.depth === 'direct' ? 'd' : 'n' };
+    if (origin) entry.m = origin;
     for (const name of record.requires) {
       const hit = matchDependency({ name, ecosystem: record.ecosystem ?? ecosystem, source_file: record.package }, orgs)[0];
       if (hit) {
@@ -65,6 +76,7 @@ export function verdict(
   const entry = index && Object.hasOwn(index, key) ? index[key] : undefined;
   if (!entry) return { kind: 'unchecked', depth: 'none' };
   if (entry.r && entry.o) return { kind: 'requires', org: entry.o, via: entry.r };
-  if (entry.d === 'a') return { kind: 'clean' };
-  return { kind: 'unchecked', depth: entry.d === 'd' ? 'direct' : 'none' };
+  const made = entry.m ? { madeBy: entry.m } : {};
+  if (entry.d === 'a') return { kind: 'clean', ...made };
+  return { kind: 'unchecked', depth: entry.d === 'd' ? 'direct' : 'none', ...made };
 }
