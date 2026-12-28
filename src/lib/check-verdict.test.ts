@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { loadExcludedOrgs } from '../../enforcement/config.ts';
 import { buildCheckIndex, verdict, worstFirst } from './check-verdict.ts';
 
@@ -63,4 +64,11 @@ test('a package first made by a blocked company says so, whatever the rest of th
 test('problems come first, and equal answers keep the order they were pasted in', () => {
   const rows = [{ n: 'a', k: 'clean' }, { n: 'b', k: 'unchecked' }, { n: 'c', k: 'requires' }, { n: 'd', k: 'blocked' }, { n: 'e', k: 'unchecked' }] as const;
   assert.equal(worstFirst(rows, (r) => r.k).map((r) => r.n).join(''), 'dcbea');
+});
+
+test('the saved record still has the extra packages Check answers for', () => {
+  const saved = JSON.parse(readFileSync('data/catalog-dependencies.json', 'utf8'));
+  assert.ok(Object.keys(saved.tools).length > 1000);
+  assert.ok(Object.keys(saved.packages ?? {}).length > 0, 'the "packages" section is missing');
+  assert.ok(saved.packages['js:@langchain/openai']);
 });
