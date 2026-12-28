@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 (draft, 2026-12-28)
+
+- D11: a plan may travel in a link. New `fixtures/links.json`. The schema and the plan fixtures do not change.
+
 ## 1.0.0 (draft, 2026-12-27)
 
 - D10: the project name, goal, reason and definition of success may fill in WeCan's first step, where the builder reads and adopts them. The schema and fixtures do not change.

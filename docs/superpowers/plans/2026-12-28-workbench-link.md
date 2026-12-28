@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-27-one-voice-and-workbench-link-design.md`, Part 2.
 
-**Status:** waiting for Martin's approval. Nothing here is built.
+**Status:** approved by Martin on 2026-12-28, with the three suggestions. Tasks 1 to 3 are on the local branch `feature/plan-link`.
 
 ## What changes for a builder
 
