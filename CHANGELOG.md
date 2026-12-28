@@ -32,6 +32,8 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - The blocklist knows Meta's new GitHub name, `meta`, and five more accounts Meta publishes from.
 - The source scan now catches the Meta Pixel, Meta's hosted Llama service, and tools that
   reach OpenAI through a ChatGPT sign-in.
+- The first provider-lockdown recipe: set Goose to a permitted AI company and block Meta,
+  OpenAI and xAI on the builder's own computer. Every recipe must now forbid Meta as well.
 - X (formerly Twitter) is excluded together with xAI: its accounts, packages, API, embedded
   posts and ad pixel.
 - The Catalog check now looks at what each tool depends on, not only at its name. A tool with

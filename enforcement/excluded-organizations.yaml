@@ -15,6 +15,7 @@
 
 meta:
   display_name: "Meta Platforms (Facebook, Instagram, WhatsApp, Threads, Reality Labs, Oculus)"
+  llm_provider: true          # sells model access at api.meta.ai
   # Meta renamed its main GitHub account from `facebook` to `meta` (checked 2026-12-28). Old links keep
   # the first name, so both stay. `react` now belongs to a separate account and is not listed.
   github_orgs: [meta, facebook, facebookexperimental, meta-llama, meta-quest, meta-pytorch, oculus-samples, facebookresearch, facebookincubator, facebookarchive, fbsamples, instagram, WhatsApp, oculus, reactnative-tvos]

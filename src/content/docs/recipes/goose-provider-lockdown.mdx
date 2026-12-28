@@ -1,0 +1,120 @@
+---
+title: Goose, locked to providers we allow
+description: Set Goose to a permitted AI company, then block Meta, OpenAI and xAI on your own computer so nothing can reach them by mistake.
+entry_type: recipe
+recipe_type: configuration
+target_entry: Goose
+target_entry_slug: goose
+provider_agnostic: false
+excluded_providers_unreachable_when:
+  - description: "Goose's main provider is a permitted one."
+    config_surface: env_var
+    setting_path: GOOSE_PROVIDER
+    must_be_one_of: [anthropic, google, custom_deepseek, moonshot, mistral, ollama]
+    must_not_be_one_of: [openai, chatgpt_codex, codex, codex-acp, azure_openai, xai, xai_oauth, meta, muse_code]
+  - description: "Helper agents that Goose starts use a permitted provider too."
+    config_surface: env_var
+    setting_path: GOOSE_SUBAGENT_PROVIDER
+    must_be_one_of: [anthropic, google, custom_deepseek, moonshot, mistral, ollama]
+    must_not_be_one_of: [openai, chatgpt_codex, codex, codex-acp, azure_openai, xai, xai_oauth, meta, muse_code]
+verification_steps:
+  - description: "Block the excluded companies' addresses on your computer, then confirm that each one no longer answers."
+    method: network_observation
+    duration_minutes: 5
+    blocked_hosts: [api.openai.com, auth.openai.com, chatgpt.com, api.x.ai, auth.x.ai, accounts.x.ai, api.meta.ai, auth.meta.com]
+sidebar:
+  label: Goose
+---
+
+import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+Goose can work with many AI companies, and OpenAI, xAI and Meta are on its list. It
+has no setting that takes them off. So this recipe does two things: it sets Goose to a
+company we allow, and it blocks the other three on your computer. The first step is a
+choice, and a choice can be changed by accident. The second step is the lock.
+
+## 1. Choose the provider
+
+Run `goose configure` and pick one: **Anthropic, Google Gemini, DeepSeek, Moonshot
+(Kimi), Mistral**, or **Ollama** with a model that runs on your own computer.
+
+Then set it for Goose and for the helper agents it starts. This example uses Anthropic:
+
+<Tabs>
+  <TabItem label="macOS / Linux">
+    Add these lines to `~/.zshrc` or `~/.bashrc`, then open a new terminal:
+
+    ```sh
+    export GOOSE_PROVIDER=anthropic
+    export GOOSE_SUBAGENT_PROVIDER=anthropic
+    ```
+  </TabItem>
+  <TabItem label="Windows">
+    Run these in PowerShell, then open a new window:
+
+    ```powershell
+    setx GOOSE_PROVIDER anthropic
+    setx GOOSE_SUBAGENT_PROVIDER anthropic
+    ```
+  </TabItem>
+</Tabs>
+
+The other names Goose uses are `google`, `custom_deepseek`, `moonshot`, `mistral` and `ollama`.
+
+Leave **voice dictation** off, or don't choose OpenAI for it. It has its own setting,
+and OpenAI is one of the choices.
+
+## 2. Block the three companies
+
+Add these lines to your computer's hosts file. On macOS and Linux it is `/etc/hosts`. On
+Windows it is `C:\Windows\System32\drivers\etc\hosts`. You need administrator rights.
+
+```text
+0.0.0.0 api.openai.com
+0.0.0.0 auth.openai.com
+0.0.0.0 chatgpt.com
+0.0.0.0 api.x.ai
+0.0.0.0 auth.x.ai
+0.0.0.0 accounts.x.ai
+0.0.0.0 api.meta.ai
+0.0.0.0 auth.meta.com
+```
+
+<Aside type="caution" title="This affects the whole computer">
+Everyone who uses this computer loses ChatGPT, and may not be able to sign in to Meta's
+services. To undo it, delete the lines.
+</Aside>
+
+## 3. Check that it worked
+
+<Steps>
+
+1. Run this for each address in the list. It should fail to connect:
+
+   ```sh
+   curl https://api.openai.com
+   ```
+
+2. Run `goose info` and confirm that the provider is the one you chose.
+
+3. Start Goose with a blocked provider on purpose. It should fail:
+
+   ```sh
+   goose run --provider openai --text "hello"
+   ```
+
+</Steps>
+
+## What this does not cover
+
+- **Services that pass your request on.** OpenRouter, GitHub Copilot, Azure, Amazon
+  Bedrock and similar services can send your words to one of the three from their own
+  computers. Blocking addresses on yours cannot stop that, so none of them is on the
+  list above.
+- **Extensions you add to Goose.** Each one can contact its own servers. Add only the
+  ones you have checked.
+- **A test on a real computer.** We checked these steps against Goose's source code. We
+  have not yet run them ourselves, so do step 3 and trust what you see.
+- **New addresses.** We read Goose's source at commit
+  [`250d77d`](https://github.com/aaif-goose/goose/tree/250d77def390b48065d22aa8841e1404361b69d8)
+  on 28 December 2026. A later version may add others.
