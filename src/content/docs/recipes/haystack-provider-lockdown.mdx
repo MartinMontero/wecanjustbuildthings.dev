@@ -44,7 +44,7 @@ enough, and step 1 changes the address for everything.
 
 Next to your program, make a file called `lockdown.py` with this in it:
 
-```python title="lockdown.py"
+```python title="lockdown.py" wrap
 import os
 
 # The address of the model on your own computer. This one is Ollama's.
@@ -74,7 +74,7 @@ If your model runs somewhere else, change `MODEL_SERVER`. LM Studio, for example
 Import the lockdown file **before** Haystack, because Haystack reads some settings as it loads.
 Then give each part its model and its address:
 
-```python title="app.py"
+```python title="app.py" wrap
 from lockdown import MODEL_SERVER  # keep this line first
 from haystack import Pipeline
 from haystack.components.generators.chat import OpenAIChatGenerator
@@ -132,7 +132,7 @@ still applies.
 
 1. Add this line to the end of `app.py` and run it:
 
-   ```python
+   ```python wrap
    print(llm.client.base_url)
    ```
 
@@ -141,7 +141,7 @@ still applies.
 
 2. Run this for each address in step 3. It should fail to connect. On Windows, type `curl.exe`:
 
-   ```sh
+   ```sh wrap
    curl https://api.openai.com
    ```
 

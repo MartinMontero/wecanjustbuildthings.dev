@@ -105,7 +105,8 @@ parts that open whatever address they are given.
 
 ## The lockdown recipes
 
-There is one for each of the three, in [recipes/](recipes/). We copied the files out of the finished
+There is one for each of the three, on the site under [Recipes](https://wecanjustbuildthings.dev/recipes/).
+The exact versions tested were browser-use 1.0.12, haystack-ai 3.6.0 and mem0ai 2.2.1. We copied the files out of the finished
 pages and ran them in the sealed rig, with OpenAI and other keys present, with a proxy and without.
 
 | Tool | Following the recipe | Without it |
@@ -117,8 +118,10 @@ pages and ran them in the sealed rig, with OpenAI and other keys present, with a
 We also gave Browser Use a page on `www.facebook.com`, and it refused to open it. Old settings in a `.env`
 file did not undo the lockdown.
 
-**The recipes are not on the site yet.** The program that guards the Catalog refuses any tool that needs
-the `openai` package, and a recipe can only be published for a tool in the Catalog.
+**This is what lets the three into the Catalog.** The program that guards it refuses any tool that needs
+OpenAI's `openai` package. It makes one exception: a valid lockdown recipe, plus a test on file here for
+the exact version. `data/tool-tests.json` lists those tests. When a new version comes out, the check fails
+until that version has been tested or the tool is taken out.
 
 ## What was not covered
 

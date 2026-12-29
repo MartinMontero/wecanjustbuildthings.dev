@@ -32,6 +32,15 @@ test('a package that needs one is not clean, and says which package it needs', (
   assert.equal(of('CrewAI', 'py').kind, 'requires', 'PyPI names ignore case');
 });
 
+test('a package with a tested lockdown recipe still counts as a problem, and points to the recipe', () => {
+  const record = { package: 'mem0ai', version: '2.2.1', checked, depth: 'all' as const, requires: ['openai'] };
+  const locked = buildCheckIndex([{ ecosystem: 'py', record, recipe: '/recipes/mem0-provider-lockdown/' }], orgs);
+  assert.deepEqual(verdict({ name: 'mem0ai', ecosystem: 'py' }, orgs, locked, today), { kind: 'requires', org: 'openai', via: 'openai', at: '2.2.1', recipe: '/recipes/mem0-provider-lockdown/' });
+  const other = verdict({ name: 'mem0ai', ecosystem: 'py', version: '==2.3.0' }, orgs, locked, today);
+  assert.equal(other.kind, 'unchecked');
+  assert.equal('recipe' in other, false, 'the test does not cover another version');
+});
+
 test('clean is only for packages checked all the way down', () => {
   assert.deepEqual(of('tidy', 'js'), { kind: 'clean', at: '1.4.0' });
   assert.deepEqual(of('shallow', 'js'), { kind: 'unchecked', depth: 'direct', at: '1.4.0' });

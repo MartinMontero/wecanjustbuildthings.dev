@@ -5,15 +5,14 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadExcludedOrgs, loadProviderSignals } from '../config.ts';
-import { collectDocEntries, type DocEntry } from '../frontmatter.ts';
+import { collectDocEntries } from '../frontmatter.ts';
 import { hasSecuritySensitiveFlag } from '../../scripts/i18n-security-gate.mjs';
 import { validateRecipe } from '../layer3-provider-strings/recipe-validator.ts';
 
-/**
- * Recipes for tools that are not in the catalog yet. They wait in docs/tool-tests/recipes, off the
- * site, because the dependency check still refuses any tool that needs OpenAI's `openai` package.
- */
-const recipes = collectDocEntries('docs/tool-tests/recipes').entries;
+/** The tools let into the catalog by the tested-lockdown exception (enforcement/dependency-check.ts). */
+const tests = JSON.parse(readFileSync('data/tool-tests.json', 'utf8')) as Record<string, { package: string; version: string }>;
+const recipes = collectDocEntries('src/content/docs/recipes').entries.filter((r) => Object.hasOwn(tests, String(r.frontmatter.target_entry_slug)));
+const catalog = collectDocEntries('src/content/docs/catalog').entries;
 const orgs = loadExcludedOrgs();
 const signals = loadProviderSignals();
 const pageText = (file: string) => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
@@ -24,21 +23,27 @@ const skip = PYTHON ? false : 'no Python here';
 const TRACKING: Record<string, string> = { 'browser-use': 'ANONYMIZED_TELEMETRY', haystack: 'HAYSTACK_TELEMETRY_ENABLED', mem0: 'MEM0_TELEMETRY' };
 const EMPTIED: Record<string, string[]> = { 'browser-use': ['BROWSER_USE_API_KEY', 'XAI_API_KEY'], haystack: [], mem0: ['OPENAI_API_BASE', 'OPENROUTER_API_KEY', 'XAI_API_KEY'] };
 
-test('Browser Use, Haystack and Mem0 each have a recipe waiting', () => {
+test('Browser Use, Haystack and Mem0 each have a recipe', () => {
   assert.deepEqual(recipes.map((r) => r.frontmatter.target_entry_slug).sort(), ['browser-use', 'haystack', 'mem0']);
 });
 
 for (const recipe of recipes) {
   const slug = String(recipe.frontmatter.target_entry_slug);
   const page = pageText(recipe.file);
-  const code = (name: string) => page.match(new RegExp('```python title="' + name + '"\\n([\\s\\S]*?)```'))?.[1] ?? '';
+  const code = (name: string) => page.match(new RegExp('```python title="' + name + '"[^\\n]*\\n([\\s\\S]*?)```'))?.[1] ?? '';
   const steps = recipe.frontmatter.verification_steps as Array<{ blocked_hosts?: string[] }>;
   const blocked = steps.flatMap((s) => s.blocked_hosts ?? []);
   const pasted = [...page.matchAll(/^0\.0\.0\.0 (\S+)$/gm)].map((m) => m[1]!);
 
-  test(`${slug}: the recipe passes the lockdown contract once the tool has a catalog entry`, () => {
-    const target = { slug, file: 'x', frontmatter: { provider_agnostic: true } } as unknown as DocEntry;
-    assert.deepEqual(validateRecipe(recipe, { catalog: [target], orgs, signals }).errors, []);
+  test(`${slug}: the recipe passes the lockdown contract, names the tested version, and is rejected if it forgets a company`, () => {
+    assert.deepEqual(validateRecipe(recipe, { catalog, orgs, signals }).errors, []);
+    assert.ok(page.includes(`${recipe.frontmatter.target_entry} ${tests[slug]!.version} on Linux`), 'the page names the version we tested');
+    for (const key of orgs.filter((o) => o.llm_provider).map((o) => o.key)) {
+      const copy = structuredClone(recipe);
+      const guard = (copy.frontmatter.excluded_providers_unreachable_when as Array<{ must_not_be_one_of: string[] }>)[0]!;
+      guard.must_not_be_one_of = guard.must_not_be_one_of.filter((v) => v !== key);
+      assert.match(validateRecipe(copy, { catalog, orgs, signals }).errors.join('\n'), new RegExp(`"${key}" must appear`), key);
+    }
     for (const g of recipe.frontmatter.excluded_providers_unreachable_when as Array<{ must_not_be_one_of: string[] }>) {
       assert.deepEqual([...g.must_not_be_one_of].sort(), orgs.map((o) => o.key).sort(), 'every setting forbids every company');
     }

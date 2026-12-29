@@ -22,16 +22,20 @@ import { uniqueSlug } from './slugify.ts';
 import { loadExcludedOrgs } from '../enforcement/config.ts';
 import { matchDependency, matchGitHubOwner } from '../enforcement/matcher.ts';
 import { GENERATED_LINE, assertGenerated, handwrittenPages, isHandwritten } from './lib/handwritten.ts';
-import { lockdownNote, policyClaim } from './lib/policy-claim.ts';
+import { lockdownNote, lockedClaim, policyClaim } from './lib/policy-claim.ts';
 import { originOf } from './lib/origin.ts';
 import { isRemoved } from './lib/removed.ts';
 import type { Ecosystem } from '../enforcement/types.ts';
 
 /** AI tools admitted because a recipe keeps them away from the excluded companies. */
 const LOCKDOWN_RECIPES: Record<string, string> = {
+  'browser-use': '/recipes/browser-use-provider-lockdown/',
   Goose: '/recipes/goose-provider-lockdown/',
+  Haystack: '/recipes/haystack-provider-lockdown/',
+  Mem0: '/recipes/mem0-provider-lockdown/',
   Ollama: '/recipes/ollama-provider-lockdown/',
 };
+const toolTests = JSON.parse(readFileSync('data/tool-tests.json', 'utf8')) as Record<string, { version: string } | undefined>;
 const dependencyRecords = JSON.parse(readFileSync('data/catalog-dependencies.json', 'utf8')).tools as Record<string, { depth: string } | undefined>;
 
 interface SeedRow {
@@ -582,7 +586,7 @@ ${
 }
 ${Object.hasOwn(LOCKDOWN_RECIPES, row.name) ? lockdownNote(LOCKDOWN_RECIPES[row.name]!) : ''}## Why it's in the catalog
 
-${GENERATED_LINE}${originAdvisory ? ' (see the origin advisory above)' : policyClaim(dependencyRecords[slug]?.depth)}. See
+${GENERATED_LINE}${originAdvisory ? ' (see the origin advisory above)' : toolTests[slug] ? lockedClaim(toolTests[slug].version) : policyClaim(dependencyRecords[slug]?.depth)}. See
 [how enforcement works](/policies/enforcement/) for the full three-layer check.
 `;
 

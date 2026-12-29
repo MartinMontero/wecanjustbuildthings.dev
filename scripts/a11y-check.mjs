@@ -52,6 +52,10 @@ const PATHS = [
   '/recipes/',
   '/recipes/goose-provider-lockdown/',
   '/recipes/ollama-provider-lockdown/',
+  '/recipes/browser-use-provider-lockdown/',
+  '/recipes/haystack-provider-lockdown/',
+  '/recipes/mem0-provider-lockdown/',
+  '/catalog/mem0/',
 ];
 
 async function waitForServer(url, tries = 60) {

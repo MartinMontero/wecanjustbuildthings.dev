@@ -49,7 +49,7 @@ bear to lose or have seen.
 
 Next to your program, make a file called `lockdown.py` with this in it:
 
-```python title="lockdown.py"
+```python title="lockdown.py" wrap
 import os
 
 # The address of the model on your own computer. This one is Ollama's.
@@ -97,7 +97,7 @@ browser-use logout
 
 Import the lockdown file **before** Browser Use:
 
-```python title="app.py"
+```python title="app.py" wrap
 import lockdown  # keep this line first
 from browser_use import Agent, Browser, ChatOpenAI
 
@@ -161,7 +161,7 @@ The last address in the list is storage where OpenAI keeps files that its word-c
 
 1. Add this line to the end of `app.py` and run it:
 
-   ```python
+   ```python wrap
    print(llm.url)
    ```
 
@@ -172,7 +172,7 @@ The last address in the list is storage where OpenAI keeps files that its word-c
 
 3. Run this for each address in step 3. It should fail to connect. On Windows, type `curl.exe`:
 
-   ```sh
+   ```sh wrap
    curl https://api.openai.com
    ```
 

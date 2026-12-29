@@ -76,6 +76,20 @@ contract (enforced by `enforcement/cli.ts layer3 --recipes`):
 
 A recipe that fails to forbid an excluded LLM provider is **rejected** by the build.
 
+### The one exception to the dependency block
+
+A tool that needs a package from an excluded company fails the build. There is one exception,
+for OpenAI's Python library `openai`, because it calls whatever address it is given. All of
+these must be true, and `enforcement/dependency-check.ts` checks them on every run:
+
+- a valid lockdown recipe targets the tool;
+- `data/tool-tests.json` names a written report of a test with that recipe in place;
+- the tested package and version are the ones in `data/catalog-dependencies.json`;
+- `openai` is the only excluded package the tool needs.
+
+A new version is blocked until it has been tested. Add a line to `data/tool-tests.json` only
+after [the test](#the-test) above has been done and written down.
+
 ## Verification standards for catalog entries
 
 - `license_spdx` is a valid SPDX id read from the primary source.

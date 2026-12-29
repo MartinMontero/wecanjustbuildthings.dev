@@ -57,6 +57,8 @@
       resultLabel: string;
       madeBy: (org: string) => string;
       another: string;
+      requiresLocked: (via: string, org: string) => string;
+      openRecipe: string;
       devNote: string;
     }
   > = {
@@ -101,6 +103,8 @@
       resultLabel: 'Result',
       madeBy: (org) => `First made by ${org}. The policy allows it as an open library, and marks it so you know.`,
       another: 'Find another in the Catalog',
+      requiresLocked: (via, org) => `needs ${via}, from ${org}. Use it only with its lockdown recipe, which we tested on this version.`,
+      openRecipe: 'Open its lockdown recipe',
       devNote:
         'This screens direct names by ownership; the full engine also walks the transitive tree and scans source — run it on a real project with:',
     },
@@ -145,6 +149,8 @@
       resultLabel: 'Resultado',
       madeBy: (org) => `La creó ${org}. La política la permite por ser una biblioteca abierta, y la señala para que lo sepas.`,
       another: 'Busca otra en el Catálogo',
+      requiresLocked: (via, org) => `necesita ${via}, de ${org}. Úsala solo con su receta de bloqueo, que probamos con esta versión.`,
+      openRecipe: 'Abrir su receta de bloqueo (en inglés)',
       devNote:
         'Esto examina nombres directos por propiedad; el motor completo también recorre el árbol transitivo y analiza el código — ejecútalo en un proyecto real con:',
     },
@@ -189,6 +195,8 @@
       resultLabel: 'النتيجة',
       madeBy: (org) => `أنشأتها ${org} في الأصل. تسمح بها السياسة لأنها مكتبة مفتوحة، وتشير إلى ذلك لتكون على علم.`,
       another: 'ابحث عن بديل في الكتالوج',
+      requiresLocked: (via, org) => `يحتاج ${via} من ${org}. لا تستخدمه إلا مع وصفة الحظر الخاصة به، وقد اختبرناها على هذا الإصدار.`,
+      openRecipe: 'افتح وصفة الحظر الخاصة به (بالإنجليزية)',
       devNote:
         'يفحص هذا الأسماء المباشرة بحسب الملكية؛ ويتتبّع المحرّك الكامل أيضًا الشجرة الانتقالية ويفحص المصدر — شغّله على مشروع حقيقي مع:',
     },
@@ -349,14 +357,16 @@
             {#if r.verdict.kind === 'blocked'}
               <span class="row__chain">{r.name} → {t.ownedBy(orgNames[r.verdict.org] ?? r.verdict.org)}</span>
             {:else if r.verdict.kind === 'requires'}
-              <span class="row__chain">{r.name} → {t.requires(r.verdict.via, orgNames[r.verdict.org] ?? r.verdict.org)}</span>
+              <span class="row__chain">{r.name} → {(r.verdict.recipe ? t.requiresLocked : t.requires)(r.verdict.via, orgNames[r.verdict.org] ?? r.verdict.org)}</span>
             {:else if r.verdict.kind === 'unchecked'}
               <span class="row__why">{why(r.verdict)}</span>
             {/if}
             {#if 'madeBy' in r.verdict && r.verdict.madeBy}
               <span class="row__why row__made">{t.madeBy(orgNames[r.verdict.madeBy] ?? r.verdict.madeBy)}</span>
             {/if}
-            {#if isBad(r.verdict)}
+            {#if r.verdict.kind === 'requires' && r.verdict.recipe}
+              <a class="row__another" href={catalogHref.replace('/catalog/', r.verdict.recipe)}>{t.openRecipe}</a>
+            {:else if isBad(r.verdict)}
               <a class="row__another" href={catalogHref}>{t.another}</a>
             {:else if r.licenseState === 'pending' || r.license}
               <span class="row__license">{r.licenseState === 'pending' ? t.licensePending : r.license}</span>

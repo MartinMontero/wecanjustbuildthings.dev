@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,6 +67,48 @@ test('a catalog tool that needs an excluded package fails the run, and nothing c
     }
   });
   withCatalog(['pydantic'], (catalog, deps, reports) => assert.equal(runCli(['layer1', '--catalog', catalog, '--dependencies', deps], reports).status, 0));
+});
+
+test('a tested lockdown lets one tool through, and losing any part of it fails the run', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'enf-cli-'));
+  try {
+    for (const d of ['catalog', 'recipes']) mkdirSync(join(dir, d));
+    const page = readFileSync('src/content/docs/recipes/mem0-provider-lockdown.mdx', 'utf8');
+    const write = (over: { version?: string; page?: string | null; report?: string; agnostic?: boolean } = {}) => {
+      writeFileSync(join(dir, 'catalog', 'mem0.mdx'), `---\ntitle: Mem0\nentry_type: tool\ndependency_name: Mem0\necosystem: py\nprovider_agnostic: ${over.agnostic ?? true}\n---\n`);
+      writeFileSync(join(dir, 'deps.json'), JSON.stringify({ tools: { mem0: { package: 'mem0ai', version: over.version ?? '2.2.1', checked: new Date().toISOString().slice(0, 10), depth: 'all', requires: ['openai'] } } }));
+      writeFileSync(join(dir, 'report.md'), 'We ran mem0ai 2.2.1.');
+      writeFileSync(join(dir, 'tests.json'), JSON.stringify({ mem0: { package: 'mem0ai', version: '2.2.1', tested: '2026-12-29', report: over.report ?? join(dir, 'report.md') } }));
+      rmSync(join(dir, 'recipes', 'mem0.mdx'), { force: true });
+      if (over.page !== null) writeFileSync(join(dir, 'recipes', 'mem0.mdx'), over.page ?? page);
+    };
+    const base = ['layer1', '--catalog', join(dir, 'catalog'), '--dependencies', join(dir, 'deps.json')];
+    const full = [...base, '--recipes', join(dir, 'recipes'), '--tool-tests', join(dir, 'tests.json')];
+    const status = (args = full) => runCli(args, join(dir, 'reports')).status;
+    write();
+    const ok = runCli(full, join(dir, 'reports'));
+    assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+    assert.match(ok.stdout, /mem0.*lockdown recipe/, 'the run says who came in this way');
+    assert.equal(status(base), 1, 'without the recipes and the tests');
+    assert.equal(status([...base, '--recipes', join(dir, 'recipes')]), 1, 'without the tests');
+    for (const [why, over] of [
+      ['a new version', { version: '2.2.2' }],
+      ['no recipe', { page: null }],
+      ['a recipe that forgets OpenAI', { page: page.replaceAll('openai, xai, meta, oracle', 'xai, meta, oracle') }],
+      ['a tool not marked as having a model setting', { agnostic: false }],
+      ['no report', { report: join(dir, 'gone.md') }],
+    ] as const) {
+      write(over);
+      assert.equal(status(), 1, why);
+    }
+    write();
+    writeFileSync(join(dir, 'report.md'), 'We ran mem0ai 2.2.0.');
+    assert.equal(status(), 1, 'a report about another version');
+    writeFileSync(join(dir, 'tests.json'), 'not json');
+    assert.equal(status(), 1, 'an unreadable list of tests');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('checking a catalog without its dependency record says what was left out', () => {

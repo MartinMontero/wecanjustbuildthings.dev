@@ -10,7 +10,7 @@ the same input always produces the same result — no network, no flakiness.
 
 ```sh
 # Catalog frontmatter + recipe contract (what the site CI runs)
-tsx enforcement/cli.ts all --catalog src/content/docs/catalog --dependencies data/catalog-dependencies.json --recipes src/content/docs/recipes
+tsx enforcement/cli.ts all --catalog src/content/docs/catalog --dependencies data/catalog-dependencies.json --recipes src/content/docs/recipes --tool-tests data/tool-tests.json
 # Scan any project's own source tree (manifests, lockfiles, provider strings)
 tsx enforcement/cli.ts all --tree path/to/project
 # A single layer
@@ -49,7 +49,8 @@ Deliberate exceptions, each visible rather than silent:
 
 `--dependencies` checks the saved record in `data/catalog-dependencies.json`. Leave it
 out and the run warns that this part was not checked. A tool that needs an excluded
-package fails the run, with no waiting list. `npm run deps:refresh` reads the packages
+package fails the run, with no waiting list. The one exception, for OpenAI's Python library, needs
+`--recipes` and `--tool-tests` and is described in `../POLICIES.md`. `npm run deps:refresh` reads the packages
 again. Each record keeps its own date and version, and one older than 90 days is reported.
 
 ## Layout

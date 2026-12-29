@@ -14,7 +14,7 @@ import { fits } from './version-match.ts';
 /** `at` is always the version we read, which the page shows beside the answer. */
 export type Verdict =
   | { kind: 'blocked'; org: string; signal: string }
-  | { kind: 'requires'; org: string; via: string; at?: string }
+  | { kind: 'requires'; org: string; via: string; at?: string; recipe?: string }
   /** `madeBy`: an open library first made by an excluded company, which the policy allows. */
   | { kind: 'clean'; at?: string; madeBy?: string }
   /** version: we read another version (`via` is set if that one needs blocked code). old: read too long ago. */
@@ -37,6 +37,8 @@ export interface CheckIndexEntry {
   /** The version that was read, and the day it was read. */
   v?: string;
   c?: string;
+  /** The lockdown recipe that was tested on this version. */
+  l?: string;
   /** The excluded company that first made it. */
   m?: string;
 }
@@ -51,11 +53,11 @@ function keyOf(name: string, ecosystem: Ecosystem): string {
 const isRepoName = (name: string, ecosystem: Ecosystem) => ecosystem !== 'go' && !name.startsWith('@') && name.includes('/');
 
 export function buildCheckIndex(
-  items: Array<{ ecosystem: Ecosystem; record: DependencyRecord; origin?: string }>,
+  items: Array<{ ecosystem: Ecosystem; record: DependencyRecord; origin?: string; recipe?: string }>,
   orgs: ExcludedOrg[],
 ): CheckIndex {
   const out: CheckIndex = {};
-  for (const { ecosystem, record, origin } of items) {
+  for (const { ecosystem, record, origin, recipe } of items) {
     if (isRepoName(record.package, ecosystem)) continue;
     const entry: CheckIndexEntry = { d: record.depth === 'all' ? 'a' : record.depth === 'direct' ? 'd' : 'n' };
     if (record.version) entry.v = record.version;
@@ -66,6 +68,7 @@ export function buildCheckIndex(
       if (hit) {
         entry.r = name;
         entry.o = hit.org_key;
+        if (recipe) entry.l = recipe;
         break;
       }
     }
@@ -89,7 +92,7 @@ export function verdict(
   const made = entry.m ? { madeBy: entry.m } : {};
   const needs = entry.r && entry.o ? { org: entry.o, via: entry.r } : null;
   if (!fits(dep.version, entry.v)) return { kind: 'unchecked', depth: 'version', ...at, ...needs, ...made };
-  if (needs) return { kind: 'requires', ...needs, ...at };
+  if (needs) return { kind: 'requires', ...needs, ...at, ...(entry.l ? { recipe: entry.l } : {}) };
   if (entry.d !== 'a') return { kind: 'unchecked', depth: entry.d === 'd' ? 'direct' : 'none', ...at, ...made };
   if (isOld(entry.c, today)) return { kind: 'unchecked', depth: 'old', ...at, ...made };
   return { kind: 'clean', ...at, ...made };

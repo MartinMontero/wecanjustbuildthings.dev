@@ -12,9 +12,12 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - Oracle joins Meta, OpenAI, xAI and X on the list.
 
 ### Added
-- Lockdown recipes for Browser Use, Haystack and Mem0, written after reading their code and running them
-  sealed off from the internet. They wait in `docs/tool-tests/recipes/` and are not on the site: the
-  dependency check still refuses any tool that needs OpenAI's `openai` package.
+- Browser Use, Haystack and Mem0 are back in the Catalog, each with a lockdown recipe. We read their code,
+  then ran them with the recipe in place, sealed off from the internet. None contacted the five companies.
+- The dependency check has one narrow exception. A tool may need OpenAI's Python library only with a valid
+  lockdown recipe and a test on file for that exact version. A new version is blocked until it is tested.
+- **Check** still marks these tools as a problem, and links to the recipe. **Build** never picks a tool for
+  you if it has to be locked down first.
 
 ## 2026-12-28
 

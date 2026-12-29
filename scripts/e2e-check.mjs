@@ -622,6 +622,11 @@ const TESTS = [
         await withPage(browser, {}, async (page) => {
           await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
           assert.deepEqual(await paste(page, 'openai py\ncrewai py\nlangchain-openai py\nmade-up-name-xyz js'), words, path);
+          // Listed with a lockdown recipe: still a problem, and the way forward is its recipe.
+          assert.deepEqual(await paste(page, 'mem0ai py'), [words[1]], path);
+          const recipe = page.locator('.rows .row__another');
+          assert.equal(await recipe.getAttribute('href'), `${path.replace('check/', '')}recipes/mem0-provider-lockdown/`);
+          assert.equal((await page.request.get(new URL(await recipe.getAttribute('href'), BASE).href)).status(), 200, `${path} the recipe opens`);
           await paste(page, 'made-up-name-xyz js');
           assert.equal(await page.locator('.receipt--ok, [data-status="ok"]').count(), 0, `${path} an unknown name is not a pass`);
         });

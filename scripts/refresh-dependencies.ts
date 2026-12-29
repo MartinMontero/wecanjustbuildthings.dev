@@ -17,6 +17,8 @@ import { REPO_FILES, fromFiles, requiredPackages } from './lib/required-packages
 import type { DependencyRecord } from '../enforcement/dependency-check.ts';
 import type { Ecosystem } from '../enforcement/types.ts';
 
+/** Set by hand where the catalog's display name is not the package's name. */
+const PACKAGE: Record<string, string> = { haystack: 'haystack-ai', mem0: 'mem0ai' };
 const OUT = 'data/catalog-dependencies.json';
 const TOOL_TYPES = new Set(['tool', 'framework', 'library', 'service', 'protocol']);
 const DEPS_DEV: Partial<Record<Ecosystem, string>> = { js: 'npm', py: 'pypi', rust: 'cargo' };
@@ -165,10 +167,11 @@ async function main(): Promise<void> {
   if (errors.length > 0) throw new Error(`unreadable catalog entries: ${errors.map((e) => e.file).join(', ')}`);
   const tools: Tool[] = entries
     .filter((e) => TOOL_TYPES.has(String(e.frontmatter.entry_type)))
-    .map((e) => ({
-      slug: e.file.replace(/^.*[\\/]/, '').replace(/\.mdx?$/, ''),
-      name: String(e.frontmatter.dependency_name), ecosystem: e.frontmatter.ecosystem as Ecosystem,
-      repo: String(e.frontmatter.repo_url ?? ''), exact: !!e.frontmatter.registry_url,
+    .map((e) => ({ e, slug: e.file.replace(/^.*[\\/]/, '').replace(/\.mdx?$/, '') }))
+    .map(({ e, slug }) => ({
+      slug,
+      name: PACKAGE[slug] ?? String(e.frontmatter.dependency_name), ecosystem: e.frontmatter.ecosystem as Ecosystem,
+      repo: String(e.frontmatter.repo_url ?? ''), exact: !!e.frontmatter.registry_url || slug in PACKAGE,
     }));
   for (const [ecosystem, name] of EXTRA_PACKAGES) tools.push({ slug: `${ecosystem}:${name}`, name, ecosystem, repo: '', exact: true });
   const saved = existsSync(OUT) ? (JSON.parse(readFileSync(OUT, 'utf8')) as { generated?: string; tools: Record<string, DependencyRecord>; packages?: Record<string, DependencyRecord> }) : { tools: {} };

@@ -1,0 +1,48 @@
+---
+title: "Haystack"
+description: "A Python toolkit for building AI apps from connected parts, such as search over your own documents, chat and agents."
+entry_type: "tool"
+dependency_name: "Haystack"
+ecosystem: "py"
+category: "AI & Agents"
+what_it_does: "A Python toolkit for building AI apps from connected parts, such as search over your own documents, chat and agents."
+protocols: ["general"]
+repo_url: "https://github.com/deepset-ai/haystack"
+license_spdx: "Apache-2.0"
+license_source_url: "https://github.com/deepset-ai/haystack/blob/bc7167a96cfec5e4009c1878e66731f0b76f2222/LICENSE"
+license_source_commit_sha: "bc7167a96cfec5e4009c1878e66731f0b76f2222"
+maintenance_status: "active"
+aos_repos_using: 0
+pie_anchor: "§4 Cooking → Recipes"
+provider_agnostic: true
+verification_status: "verified"
+verified_at: "2026-12-29"
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+A Python toolkit for building AI apps from connected parts, such as search over your own documents, chat and agents.
+
+<div class="wcb-badges">
+<span class="wcb-badge wcb-badge--Apache-2.0">license: Apache-2.0</span>
+<span class="wcb-badge wcb-badge--active">status: active</span>
+<span class="wcb-badge wcb-badge--verified">verification: verified</span>
+
+</div>
+
+<dl class="wcb-meta">
+  <dt>Ecosystem</dt><dd>py</dd>
+  <dt>Category</dt><dd>AI & Agents</dd>
+  <dt>License</dt><dd>Apache-2.0</dd>
+  <dt>Latest version</dt><dd>unknown</dd>
+  <dt>Source</dt><dd><a href="https://github.com/deepset-ai/haystack">github.com/deepset-ai/haystack</a></dd>
+</dl>
+
+<Aside type="tip" title="Verified at a commit">License read as <code>Apache-2.0</code> from <a href="https://github.com/deepset-ai/haystack/blob/bc7167a96cfec5e4009c1878e66731f0b76f2222/LICENSE">LICENSE</a> at commit <code>bc7167a96cfe</code>.</Aside>
+
+
+<Aside type="caution" title="Lock it down first">This tool can be set to send data to Meta, OpenAI or xAI. Follow [its lockdown recipe](/recipes/haystack-provider-lockdown/) before you use it.</Aside>
+## Why it's in the catalog
+
+This entry was screened against the [exclusion policy](/policies/): it needs OpenAI's own `openai` code library, which can be pointed at another model. It is listed only because we tested its lockdown recipe, on version 3.6.0. See
+[how enforcement works](/policies/enforcement/) for the full three-layer check.
