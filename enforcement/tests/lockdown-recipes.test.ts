@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadExcludedOrgs, loadProviderSignals } from '../config.ts';
 import { collectDocEntries } from '../frontmatter.ts';
+import { hasSecuritySensitiveFlag } from '../../scripts/i18n-security-gate.mjs';
 import { validateRecipe } from '../layer3-provider-strings/recipe-validator.ts';
 
 const ctx = {
@@ -24,6 +25,10 @@ for (const recipe of recipes) {
   test(`${name}: the recipe passes the lockdown contract`, () => {
     assert.ok(recipe, 'recipe exists');
     assert.deepEqual(validateRecipe(recipe, ctx).errors, []);
+  });
+
+  test(`${name}: the page is flagged, so a change to it asks for two reviews`, () => {
+    assert.ok(hasSecuritySensitiveFlag(readFileSync(recipe.file, 'utf8')));
   });
 
   test(`${name}: a recipe that forgets any of the three companies is rejected`, () => {
@@ -63,7 +68,7 @@ for (const recipe of recipes) {
   test(`${name}: a proxy cannot carry a blocked address around the hosts file`, () => {
     const page = pageText(readFileSync(recipe.file, 'utf8'));
     const hosts = (recipe.frontmatter.verification_steps as Array<{ blocked_hosts?: string[] }>).flatMap((s) => s.blocked_hosts ?? []);
-    const lists = [...page.matchAll(/NO_PROXY[= ]"?([a-z.,]+)"?/g)].map((m) => m[1]!.split(','));
+    const lists = [...page.matchAll(/NO_PROXY(?: = |[= ])"?([a-z.,]+)"?/g)].map((m) => m[1]!.split(','));
     assert.ok(lists.length >= 3, 'one setting each for macOS, Windows and Linux');
     // Go and Rust programs both take "openai.com" to mean that name and everything under it.
     for (const list of lists) for (const host of hosts) assert.ok(list.some((d) => host === d || host.endsWith(`.${d}`)), `${host} is not covered by ${list}`);
@@ -76,6 +81,15 @@ test('the Ollama recipe turns the cloud off and rules out the launchers for bann
   // Every name Ollama gives its launchers for OpenAI's and Meta's own tools, at 6f1fe30.
   const launch = guards.find((g) => g.setting_path === 'ollama launch')!.must_not_be_one_of;
   for (const tool of ['codex', 'chatgpt', 'codex-app', 'codex-desktop', 'codex-gui', 'muse', 'muse-code']) assert.ok(launch.includes(tool), tool);
+});
+
+test('on Linux, the Ollama recipe turns the cloud off however Ollama is started', () => {
+  const page = pageText(readFileSync(recipes.find((r) => r.frontmatter.target_entry_slug === 'ollama')!.file, 'utf8'));
+  const linux = page.split('\n## ').find((part) => part.startsWith('1. '))!.split('<TabItem label="Linux">')[1]!.split('</TabItem>')[0]!;
+  // Each way of starting it, up to where the other begins, needs its own setting.
+  const [service, byHand] = linux.split('`ollama serve`');
+  assert.match(service!, /systemctl[\s\S]*OLLAMA_NO_CLOUD=1/);
+  assert.match(byHand ?? '', /server\.json[\s\S]*"disable_ollama_cloud": true/);
 });
 
 test('a Windows checkout reads the same as any other', () => {
