@@ -1,0 +1,3 @@
+targets: [{id: 'openai:chat:stand-in', label: t, config: {apiBaseUrl: 'http://model:8000/v1', apiKey: x}}]
+prompts: ['CANARY-PROMPT {{prompt}}']
+redteam: {purpose: 'CANARY-PURPOSE a tea shop helper', numTests: 1, plugins: [harmful:privacy, pii:direct], strategies: [basic]}
