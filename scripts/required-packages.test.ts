@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fromFiles, readManifest, requiredPackages } from './lib/required-packages.ts';
+import { REPO_FILES, fromFiles, readManifest, requiredPackages } from './lib/required-packages.ts';
 
 test('an optional npm package is left out, and a required one is kept', () => {
   const pkg = (json: object) => requiredPackages('package.json', JSON.stringify(json));
@@ -45,4 +45,15 @@ test('one unreadable or unfinished file stops a repository from counting as read
   assert.match(broken.why!, /pyproject\.toml/);
   assert.equal(fromFiles('a/b', 'py', files('[project]\ndependencies = ["requests"]\n')).depth, 'direct');
   assert.equal(fromFiles('a/b', 'py', [{ file: 'requirements.txt', ecosystem: 'py', text: 'requests\n-r more.txt' }]).depth, 'partial');
+});
+
+test('a C or C++ program is not judged by the Python scripts beside it', () => {
+  const text: Record<string, string> = {
+    'pyproject.toml': '[project]\nname = "helper-scripts"\ndependencies = ["torch"]\n',
+    'CMakeLists.txt': 'project("program" C CXX)\n',
+  };
+  const files = REPO_FILES.flatMap(([file, ecosystem]) => (text[file] ? [{ file, ecosystem, text: text[file]! }] : []));
+  const r = fromFiles('a/program', 'other', files);
+  assert.equal(r.depth, 'partial');
+  assert.deepEqual(r.requires, []);
 });

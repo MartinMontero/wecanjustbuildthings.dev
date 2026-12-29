@@ -9,6 +9,11 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - **Build** can open a plan from a Workbench link, with no file to save or find. The plan is not sent to
   a server, is checked exactly like a file, and nothing carries over until you say so. The Workbench
   button that makes these links comes next.
+- Nine tools in the Catalog: llama.cpp, llmfit, newmean-pii, Operational Ontology, lot-map, GraphHopper,
+  the Agency 26 reference app, and two collections of skills for coding agents. They are for the
+  Workbench's starting points, and a new check makes sure every tool those suggest can carry over.
+- The blocklist names Mapillary, which Meta runs. **Build** also blocks any piece of a Workbench plan
+  that lives on Meta's, OpenAI's, xAI's or X's own website.
 
 ### Changed
 - **Learn** opens on a path of five steps, with one next step on every page. The side menu follows

@@ -244,6 +244,7 @@ export function loadRows(): SeedRow[] {
   if (!onlyAgentic && !onlyAos) {
     rows.push(...loadSeed());
     rows.push(...loadJsonRows('data/atproto-seed.json'));
+    rows.push(...loadJsonRows('data/workbench-seed.json'));
   }
 
   if (rows.length === 0) rows.push(...loadSeed());

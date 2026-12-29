@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { collectDocEntries } from '../enforcement/frontmatter.ts';
 import { pep508Name } from '../enforcement/layer1-direct/parsers/py.ts';
-import { fromFiles, requiredPackages } from './lib/required-packages.ts';
+import { REPO_FILES, fromFiles, requiredPackages } from './lib/required-packages.ts';
 import type { DependencyRecord } from '../enforcement/dependency-check.ts';
 import type { Ecosystem } from '../enforcement/types.ts';
 
@@ -125,10 +125,6 @@ async function fromRegistry(t: Tool): Promise<DependencyRecord | null> {
       return null;
   }
 }
-
-const REPO_FILES: Array<[string, Ecosystem]> = [
-  ['pyproject.toml', 'py'], ['requirements.txt', 'py'], ['package.json', 'js'], ['go.mod', 'go'], ['Cargo.toml', 'rust'],
-];
 
 async function fromRepository(t: Tool): Promise<DependencyRecord | null> {
   const own = ownerRepo(t.repo);
