@@ -62,6 +62,23 @@ test('an address on an excluded endpoint is blocked', () => {
   assert.deepEqual(r.pieces[0]!.blocked, { by: 'endpoint', org: 'excluded-example', host: 'api.excluded.example' });
 });
 
+test("Meta's own site and Mapillary are blocked, and names that only look alike are not", () => {
+  const h = brief('valid-minimal.json');
+  const policy = { orgs: loadExcludedOrgs(), signals: loadProviderSignals() };
+  const check = (url: string) => {
+    h.pieces = [{ source_id: 'x', title: 'X', url, kind: 'tool', role: 'dependency', license: null, org: null }];
+    return reconcile({ handoff: h, catalog: CATALOG, policy }).pieces[0]!;
+  };
+  for (const url of ['https://www.meta.com/experiences/x/', 'https://meta.com/', 'https://www.mapillary.com/app', 'https://graph.mapillary.com/images', 'https://research.meta.ai/blog/x']) {
+    const p = check(url);
+    assert.equal(p.status, 'blocked', url);
+    assert.ok(p.blocked?.by === 'endpoint' && p.blocked.org === 'meta', url);
+  }
+  assert.equal(check('https://openai.com/x').status, 'blocked');
+  assert.equal(check('https://x.com/someone').status, 'blocked');
+  for (const url of ['https://metabase.com/', 'https://notmeta.com/', 'https://netflix.com/', 'https://linux.com/']) assert.equal(check(url).status, 'unmatched_dependency', url);
+});
+
 test('policy-clean needs every advisory and under-review dependency acknowledged', () => {
   const h = brief('valid-mixed-statuses.json');
   h.pieces = h.pieces.filter((p) => ['eligible-tool', 'advisory-tool', 'review-tool'].includes(p.source_id));

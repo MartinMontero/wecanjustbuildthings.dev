@@ -6,7 +6,12 @@
 # matches are reported with file:line for human review, and import signals are
 # weighted highest because they are the hardest to explain away.
 
+# `sites` are each company's own public websites. Only the check of a plan from the
+# Workbench reads them (src/lib/handoff/reconcile.ts): a tool that lives there is theirs.
+# The source scan leaves them alone, because an ordinary link to a page sends nothing.
+
 openai:
+  sites: [openai.com, chatgpt.com]
   endpoints:
     - api.openai.com
     - auth.openai.com
@@ -29,6 +34,7 @@ openai:
     - OPENAI_PROJECT_ID
 
 xai:
+  sites: [x.ai, grok.com, x.com, twitter.com]
   endpoints:
     - api.x.ai
     - auth.x.ai
@@ -50,6 +56,7 @@ xai:
     - GROK_API_KEY
 
 meta:
+  sites: [meta.com, meta.ai, facebook.com, instagram.com, whatsapp.com, threads.net, oculus.com, llama.com, mapillary.com]
   endpoints:
     - graph.facebook.com
     - graph.instagram.com
@@ -65,8 +72,10 @@ meta:
     - facebook.com/tr/?          # the same address, written with a slash
     - api.llama.com              # Meta's hosted Llama service
     - llama.developer.meta.com
+    - graph.mapillary.com        # Mapillary's own developer documentation, read 2026-12-28
+    - tiles.mapillary.com
   imports:
-    js_ts: ["(?:\\bfrom|\\bimport|\\brequire\\(|\\bimport\\()\\s*['\"`](?:(?:facebook-nodejs-business-sdk|react-native-fbsdk-next)(?=['\"`/])|@facebook/|@meta/|@oculus/)"]
+    js_ts: ["(?:\\bfrom|\\bimport|\\brequire\\(|\\bimport\\()\\s*['\"`](?:(?:facebook-nodejs-business-sdk|react-native-fbsdk-next|mapillary-js)(?=['\"`/])|@facebook/|@meta/|@oculus/)"]
     py: ["^\\s*from facebook_business\\b", "^\\s*import facebook_business\\b"]
     php: ["use Facebook\\\\Facebook"]
   config_keys:

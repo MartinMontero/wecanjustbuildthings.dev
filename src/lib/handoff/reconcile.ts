@@ -131,7 +131,7 @@ function policyBlock(piece: HandoffPiece, orgs: ExcludedOrg[], signals: Provider
     }
   }
   for (const s of signals) {
-    for (const ep of s.endpoints ?? []) {
+    for (const ep of [...(s.endpoints ?? []), ...(s.sites ?? [])]) {
       const e = ep.toLowerCase().split('/')[0]!;
       if (e && (host === e || host.endsWith('.' + e))) return { by: 'endpoint', org: s.key, host };
     }

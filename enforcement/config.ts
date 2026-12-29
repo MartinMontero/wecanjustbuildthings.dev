@@ -42,6 +42,7 @@ export function loadProviderSignals(path: string = DEFAULT_SIGNALS_PATH): Provid
   return Object.entries(raw).map(([key, v]) => ({
     key,
     endpoints: arr(v.endpoints),
+    sites: arr(v.sites),
     imports: (v.imports ?? {}) as Partial<Record<string, string[]>>,
     config_keys: arr(v.config_keys),
   }));

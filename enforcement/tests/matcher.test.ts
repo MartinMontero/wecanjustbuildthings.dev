@@ -73,6 +73,11 @@ test('Meta is caught under every GitHub name it publishes from', () => {
   assert.equal(isExcluded(ref('github.com/metabase/x', 'go'), orgs), false);
 });
 
+test('Mapillary is caught as part of Meta', () => {
+  assert.equal(matchGitHubOwner('mapillary', orgs)?.org_key, 'meta');
+  assert.equal(isExcluded(ref('mapillary-js', 'js'), orgs), true);
+});
+
 test('X (formerly Twitter) is caught by its accounts and packages', () => {
   for (const owner of ['twitter', 'twitterdev', 'xdevplatform']) assert.equal(matchGitHubOwner(owner, orgs)?.org_key, 'xai', owner);
   const cases: Array<[string, Ecosystem]> = [

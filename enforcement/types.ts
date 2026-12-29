@@ -40,6 +40,8 @@ export interface ExcludedOrg {
 export interface ProviderSignals {
   key: string;
   endpoints: string[];
+  /** The company's own public websites. Read by the Workbench plan check, not by the source scan. */
+  sites?: string[];
   imports: Partial<Record<string, string[]>>;
   config_keys: string[];
 }
