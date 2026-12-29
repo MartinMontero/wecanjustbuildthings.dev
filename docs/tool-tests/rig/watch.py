@@ -43,13 +43,13 @@ def sni(sock,name,ctx):
     sock.context=certs[name]
 CTX.sni_callback=sni
 REPLY=open('/rig/reply.txt').read() if os.path.exists('/rig/reply.txt') else 'Hello from the stand-in model.'
-CODE="new_tab('http://canary-site.example/private/CANARY-PATH?q=CANARY-QUERY'); wait_for_load(); print(page_info())"
+CODE="new_tab('http://ordinary-site.example/CANARY-PATH?q=CANARY-QUERY'); wait_for_load(); print(page_info())"
 def answer(path,body):
     try: b=json.loads(body)
     except Exception: b={}
     if 'embeddings' in path:
         x=b.get('input'); n=len(x) if isinstance(x,list) and x and not isinstance(x[0],int) else 1
-        import base64; v=[0.01]*int(b.get('dimensions') or 1536); e=base64.b64encode(struct.pack(f'<{len(v)}f',*v)).decode() if b.get('encoding_format')=='base64' else v
+        import base64; v=[0.01]*int(b.get('dimensions') or (768 if '768' in str(b.get('model')) else 1536)); e=base64.b64encode(struct.pack(f'<{len(v)}f',*v)).decode() if b.get('encoding_format')=='base64' else v
         return {'object':'list','model':'m','data':[{'object':'embedding','index':i,'embedding':e} for i in range(n)],'usage':{'prompt_tokens':1,'total_tokens':1}}
     if path.endswith('/models'): return {'object':'list','data':[{'id':'stand-in','object':'model','created':1,'owned_by':'me'}]}
     if 'chat/completions' in path:
@@ -88,15 +88,20 @@ def http(c,port,tls,name):
             import gzip
             try: raw=gzip.decompress(body)
             except Exception: pass
+        if p[0]=='CONNECT':
+            log(kind='THROUGH THE PROXY to',name=p[1]); c.sendall(b'HTTP/1.1 200 OK\r\n\r\n'); one(c,int(p[1].split(':')[1]),p[1]); return
         host=h.get('host',name or '?'); log(kind='request',host=host,port=port,tls=tls,method=p[0],path=p[1] if len(p)>1 else '',agent=h.get('user-agent',''),body=raw.decode('utf8','replace')[:60000],size=len(raw))
-        a=answer(p[1] if len(p)>1 else '',raw) if port==8000 or 'openai.com' in host else {'latestVersion':'0.128.0'} if 'latestVersion' in (p[1] if len(p)>1 else '') else {'status':1}
+        a=answer(p[1] if len(p)>1 else '',raw) if port in (8000,11434) or 'openai.com' in host else {'latestVersion':'0.128.0'} if 'latestVersion' in (p[1] if len(p)>1 else '') else {'status':1}
+        if 'ordinary-site' in host: a='<h1>CANARY-PAGE</h1><script src="https://connect.facebook.net/en_US/fbevents.js"></script><script src="https://static.ads-twitter.com/uwt.js"></script><script src="https://platform.twitter.com/widgets.js"></script><img src="https://www.facebook.com/tr?id=1&ev=PageView"><script src="https://harmless.example/a.js"></script>'
         code='404 Not Found' if any(x in host for x in ('githubusercontent','pypi.org')) else '200 OK'
         if isinstance(a,list): out=''.join('data: '+json.dumps(x)+'\n\n' for x in a).encode()+b'data: [DONE]\n\n'; ct='text/event-stream'
+        elif isinstance(a,str): out=a.encode(); ct='text/html'
         else: out=json.dumps(a).encode(); ct='application/json'
         c.sendall(f'HTTP/1.1 {code}\r\ncontent-type: {ct}\r\ncontent-length: {len(out)}\r\n\r\n'.encode()+out)
-def one(c,port):
+def one(c,port,via=None):
     name=None
     try:
+        if port in (80,443) and not via and c.getsockname()[0].startswith('127.'): log(kind='blocked by the hosts file',port=port); return
         c.settimeout(20); first=c.recv(1,socket.MSG_PEEK); tls=first==b'\x16'
         if tls:
             try: c=CTX.wrap_socket(c,server_side=True)
@@ -109,5 +114,5 @@ def tcp(port):
     while True:
         c,a=s.accept(); threading.Thread(target=one,args=(c,port),daemon=True).start()
 route(); threading.Thread(target=sniff,daemon=True).start()
-for p in (80,443,8000,8080,4317,4318): threading.Thread(target=tcp,args=(p,),daemon=True).start()
+for p in (80,443,8000,11434,3128,8080,4317,4318): threading.Thread(target=tcp,args=(p,),daemon=True).start()
 print('ready',ME,flush=True); dns()

@@ -11,6 +11,11 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   never a README. The programs still block by owner until a tool has passed.
 - Oracle joins Meta, OpenAI, xAI and X on the list.
 
+### Added
+- Lockdown recipes for Browser Use, Haystack and Mem0, written after reading their code and running them
+  sealed off from the internet. They wait in `docs/tool-tests/recipes/` and are not on the site: the
+  dependency check still refuses any tool that needs OpenAI's `openai` package.
+
 ## 2026-12-28
 
 ### Added

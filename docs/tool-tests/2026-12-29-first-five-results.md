@@ -63,6 +63,9 @@ they could be spotted in anything that left.
 - Usage tracking is on by default and goes to PostHog. It includes the model's name and **the names you
   give to the parts of your pipeline**, so a revealing name would be sent. The prompt was not.
 - `HAYSTACK_TELEMETRY_ENABLED=False` stopped it.
+- **Five parts choose an OpenAI model on their own** when you don't name one: `QueryExpander`,
+  `LLMRanker`, `LLMEvaluator`, `FaithfulnessEvaluator` and `ContextRelevanceEvaluator`. We ran three of
+  them with an OpenAI key present, and each one called OpenAI.
 
 ## Promptfoo 0.128.0 (MIT)
 
@@ -79,15 +82,56 @@ they could be spotted in anything that left.
   was switched off.
 - It might be made safe by blocking its servers from outside the tool. That was not tried.
 
+## Reading the code: Browser Use, Mem0 and Haystack
+
+Done later the same day, for these three only.
+
+- **The tools' own code.** We listed every line that opens a connection and read where each one leads.
+- **The packages they need.** We did the same for the lines that open connections, and searched every
+  installed file, compiled ones included, for addresses of the five.
+
+| Where | What can reach one of the five | How it is closed |
+|---|---|---|
+| OpenAI's `openai` library, in all three | `api.openai.com` when no address is given. Regional addresses and sign-in addresses, only if a program asks for them | `OPENAI_BASE_URL`, the address in the program, and the hosts file for the main ones |
+| Mem0 | Its `openai` setting falls back to OpenAI. Its `xai` setting calls `api.x.ai`. Its `oracledb` setting uses an Oracle database | Use `lmstudio`, which falls back to your own computer. Don't pick the other two |
+| Haystack | The five parts named above, and every part with OpenAI in its name | `OPENAI_BASE_URL` covers them all |
+| Browser Use | `ChatOpenAI` with no address. A model named as text, such as `openai:...` | `OPENAI_BASE_URL` covers both |
+| `pydantic_ai`, inside Browser Use | Can use OpenAI, ChatGPT, xAI and Meta models if a program picks one | Not picked. The hosts file blocks the main addresses |
+| `tiktoken`, inside Browser Use | Fetches files from OpenAI's storage at `openaipublic.blob.core.windows.net`. Only for OpenAI voice and search models | Not used by the agent. The hosts file blocks it |
+
+Other doors that do not lead to the five by themselves: PostHog (tracking, in all three), PyPI update
+checks, GitHub (Mem0's notices), `mermaid.ink` (Haystack's drawings), Google and Amazon sign-in code, and
+parts that open whatever address they are given.
+
+## The lockdown recipes
+
+There is one for each of the three, in [recipes/](recipes/). We copied the files out of the finished
+pages and ran them in the sealed rig, with OpenAI and other keys present, with a proxy and without.
+
+| Tool | Following the recipe | Without it |
+|---|---|---|
+| Mem0 | Only the model | With only the chat model switched, the memory went to OpenAI. The hosts file alone stopped that, until there was a proxy |
+| Haystack | Only the model | Parts with no model or address given called OpenAI, and a proxy got around the hosts file |
+| Browser Use | The model, the page, and a harmless address on the page | The page's trackers reached four Meta and X addresses, and the usage report was sent |
+
+We also gave Browser Use a page on `www.facebook.com`, and it refused to open it. Old settings in a `.env`
+file did not undo the lockdown.
+
+**The recipes are not on the site yet.** The program that guards the Catalog refuses any tool that needs
+the `openai` package, and a recipe can only be published for a tool in the Catalog.
+
 ## What was not covered
 
-- **The code was not read in full.** Every installed Python, JavaScript and JSON file was searched for
-  addresses belonging to the five, and the usage-tracking code was read. Not every connection in every
-  dependency was followed. The policy asks for that, so these results are not a full pass for anyone.
+- **Aider's and Promptfoo's code was not read.** Their files were searched for addresses belonging to the
+  five, and the usage-tracking code was read. That is less than the policy asks for.
+- **For the other three, we read the lines that open connections, not every line.** An address put
+  together from pieces while a program runs could be missed. The sealed runs are the check on that.
+- Mem0's connectors to more than 20 outside databases need extra packages. Those were not installed, read
+  or run. The same goes for Haystack's add-ons.
 - Addresses for OpenAI, xAI and Meta models are present in most of these tools, as choices you can pick.
   None was contacted unless the tool was set to use OpenAI.
 - Each run was one short, ordinary use. Browser Use drove a separate Chrome-type browser, not one that it
-  started itself. Haystack was tried with one component out of many.
+  started itself, except in the recipe runs. Haystack was tried with six components out of many.
 - Not tried: Windows or Mac, long sessions, add-ons, web interfaces, paid accounts, or replies from the
   real servers, which could change what a tool does next.
 - A new version can behave differently. These results speak only for the versions named.
