@@ -100,9 +100,10 @@ function Proof-AdminConsole {
 function Proof-Handoff {
   Require-Path 'spec/handoff/schema/aiw.handoff-1.0.schema.json'
   $t = Invoke-Cli 'node' @('--import', 'tsx', '--test',
-    'src/lib/handoff/schema.test.ts', 'src/lib/handoff/reconcile.test.ts', 'src/lib/handoff/carry.test.ts')
+    'src/lib/handoff/schema.test.ts', 'src/lib/handoff/reconcile.test.ts', 'src/lib/handoff/carry.test.ts',
+    'src/lib/handoff/link.test.ts')
   if ($t.Code -ne 0 -or $t.Out -notmatch 'fail 0') { throw "handoff tests: exit $($t.Code)" }
-  return "3 handoff test files report fail 0; spec/handoff/schema/aiw.handoff-1.0.schema.json exists"
+  return "4 handoff test files report fail 0; spec/handoff/schema/aiw.handoff-1.0.schema.json exists"
 }
 
 function Proof-MenuHome {

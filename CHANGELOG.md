@@ -5,6 +5,11 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 
 ## 2026-12-28
 
+### Added
+- **Build** can open a plan from a Workbench link, with no file to save or find. The plan is not sent to
+  a server, is checked exactly like a file, and nothing carries over until you say so. The Workbench
+  button that makes these links comes next.
+
 ### Changed
 - **Learn** opens on a path of five steps, with one next step on every page. The side menu follows
   the same order, and everything else sits under Reference. No address changed.

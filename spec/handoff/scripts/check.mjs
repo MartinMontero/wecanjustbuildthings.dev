@@ -2,8 +2,11 @@
 // 1. The schema parses and its checksum matches schema/SHA256SUMS.
 // 2. Every fixture in fixtures/index.json is accepted or rejected as the index says,
 //    by the schema plus the consumer limits that sit outside it (size, depth, reserved keys).
+// 3. Every link in fixtures/links.json opens to the plan it names, or is refused for the reason it gives (D11).
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { inflateRawSync } from "node:zlib";
+import { isDeepStrictEqual } from "node:util";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validate, consumerLimits } from "./validator.mjs";
@@ -32,5 +35,31 @@ for (const f of fixtures) {
   if (ok !== f.valid) problems.push(`fixtures/${f.file}: expected ${f.valid ? "valid" : "invalid"}, got ${ok ? "valid" : "invalid: " + errs.join("; ")}`);
   else passed++;
 }
+// A plan in a link. Returns its text, or the reason it is refused.
+function openLink(data) {
+  if (data.length > 16000) return { reason: "too_big" };
+  if (!data.startsWith("1.")) return { reason: /^\d+\./.test(data) ? "version" : "unreadable" };
+  const packed = data.slice(2);
+  if (!/^[A-Za-z0-9_-]+$/.test(packed) || packed.length % 4 === 1) return { reason: "unreadable" };
+  const bytes = Buffer.from(packed, "base64url");
+  const inflate = b => inflateRawSync(b, { maxOutputLength: 262144 });
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(inflate(bytes));
+    // It must stop opening without its last byte. If it still opens, something follows the end.
+    try { inflate(bytes.subarray(0, -1)); } catch { return { text }; }
+    return { reason: "unreadable" };
+  } catch (e) { return { reason: e.code === "ERR_BUFFER_TOO_LARGE" ? "too_big" : "unreadable" }; }
+}
+const { links } = JSON.parse(readFileSync(join(root, "fixtures/links.json"), "utf8"));
+let opened = 0;
+for (const l of links) {
+  const got = openLink(l.data);
+  let plan;
+  try { plan = JSON.parse(got.text); } catch { /* not a plan: reported below */ }
+  const right = l.ok ? plan !== undefined && isDeepStrictEqual(plan, JSON.parse(readFileSync(join(root, "fixtures", l.same_as), "utf8"))) : got.reason === l.reason;
+  if (l.ok && plan && (plan.source_brief_markdown !== undefined || plan.pieces.some(p => p.notes !== undefined))) problems.push(`fixtures/links.json, ${l.name}: holds notes or the written plan, which may travel only in a file`);
+  if (right) opened++;
+  else problems.push(`fixtures/links.json, ${l.name}: expected ${l.ok ? "the plan in " + l.same_as : l.reason}, got ${got.reason ?? "a different plan"}`);
+}
 if (problems.length) { console.error(problems.join("\n")); process.exit(1); }
-console.log(`OK: schema checksum matches; ${passed} of ${fixtures.length} fixtures behave as index.json says.`);
+console.log(`OK: schema checksum matches; ${passed} of ${fixtures.length} fixtures behave as index.json says; ${opened} of ${links.length} links behave as links.json says.`);

@@ -111,3 +111,19 @@ Decided 2026-12-27.
 The project name, goal, reason and definition of success may fill in WeCan's first step. They appear in full, in boxes the builder can edit, with a line saying these words become instructions for their AI. They reach a generated file only after the builder moves on from that step. Characters that hide or reorder text are removed first, so what the builder reads is all there is.
 
 Nothing else from a brief is ever placed in a generated file: not notes, piece titles, the written plan, open questions or custom rules. This is the one exception to the last line of D7, and it exists because the builder has read the words and made them their own.
+
+## D11. A plan may travel in a link
+
+Decided 2026-12-28.
+
+A producer may hand a brief over in the address of the consumer's page, after `#plan=`. Browsers do not send that part of an address to a server. What follows is `1.` and then the brief's JSON as UTF-8, compressed with `deflate-raw`, in base64url without padding. Nothing may follow the end of the compressed data, and a consumer refuses a link where something does. Some engines ignore such bytes, so a consumer checks for them itself. The `1` is the version of the link form. The brief itself is still `aiw.handoff/1.x`.
+
+- What follows `#plan=` is at most 16,000 characters. Unpacked, it is at most the 262,144 bytes of D7. A consumer counts while it unpacks and stops at the limit, because a short link can hold a very large file.
+- A producer never puts notes or `source_brief_markdown` in a link. Those travel only in a file.
+- The link stays in the browser's own history, and may be copied to other devices by the browser. No page can remove it. A producer says so before the builder presses the button, and offers a file beside it.
+- A consumer takes the brief out of the address before it does anything else, and then treats it exactly like a file from a stranger: D7, D8 and D10 all apply. It says that the plan came in a link.
+- The file stays. It is the choice when a plan is too big, has notes, or the browser cannot make or read a link.
+
+Why: a builder should not have to save a file, find the other site and find the file again. A server or a shared login would break the promise that plans are not uploaded.
+
+`fixtures/links.json` holds good and bad links that every consumer must accept or refuse.

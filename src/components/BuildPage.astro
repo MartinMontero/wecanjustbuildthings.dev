@@ -17,7 +17,22 @@ const T = {
   ar: { leave: 'ما ستخرج به', noJs: 'يعمل Build Studio في متصفحك ويحتاج إلى JavaScript. ما زال بإمكانك', guides: 'قراءة الأدلة' },
 }[lang];
 ---
-<div class="build-page not-content">
+<div class="build-page not-content" data-plan-import={planImport ? '' : undefined}>
+  {/* A plan from the Workbench arrives after # in the address (contract D11).
+      Take it out at once, before the visitor counter or the Studio runs, and keep it
+      only for the Studio. One character over the limit is kept, so the Studio
+      can say the link is too big. The limit is LINK_LIMITS.maxChars in link.ts. */}
+  <script is:inline>
+    if (location.hash.startsWith('#plan=')) {
+      const page = document.currentScript.parentElement;
+      if ('planImport' in page.dataset) {
+        window.__wcbPlanLink = location.hash.slice(6, 6 + 16001);
+        page.dataset.resuming = '';
+        setTimeout(() => delete page.dataset.resuming, 4000);
+      }
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
+  </script>
   {/* The page is built with the first choice showing. A returning builder has a
       saved project, so keep it out of sight until the Studio opens at their step.
       It always comes back after 4 seconds, in case the Studio never starts. */}

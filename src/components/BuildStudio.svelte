@@ -61,6 +61,9 @@
   // Where the builder is: the first choice, checking a plan, or the three steps.
   let view = $state<'begin' | 'plan' | 'steps'>(planImport ? 'begin' : 'steps');
   let plan = $state<BuildSession['plan']>(null);
+  // A plan that arrived in a link: everything after #plan=. A new object each time,
+  // so opening the same link twice reads it twice.
+  let linked = $state<{ data: string } | null>(null);
   // A question that must be answered before saved work is cleared.
   let ask = $state<{ kind: 'over' } | { kind: 'replace'; plan: CarriedPlan } | null>(null);
   let projectName = $state('');
@@ -180,6 +183,16 @@
     seededTool = name;
   }
   function openFromHash() {
+    // The first link is taken out of the address by BuildPage.astro, before the
+    // Studio starts. A later one, in the same tab, arrives here.
+    const w = window as Window & { __wcbPlanLink?: string };
+    let data = w.__wcbPlanLink;
+    delete w.__wcbPlanLink;
+    if (location.hash.startsWith('#plan=')) {
+      data = location.hash.slice(6);
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    if (planImport && data !== undefined) { linked = { data }; view = 'plan'; ask = null; }
     if (planImport && location.hash === '#handoff-head') {
       view = 'plan';
       history.replaceState(null, '', location.pathname + location.search);
@@ -888,10 +901,10 @@ manuals with the knowledge-to-skills-pipeline).
       <button type="button" class="choice" id="start-fresh" onclick={() => show('steps', started ? step : 1)}>
         <strong>{started ? t.keepHead : t.freshHead}</strong><span>{started ? projectName || problem || t.freshBody : t.freshBody}</span>
       </button>
-      <button type="button" class="choice" id="handoff-head" onclick={() => show('plan')}><strong>{t.bringHead}</strong><span>{t.bringBody}</span></button>
+      <button type="button" class="choice" id="handoff-head" onclick={() => { linked = null; show('plan'); }}><strong>{t.bringHead}</strong><span>{t.bringBody}</span></button>
     </div>
   {:else if view === 'plan'}
-    <HandoffImport {lang} oncarry={takePlan} onedit={() => (ask = null)} onback={() => show(started ? 'steps' : 'begin')} />
+    <HandoffImport {lang} {linked} oncarry={takePlan} onedit={() => (ask = null)} onback={() => show(started ? 'steps' : 'begin')} />
     {#if ask?.kind === 'replace'}{@render question(t.replaceHead, t.replaceBody, t.replaceYes)}{/if}
   {:else if step === 1}
     <h2 tabindex="-1">{t.h1}</h2>

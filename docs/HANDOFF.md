@@ -24,6 +24,16 @@ PUBLIC_HANDOFF_IMPORT=on
 
 Any other value, or no value, opens Build Studio at step 1. To roll back, unset the flag and rebuild. There is no data to migrate.
 
+## A plan in a link
+
+The plan can also arrive in the address of the Build page, after `#plan=` (rule D11 in the contract's decision log). Browsers do not send that part of an address to a server.
+
+- A small script at the top of the Build page takes the plan out of the address, before the visitor counter or Build Studio runs.
+- `src/lib/handoff/link.ts` unpacks it. It refuses more than 16,000 characters, and stops as soon as the unpacked text passes 256 KB.
+- From there it is treated exactly like a file: the same parser, limits, policy check and question before saved work is replaced. The screen says the plan came in a link.
+- The browser keeps the link in its own history, and may copy it to the builder's other devices. WeCan cannot remove it. The Workbench says so before the builder presses the button, and offers a file instead.
+- With `PUBLIC_HANDOFF_IMPORT` off, the address is still cleaned and the plan is ignored.
+
 ## What happens to the file
 
 - The browser reads it. Nothing in it is sent to the Worker or anywhere else. The screen's only requests are the two static files Build Studio already loads, `/catalog.json` and `/policy.json`.
@@ -66,10 +76,11 @@ These are enforced in `src/lib/handoff/reconcile.ts` and tested in `src/lib/hand
 
 - `src/lib/handoff/schema.ts`: types and the parser.
 - `src/lib/handoff/reconcile.ts`: the reconciler.
+- `src/lib/handoff/link.ts`: takes a plan out of a link.
 - `src/lib/handoff/carry.ts`: what a checked plan may bring into Build Studio.
 - `src/components/HandoffImport.svelte`: the screen, with its text in `src/components/studio/import-strings.ts`. `src/components/BuildPage.astro` reads the flag.
 - `spec/handoff/`: the contract. Change it here, run `node spec/handoff/scripts/check.mjs`, then copy `schema/`, `fixtures/` and `scripts/validator.mjs` with `validator.d.mts` into the Workbench's `spec/handoff/`.
-- `npm run handoff:test` runs the three handoff test files. `npm run test`, and so `npm run verify:all`, already includes them.
+- `npm run handoff:test` runs the four handoff test files. `npm run test`, and so `npm run verify:all`, already includes them.
 
 ## Compatibility
 
