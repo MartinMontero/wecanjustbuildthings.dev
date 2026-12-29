@@ -23,7 +23,7 @@ export interface ImportStrings {
   gatesHead: string; gatesIntro: string; noGates: string; refsHead: string; refsIntro: string;
   status: Record<ReconcileStatus, string>; why: Record<ReconcileStatus, string>;
   inCatalog: (name: string, v: string) => string; byName: string; ambiguous: string; blockedCatalog: (detail: string | null) => string;
-  blockedOwner: (owner: string) => string; blockedEndpoint: (host: string) => string; breaks: (rules: string) => string;
+  blockedOwner: (owner: string) => string; blockedNeeds: (pkg: string) => string; blockedEndpoint: (host: string) => string; breaks: (rules: string) => string;
   ack: (title: string) => string; yourNote: string; also: (s: string) => string;
   roles: Record<Handoff['pieces'][number]['role'], string>;
   reasonHead: string; reasonIntro: string; noReasonGaps: string; unanswered: Record<ReasoningField, string>; openQ: string;
@@ -86,6 +86,7 @@ export const IMPORT_STR: Record<Lang, ImportStrings> = {
     ambiguous: 'More than one catalog entry has this name, so WeCan did not guess which one you meant.',
     blockedCatalog: (d) => `The catalog lists it as blocked${d ? `: ${d}` : '.'}`,
     blockedOwner: (o) => `Its source belongs to “${o}”, an organization the exclusion policy names.`,
+    blockedNeeds: (p) => `It cannot work without “${p}”, a package the exclusion policy names.`,
     blockedEndpoint: (h) => `Its address, ${h}, is a service the exclusion policy names.`,
     breaks: (r) => `Breaks: ${r}.`,
     ack: (t) => `I have read the warning on ${t} and still want to use it`,
@@ -161,6 +162,7 @@ export const IMPORT_STR: Record<Lang, ImportStrings> = {
     ambiguous: 'Más de una entrada del catálogo tiene este nombre, así que WeCan no adivinó cuál querías.',
     blockedCatalog: (d) => `El catálogo la marca como bloqueada${d ? `: ${d}` : '.'}`,
     blockedOwner: (o) => `Su código pertenece a “${o}”, una organización que nombra la política de exclusión.`,
+    blockedNeeds: (p) => `No funciona sin “${p}”, un paquete que nombra la política de exclusión.`,
     blockedEndpoint: (h) => `Su dirección, ${h}, es un servicio que nombra la política de exclusión.`,
     breaks: (r) => `Rompe: ${r}.`,
     ack: (t) => `He leído la advertencia sobre ${t} y aun así quiero usarla`,
@@ -236,6 +238,7 @@ export const IMPORT_STR: Record<Lang, ImportStrings> = {
     ambiguous: 'يحمل أكثر من مدخل في الكتالوج هذا الاسم، لذلك لم يخمّن WeCan أيّها تقصد.',
     blockedCatalog: (d) => `يدرجها الكتالوج كمحظورة${d ? `: ${d}` : '.'}`,
     blockedOwner: (o) => `مصدرها تابع لـ «${o}»، وهي منظمة تسمّيها سياسة الاستبعاد.`,
+    blockedNeeds: (p) => `لا تعمل من دون «${p}»، وهي حزمة تسمّيها سياسة الاستبعاد.`,
     blockedEndpoint: (h) => `عنوانها ${h} خدمة تسمّيها سياسة الاستبعاد.`,
     breaks: (r) => `تخالف: ${r}.`,
     ack: (t) => `قرأت التحذير بشأن ${t} وما زلت أريد استخدامها`,

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { loadExcludedOrgs } from '../enforcement/config.ts';
 import { matchDependency, matchGitHubOwner } from '../enforcement/matcher.ts';
 import type { Ecosystem } from '../enforcement/types.ts';
@@ -25,5 +25,15 @@ test('none is excluded or was taken out on purpose', () => {
     assert.equal(isRemoved(s), false, s.name);
     assert.equal(matchGitHubOwner(new URL(s.source_url).pathname.split('/')[1]!, orgs), null, s.name);
     assert.equal(matchDependency({ name: s.name, ecosystem: s.ecosystem, source_file: 'seed' }, orgs).length, 0, s.name);
+  }
+});
+
+test('their pages have no spaces at the end of a line', () => {
+  const dir = 'src/content/docs/catalog';
+  const pages = readdirSync(dir).filter((f) => f.endsWith('.mdx')).map((f) => ({ f, text: readFileSync(`${dir}/${f}`, 'utf8') }));
+  for (const s of seed()) {
+    const own = pages.filter((p) => p.text.includes(`<dd><a href="${s.source_url}">`));
+    assert.equal(own.length, 1, s.name);
+    assert.doesNotMatch(own[0]!.text, /[ \t]$/m, own[0]!.f);
   }
 });

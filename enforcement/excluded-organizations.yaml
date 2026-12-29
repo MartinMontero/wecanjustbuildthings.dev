@@ -23,6 +23,10 @@ meta:
   # `facebookgo` is the old name of `facebookarchive`; Go projects still use it (checked 2026-12-28).
   npm_scopes: ["@facebook", "@meta", "@oculus"]   # NB: @react-native* are community-published; Layer 3 disambiguates by import path
   npm_packages: [facebook-nodejs-business-sdk, react-native-fbsdk-next, mapillary-js]
+  # Tools other people make that need one of the packages above. The tool is not in the Catalog, so an
+  # old Workbench plan would only say "not in the Catalog"; this lets Build give the real reason.
+  dependent_repos:
+    bilawalsidhu/gods-eye-view: mapillary-js   # its package.json at ee54a9f, read 2026-12-29
   pypi_maintainers: [facebook, meta, facebookresearch]
   pypi_packages: [facebook-business, facebook-sdk]
   crates_publishers: [facebook, meta]

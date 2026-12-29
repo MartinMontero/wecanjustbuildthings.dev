@@ -34,6 +34,7 @@ export function loadExcludedOrgs(path: string = DEFAULT_ORGS_PATH): ExcludedOrg[
     pub_publishers: arr(v.pub_publishers),
     pub_packages: arr(v.pub_packages),
     go_module_prefixes: arr(v.go_module_prefixes),
+    dependent_repos: Object.entries((v.dependent_repos ?? {}) as Record<string, unknown>).map(([repo, needs]) => ({ repo, needs: String(needs) })),
   }));
 }
 

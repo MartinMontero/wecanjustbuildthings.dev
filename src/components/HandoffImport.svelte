@@ -190,6 +190,7 @@
             <span class="row__why">{t.why[p.status]}</span>
             {#if p.blocked?.by === 'catalog'}<span class="row__why">{t.blockedCatalog(p.blocked.detail)}</span>{/if}
             {#if p.blocked?.by === 'owner'}<span class="row__why">{t.blockedOwner(p.blocked.owner)}</span>{/if}
+            {#if p.blocked?.by === 'needs'}<span class="row__why">{t.blockedNeeds(p.blocked.needs)}</span>{/if}
             {#if p.blocked?.by === 'endpoint'}<span class="row__why">{t.blockedEndpoint(p.blocked.host)}</span>{/if}
             {#if p.rules.length}<span class="row__why">{t.breaks(p.rules.map((r) => t.rules[r]).join(', '))}</span>{/if}
             {#if p.match}

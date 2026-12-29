@@ -1158,6 +1158,16 @@ const TESTS = [
         await page.goBack({ waitUntil: 'load' });
         assert.equal(new URL(page.url()).pathname, '/learn/');
       });
+      // An old plan can hold a tool that needs a blocked company's package. The screen says which one.
+      await withPage(browser, {}, async (page) => {
+        const old = structuredClone(plan);
+        old.pieces = [{ source_id: 'gods-eye-view', title: "God's Eye View", url: 'https://github.com/bilawalsidhu/gods-eye-view', kind: 'tool', role: 'dependency', license: null, org: null }];
+        await page.goto(`${BASE}/build/${planLink(old)}`, { waitUntil: 'load' });
+        const row = page.locator('.handoff .row', { hasText: "God's Eye View" });
+        await row.waitFor({ timeout: 20000 });
+        assert.equal(await row.getAttribute('data-outcome'), 'blocked');
+        assert.match(await row.innerText(), /cannot work without “mapillary-js”/);
+      });
     },
   },
   {

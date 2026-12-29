@@ -13,7 +13,8 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   the Agency 26 reference app, and two collections of skills for coding agents. They are for the
   Workbench's starting points, and a new check makes sure every tool those suggest can carry over.
 - The blocklist names Mapillary, which Meta runs. **Build** also blocks any piece of a Workbench plan
-  that lives on Meta's, OpenAI's, xAI's or X's own website.
+  that lives on Meta's, OpenAI's, xAI's or X's own website, and God's Eye View, which cannot work
+  without Mapillary's package. It gives that reason instead of "not in the Catalog".
 
 ### Changed
 - **Learn** opens on a path of five steps, with one next step on every page. The side menu follows

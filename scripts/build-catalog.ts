@@ -562,9 +562,9 @@ ${originAdvisory ? `<span class="wcb-badge wcb-badge--advisory">${originAdvisory
   <dt>Ecosystem</dt><dd>${row.ecosystem}</dd>
   <dt>Category</dt><dd>${row.category}</dd>
   <dt>License</dt><dd>${spdx ?? 'unknown'}${spdxValid ? '' : ' (unverified SPDX)'}</dd>
-  <dt>Latest version</dt><dd>${reg.version ?? 'unknown'}</dd>
-  ${repoUrl ? `<dt>Source</dt><dd><a href="${repoUrl}">${displayUrl(repoUrl)}</a></dd>` : ''}
-  ${registryUrl ? `<dt>Registry</dt><dd><a href="${registryUrl}">${displayUrl(registryUrl)}</a></dd>` : ''}
+  <dt>Latest version</dt><dd>${reg.version ?? 'unknown'}</dd>${repoUrl ? `
+  <dt>Source</dt><dd><a href="${repoUrl}">${displayUrl(repoUrl)}</a></dd>` : ''}${registryUrl ? `
+  <dt>Registry</dt><dd><a href="${registryUrl}">${displayUrl(registryUrl)}</a></dd>` : ''}
 </dl>
 
 ${

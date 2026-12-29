@@ -117,3 +117,12 @@ test('matching is case-insensitive (registries treat names case-insensitively)',
   // crates canonicalizes - and _ AND case:
   assert.equal(isExcluded(ref('Async_OpenAI', 'rust'), orgs), true);
 });
+
+test('every tool listed for needing a blocked package names a package the policy blocks', () => {
+  const listed = orgs.flatMap((o) => (o.dependent_repos ?? []).map((d) => ({ org: o.key, ...d })));
+  assert.ok(listed.some((d) => d.repo === 'bilawalsidhu/gods-eye-view'));
+  for (const d of listed) {
+    assert.match(d.repo, /^[^/\s]+\/[^/\s]+$/, d.repo);
+    assert.ok(orgs.find((o) => o.key === d.org)!.npm_packages.includes(d.needs), `${d.repo}: ${d.needs}`);
+  }
+});
