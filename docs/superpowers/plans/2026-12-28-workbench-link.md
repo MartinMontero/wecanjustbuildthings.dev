@@ -37,8 +37,9 @@ The three steps, in the same words on both sites:
 ## Found while building, 2026-12-28
 
 The two libraries hardly overlap. All six of the Workbench's ready-made starting points were
-checked with every piece they suggest: 44 pieces to build on, and none carries over at once. One would
-carry after the builder ticks its box; the other 43 are not in WeCan's Catalog. Across the Workbench's
+checked with every piece they suggest. They make 44 suggestions of something to build on, which are 34
+different pieces, because some appear in more than one. None carries over at once. One would carry after
+the builder ticks its box; the other 33 are not in WeCan's Catalog. Across the Workbench's
 whole library (2,063 items), 1,551 would count as something to build on: 5 carry at once,
 25 need a tick, 8 are blocked and 1,513 are unknown to WeCan. The link works, but most plans will
 arrive with only their words. Closing that gap is its own piece of work, and Martin decides when.
