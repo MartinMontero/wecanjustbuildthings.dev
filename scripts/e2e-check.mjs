@@ -1091,6 +1091,33 @@ const TESTS = [
     },
   },
   {
+    name: 'A first link that fails late leaves no error beside the second plan',
+    planImport: true,
+    async run(browser) {
+      const plan = JSON.parse(readFileSync(SAMPLE_PLAN, 'utf8'));
+      await withPage(browser, {}, async (page) => {
+        // The first link is still being unpacked when the second arrives, and fails after it.
+        await page.addInitScript(() => {
+          const Real = window.DecompressionStream;
+          window.DecompressionStream = class {
+            constructor(format) {
+              if (window.secondLink) return new Real(format);
+              return { writable: new WritableStream(), readable: new ReadableStream({ start(c) { window.failFirst = () => c.error(new TypeError('late')); } }) };
+            }
+          };
+        });
+        await page.goto(`${BASE}/build/${planLink(plan)}`, { waitUntil: 'load' });
+        await page.waitForFunction(() => window.failFirst);
+        plan.project.name = 'Second plan';
+        await page.evaluate((h) => { window.secondLink = true; location.hash = h; }, planLink(plan));
+        await page.locator('.handoff').getByText('“Second plan”').waitFor({ timeout: 20000 });
+        await page.evaluate(async () => { window.failFirst(); await new Promise((r) => setTimeout(r, 300)); });
+        assert.equal(await page.getByText('The plan in this link could not be read').count(), 0);
+        assert.ok(await page.locator('.handoff .btn--primary').isVisible());
+      });
+    },
+  },
+  {
     name: 'A plan link asks before replacing saved work, and a second link, reload and Back behave',
     planImport: true,
     async run(browser) {

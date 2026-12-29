@@ -74,29 +74,25 @@
     const file = (e.currentTarget as HTMLInputElement).files?.[0];
     if (!file) return;
     if (file.size > HANDOFF_LIMITS.maxBytes) { tooBig = true; return; }
-    await open(() => file.text());
+    await open(async () => ({ ok: true, text: await file.text() }));
   }
 
   async function onLink(data: string) {
     clear();
     fromLink = true;
-    await open(async () => {
-      const r = await readPlanLink(data);
-      if (r.ok) return r.text;
-      linkProblem = r.problem;
-      return null;
-    });
+    await open(() => readPlanLink(data));
   }
   $effect(() => { const l = linked; if (l) untrack(() => { void onLink(l.data); }); });
 
   /** Reads a plan and checks it. The text is untrusted, whichever way it came. */
-  async function open(read: () => Promise<string | null>) {
+  async function open(read: () => ReturnType<typeof readPlanLink>) {
     const mine = turn;
     busy = true;
     try {
-      const text = await read();
-      if (mine !== turn || text === null) return;
-      const parsed = parseHandoff(text);
+      const got = await read();
+      if (mine !== turn) return; // a newer plan, or none, is on screen now
+      if (!got.ok) { linkProblem = got.problem; return; }
+      const parsed = parseHandoff(got.text);
       if (!parsed.ok) { errors = parsed.errors; return; }
       await loadSources();
       if (mine !== turn) return;
