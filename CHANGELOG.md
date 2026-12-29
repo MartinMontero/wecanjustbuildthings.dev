@@ -69,6 +69,11 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
   pass messages to OpenAI.
 - Both lockdown recipes now stop a web proxy from going around the address block, and check the
   tool itself, not only the terminal.
+- The Ollama recipe turns the cloud off on Linux when you start Ollama yourself, not only when it
+  runs as a system service. Before, those steps left it on.
+- Both lockdown recipes are marked security-sensitive, so a change to them asks for two reviews.
+- The proxy commands in both lockdown recipes keep a list you already have, instead of replacing it,
+  and on macOS and Linux they set both spellings of the setting, because programs read different ones.
 - Go modules are blocked for every GitHub account on the blocklist, not a separate shorter list.
 - React, React Native and Metro keep their "made by Meta" label when the Catalog is rebuilt, even
   though their code moved to another GitHub account.

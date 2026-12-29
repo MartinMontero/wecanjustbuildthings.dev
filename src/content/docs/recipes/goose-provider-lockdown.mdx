@@ -2,6 +2,7 @@
 title: Goose, locked to providers we allow
 description: Set Goose to a permitted AI company, then block Meta, OpenAI and xAI on your own computer so nothing can reach them by mistake.
 entry_type: recipe
+security_sensitive: true
 recipe_type: configuration
 target_entry: Goose
 target_entry_slug: goose
@@ -98,29 +99,35 @@ called a proxy. The proxy looks up addresses itself, so it never sees your hosts
 setting tells Goose not to use a proxy for the three companies, so the block applies to them.
 If you have no proxy, it changes nothing, so set it either way.
 
-If `NO_PROXY` or `no_proxy` already has a value, keep that value and add these names to the
-end, after a comma.
+The setting has two spellings, `NO_PROXY` and `no_proxy`, and programs differ on which one they
+read first. On macOS and Linux the commands set both. If you already have a list, the commands
+keep it and add these names to the end.
 
 <Tabs>
   <TabItem label="macOS / Linux">
-    Add this line to `~/.zshrc` or `~/.bashrc`, then open a new terminal:
+    Add these lines to the end of `~/.zshrc` or `~/.bashrc`, then open a new terminal:
 
     ```sh wrap
-    export NO_PROXY="openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    keep="${NO_PROXY:-$no_proxy}"
+    export NO_PROXY="${keep:+$keep,}openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    export no_proxy="$NO_PROXY"
     ```
 
     If you use Goose's desktop app on a Mac, also run this, then quit Goose and open it
     again. Your Mac forgets it when it restarts, so run it again after each restart.
 
     ```sh wrap
-    launchctl setenv NO_PROXY "openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    keep="$(launchctl getenv NO_PROXY)"
+    keep="${keep:-$(launchctl getenv no_proxy)}"
+    launchctl setenv NO_PROXY "${keep:+$keep,}openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    launchctl setenv no_proxy "${keep:+$keep,}openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
     ```
   </TabItem>
   <TabItem label="Windows">
     Run this in PowerShell, then open a new window and restart Goose:
 
     ```powershell wrap
-    setx NO_PROXY "openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+    setx NO_PROXY ((@($env:NO_PROXY, "openai.com,chatgpt.com,x.ai,meta.ai,meta.com") | Where-Object { $_ }) -join ",")
     ```
   </TabItem>
 </Tabs>
