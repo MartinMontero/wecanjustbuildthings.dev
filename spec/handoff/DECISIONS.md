@@ -116,7 +116,7 @@ Nothing else from a brief is ever placed in a generated file: not notes, piece t
 
 Decided 2026-12-28.
 
-A producer may hand a brief over in the address of the consumer's page, after `#plan=`. Browsers do not send that part of an address to a server. What follows is `1.` and then the brief's JSON as UTF-8, compressed with `deflate-raw`, in base64url without padding. The `1` is the version of the link form. The brief itself is still `aiw.handoff/1.x`.
+A producer may hand a brief over in the address of the consumer's page, after `#plan=`. Browsers do not send that part of an address to a server. What follows is `1.` and then the brief's JSON as UTF-8, compressed with `deflate-raw`, in base64url without padding. Nothing may follow the end of the compressed data, and a consumer refuses a link where something does. Some engines ignore such bytes, so a consumer checks for them itself. The `1` is the version of the link form. The brief itself is still `aiw.handoff/1.x`.
 
 - What follows `#plan=` is at most 16,000 characters. Unpacked, it is at most the 262,144 bytes of D7. A consumer counts while it unpacks and stops at the limit, because a short link can hold a very large file.
 - A producer never puts notes or `source_brief_markdown` in a link. Those travel only in a file.

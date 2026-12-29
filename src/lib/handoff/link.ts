@@ -31,6 +31,8 @@ export async function unpack(stream: ReadableStream<Uint8Array>, maxBytes: numbe
   return all;
 }
 
+const inflate = (bytes: Uint8Array<ArrayBuffer>) => unpack(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')), LINK_LIMITS.maxBytes);
+
 /** `data` is everything after `#plan=` in the address. */
 export async function readPlanLink(data: string): Promise<{ ok: true; text: string } | { ok: false; problem: LinkProblem }> {
   const no = (problem: LinkProblem) => ({ ok: false, problem }) as const;
@@ -39,12 +41,13 @@ export async function readPlanLink(data: string): Promise<{ ok: true; text: stri
   const packed = data.slice(2);
   if (!/^[A-Za-z0-9_-]+$/.test(packed)) return no('unreadable');
 
-  let inflate: DecompressionStream;
-  try { inflate = new DecompressionStream('deflate-raw'); } catch { return no('unsupported'); }
+  try { new DecompressionStream('deflate-raw'); } catch { return no('unsupported'); }
   try {
     const bytes = Uint8Array.from(atob(packed.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
-    const out = await unpack(new Blob([bytes]).stream().pipeThrough(inflate), LINK_LIMITS.maxBytes);
+    const out = await inflate(bytes);
     if (!out) return no('too_big');
+    // Some engines ignore bytes after the end. If it still opens without its last byte, it had extra.
+    if (await inflate(bytes.subarray(0, -1)).then(() => true, () => false)) return no('unreadable');
     return { ok: true, text: new TextDecoder('utf-8', { fatal: true }).decode(out) };
   } catch {
     return no('unreadable');

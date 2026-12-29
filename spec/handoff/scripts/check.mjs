@@ -39,9 +39,16 @@ for (const f of fixtures) {
 function openLink(data) {
   if (data.length > 16000) return { reason: "too_big" };
   if (!data.startsWith("1.")) return { reason: /^\d+\./.test(data) ? "version" : "unreadable" };
-  if (!/^[A-Za-z0-9_-]+$/.test(data.slice(2))) return { reason: "unreadable" };
-  try { return { text: inflateRawSync(Buffer.from(data.slice(2), "base64url"), { maxOutputLength: 262144 }).toString("utf8") }; }
-  catch (e) { return { reason: e.code === "ERR_BUFFER_TOO_LARGE" ? "too_big" : "unreadable" }; }
+  const packed = data.slice(2);
+  if (!/^[A-Za-z0-9_-]+$/.test(packed) || packed.length % 4 === 1) return { reason: "unreadable" };
+  const bytes = Buffer.from(packed, "base64url");
+  const inflate = b => inflateRawSync(b, { maxOutputLength: 262144 });
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(inflate(bytes));
+    // It must stop opening without its last byte. If it still opens, something follows the end.
+    try { inflate(bytes.subarray(0, -1)); } catch { return { text }; }
+    return { reason: "unreadable" };
+  } catch (e) { return { reason: e.code === "ERR_BUFFER_TOO_LARGE" ? "too_big" : "unreadable" }; }
 }
 const { links } = JSON.parse(readFileSync(join(root, "fixtures/links.json"), "utf8"));
 let opened = 0;
@@ -50,6 +57,7 @@ for (const l of links) {
   let plan;
   try { plan = JSON.parse(got.text); } catch { /* not a plan: reported below */ }
   const right = l.ok ? plan !== undefined && isDeepStrictEqual(plan, JSON.parse(readFileSync(join(root, "fixtures", l.same_as), "utf8"))) : got.reason === l.reason;
+  if (l.ok && plan && (plan.source_brief_markdown !== undefined || plan.pieces.some(p => p.notes !== undefined))) problems.push(`fixtures/links.json, ${l.name}: holds notes or the written plan, which may travel only in a file`);
   if (right) opened++;
   else problems.push(`fixtures/links.json, ${l.name}: expected ${l.ok ? "the plan in " + l.same_as : l.reason}, got ${got.reason ?? "a different plan"}`);
 }

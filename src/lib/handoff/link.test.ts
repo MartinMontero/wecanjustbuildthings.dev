@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { deflateRawSync } from 'node:zlib';
+import { createInflateRaw, deflateRawSync } from 'node:zlib';
+import { Duplex } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { readPlanLink, unpack, LINK_LIMITS } from './link.ts';
 import { parseHandoff } from './schema.ts';
@@ -25,14 +26,28 @@ test('a plan of exactly the size limit opens, and words in any script survive', 
   assert.deepEqual(await readPlanLink(pack('مخطط ñ 🔥')), { ok: true, text: 'مخطط ñ 🔥' });
 });
 
-test('an empty link and bytes that are not text are refused', async () => {
-  for (const bad of ['', '1.', 'x', '1.A', pack(Buffer.from([0xff, 0xfe, 0xfd]))]) assert.deepEqual(await readPlanLink(bad), { ok: false, problem: 'unreadable' }, bad);
+test('an empty link, bytes that are not text, and extra bytes at the end are refused', async () => {
+  const extra = '1.' + Buffer.concat([deflateRawSync('{}'), Buffer.from('more')]).toString('base64url');
+  for (const bad of ['', '1.', 'x', '1.A', pack(Buffer.from([0xff, 0xfe, 0xfd])), extra]) assert.deepEqual(await readPlanLink(bad), { ok: false, problem: 'unreadable' }, bad);
 });
 
-test('extra bytes at the end never become part of the plan', async () => {
-  // Newer engines refuse such a link. Older ones, Node 22 among them, ignore the extra bytes.
-  const r = await readPlanLink('1.' + Buffer.concat([deflateRawSync('{}'), Buffer.from('more')]).toString('base64url'));
-  assert.deepEqual(r, r.ok ? { ok: true, text: '{}' } : { ok: false, problem: 'unreadable' });
+test('the shared examples give the same answers in an engine that ignores extra bytes, as Node 22 does', async () => {
+  const real = globalThis.DecompressionStream;
+  try {
+    globalThis.DecompressionStream = class { constructor() { return Duplex.toWeb(createInflateRaw()) as object; } } as unknown as typeof DecompressionStream;
+    for (const l of links) {
+      const r = await readPlanLink(l.data);
+      assert.equal(r.ok ? 'ok' : r.problem, l.ok ? 'ok' : l.reason, l.name);
+    }
+  } finally { globalThis.DecompressionStream = real; }
+});
+
+test('no good example link holds what may travel only in a file', () => {
+  for (const l of links.filter((x) => x.ok)) {
+    const plan = fixture(l.same_as!) as { source_brief_markdown?: string; pieces: { notes?: string }[] };
+    assert.equal(plan.source_brief_markdown, undefined, l.name);
+    assert.ok(plan.pieces.every((x) => x.notes === undefined), l.name);
+  }
 });
 
 test('a link that expands without end is stopped soon after the limit', async () => {
