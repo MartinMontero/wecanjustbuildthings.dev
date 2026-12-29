@@ -34,6 +34,7 @@ export function loadExcludedOrgs(path: string = DEFAULT_ORGS_PATH): ExcludedOrg[
     pub_publishers: arr(v.pub_publishers),
     pub_packages: arr(v.pub_packages),
     go_module_prefixes: arr(v.go_module_prefixes),
+    dependent_repos: Object.entries((v.dependent_repos ?? {}) as Record<string, unknown>).map(([repo, needs]) => ({ repo, needs: String(needs) })),
   }));
 }
 
@@ -42,6 +43,7 @@ export function loadProviderSignals(path: string = DEFAULT_SIGNALS_PATH): Provid
   return Object.entries(raw).map(([key, v]) => ({
     key,
     endpoints: arr(v.endpoints),
+    sites: arr(v.sites),
     imports: (v.imports ?? {}) as Partial<Record<string, string[]>>,
     config_keys: arr(v.config_keys),
   }));

@@ -73,6 +73,11 @@ test('Meta is caught under every GitHub name it publishes from', () => {
   assert.equal(isExcluded(ref('github.com/metabase/x', 'go'), orgs), false);
 });
 
+test('Mapillary is caught as part of Meta', () => {
+  assert.equal(matchGitHubOwner('mapillary', orgs)?.org_key, 'meta');
+  assert.equal(isExcluded(ref('mapillary-js', 'js'), orgs), true);
+});
+
 test('X (formerly Twitter) is caught by its accounts and packages', () => {
   for (const owner of ['twitter', 'twitterdev', 'xdevplatform']) assert.equal(matchGitHubOwner(owner, orgs)?.org_key, 'xai', owner);
   const cases: Array<[string, Ecosystem]> = [
@@ -111,4 +116,13 @@ test('matching is case-insensitive (registries treat names case-insensitively)',
   assert.equal(isExcluded(ref('GitHub.com/OpenAI/openai-go', 'go'), orgs), true);
   // crates canonicalizes - and _ AND case:
   assert.equal(isExcluded(ref('Async_OpenAI', 'rust'), orgs), true);
+});
+
+test('every tool listed for needing a blocked package names a package the policy blocks', () => {
+  const listed = orgs.flatMap((o) => (o.dependent_repos ?? []).map((d) => ({ org: o.key, ...d })));
+  assert.ok(listed.some((d) => d.repo === 'bilawalsidhu/gods-eye-view'));
+  for (const d of listed) {
+    assert.match(d.repo, /^[^/\s]+\/[^/\s]+$/, d.repo);
+    assert.ok(orgs.find((o) => o.key === d.org)!.npm_packages.includes(d.needs), `${d.repo}: ${d.needs}`);
+  }
 });

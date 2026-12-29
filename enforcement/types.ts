@@ -35,11 +35,15 @@ export interface ExcludedOrg {
   pub_publishers: string[];
   pub_packages: string[];
   go_module_prefixes: string[];
+  /** Other people's GitHub repositories that cannot work without one of this company's packages. */
+  dependent_repos?: { repo: string; needs: string }[];
 }
 
 export interface ProviderSignals {
   key: string;
   endpoints: string[];
+  /** The company's own public websites. Read by the Workbench plan check, not by the source scan. */
+  sites?: string[];
   imports: Partial<Record<string, string[]>>;
   config_keys: string[];
 }

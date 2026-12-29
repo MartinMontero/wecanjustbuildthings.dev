@@ -62,6 +62,43 @@ test('an address on an excluded endpoint is blocked', () => {
   assert.deepEqual(r.pieces[0]!.blocked, { by: 'endpoint', org: 'excluded-example', host: 'api.excluded.example' });
 });
 
+test("Meta's own site and Mapillary are blocked, and names that only look alike are not", () => {
+  const h = brief('valid-minimal.json');
+  const policy = { orgs: loadExcludedOrgs(), signals: loadProviderSignals() };
+  const check = (url: string) => {
+    h.pieces = [{ source_id: 'x', title: 'X', url, kind: 'tool', role: 'dependency', license: null, org: null }];
+    return reconcile({ handoff: h, catalog: CATALOG, policy }).pieces[0]!;
+  };
+  for (const url of ['https://www.meta.com/experiences/x/', 'https://meta.com/', 'https://www.mapillary.com/app', 'https://graph.mapillary.com/images', 'https://research.meta.ai/blog/x']) {
+    const p = check(url);
+    assert.equal(p.status, 'blocked', url);
+    assert.ok(p.blocked?.by === 'endpoint' && p.blocked.org === 'meta', url);
+  }
+  assert.equal(check('https://openai.com/x').status, 'blocked');
+  assert.equal(check('https://x.com/someone').status, 'blocked');
+  for (const url of ['https://metabase.com/', 'https://notmeta.com/', 'https://netflix.com/', 'https://linux.com/']) assert.equal(check(url).status, 'unmatched_dependency', url);
+});
+
+test("a tool that cannot work without a blocked company's package is blocked, whoever owns it", () => {
+  const h = brief('valid-minimal.json');
+  const policy = { orgs: loadExcludedOrgs(), signals: loadProviderSignals() };
+  const check = (url: string, role: 'dependency' | 'reference' = 'dependency') => {
+    h.pieces = [{ source_id: 'gods-eye-view', title: "God's Eye View", url, kind: 'tool', role, license: null, org: null }];
+    return reconcile({ handoff: h, catalog: CATALOG, policy });
+  };
+  for (const url of ['https://github.com/bilawalsidhu/gods-eye-view', 'https://www.github.com/BilawalSidhu/gods-eye-view.git', 'https://github.com/bilawalsidhu/gods-eye-view/tree/main/src?tab=readme']) {
+    const r = check(url);
+    assert.equal(r.pieces[0]!.status, 'blocked', url);
+    assert.deepEqual(r.pieces[0]!.blocked, { by: 'needs', org: 'meta', needs: 'mapillary-js' }, url);
+    assert.equal(r.label, 'blocked', url);
+  }
+  // CuriosityXR's address in the Workbench library.
+  assert.equal(check('https://www.meta.com/experiences/curiosityxr-ai-tutor-1m-3d-models/8662430537161741/').label, 'blocked');
+  // The same person's other work, a similar name and a reference are not blocked.
+  for (const url of ['https://github.com/bilawalsidhu/something-else', 'https://github.com/bilawalsidhu/gods-eye-view-2', 'https://github.com/bilawalsidhu']) assert.equal(check(url).pieces[0]!.status, 'unmatched_dependency', url);
+  assert.equal(check('https://github.com/bilawalsidhu/gods-eye-view', 'reference').pieces[0]!.status, 'reference_only');
+});
+
 test('policy-clean needs every advisory and under-review dependency acknowledged', () => {
   const h = brief('valid-mixed-statuses.json');
   h.pieces = h.pieces.filter((p) => ['eligible-tool', 'advisory-tool', 'review-tool'].includes(p.source_id));

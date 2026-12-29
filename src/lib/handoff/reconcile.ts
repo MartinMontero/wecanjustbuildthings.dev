@@ -56,6 +56,7 @@ export const STATUS_ORDER: ReconcileStatus[] = ['blocked', 'unmatched_dependency
 export type BlockReason =
   | { by: 'catalog'; detail: string | null }
   | { by: 'owner'; org: string; owner: string }
+  | { by: 'needs'; org: string; needs: string }
   | { by: 'endpoint'; org: string; host: string };
 
 export interface PieceRow {
@@ -124,14 +125,19 @@ function policyBlock(piece: HandoffPiece, orgs: ExcludedOrg[], signals: Provider
   try { url = new URL(piece.url); } catch { return null; }
   const host = url.hostname.toLowerCase();
   if (host === 'github.com' || host === 'www.github.com') {
-    const owner = url.pathname.split('/').filter(Boolean)[0];
+    const [owner, name] = url.pathname.split('/').filter(Boolean);
     if (owner) {
       const hit = matchGitHubOwner(owner, orgs);
       if (hit) return { by: 'owner', org: hit.org_key, owner };
     }
+    const repo = owner && name ? `${owner}/${name.replace(/\.git$/i, '')}`.toLowerCase() : null;
+    for (const o of orgs) {
+      const dep = o.dependent_repos?.find((d) => d.repo.toLowerCase() === repo);
+      if (dep) return { by: 'needs', org: o.key, needs: dep.needs };
+    }
   }
   for (const s of signals) {
-    for (const ep of s.endpoints ?? []) {
+    for (const ep of [...(s.endpoints ?? []), ...(s.sites ?? [])]) {
       const e = ep.toLowerCase().split('/')[0]!;
       if (e && (host === e || host.endsWith('.' + e))) return { by: 'endpoint', org: s.key, host };
     }

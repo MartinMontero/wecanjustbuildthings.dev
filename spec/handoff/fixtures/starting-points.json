@@ -1,0 +1,78 @@
+{
+  "about": "Every piece the Workbench's starting points suggest, in its order. Each one meant to be built on must be in WeCan's Catalog. WeCan and the Workbench each test against this list.",
+  "starting_points": [
+    { "id": "private", "pieces": [
+      {"source_id":"ollama-ollama","title":"Ollama","url":"https://github.com/ollama/ollama","kind":"repo","role":"dependency"},
+      {"source_id":"mozilla-ai-llamafile","title":"llamafile","url":"https://github.com/mozilla-ai/llamafile","kind":"repo","role":"dependency"},
+      {"source_id":"llama-cpp-v1","title":"llama.cpp","url":"https://github.com/ggml-org/llama.cpp","kind":"repo","role":"dependency"},
+      {"source_id":"llmfit","title":"llmfit","url":"https://github.com/AlexsJones/llmfit","kind":"tool","role":"dependency"},
+      {"source_id":"gemma-3-270m","title":"Gemma 3 270M","url":"https://huggingface.co/google/gemma-3-270m","kind":"model","role":"model_provider"},
+      {"source_id":"qwen3-6-27b","title":"Qwen3.6-27B","url":"https://huggingface.co/Qwen/Qwen3.6-27B","kind":"model","role":"model_provider"},
+      {"source_id":"apertus-swiss-ai","title":"Apertus","url":"https://huggingface.co/swiss-ai","kind":"model","role":"model_provider"},
+      {"source_id":"newmean-pii","title":"newmean-pii","url":"https://github.com/newmean-ai/pii","kind":"tool","role":"dependency"},
+      {"source_id":"ai-nutrition-labels-mit","title":"AI Nutrition Labels (ImpactBench)","url":"https://www.media.mit.edu/posts/researchers-launch-ai/","kind":"project","role":"reference"},
+      {"source_id":"llm-book-dessler","title":"LLM-book","url":"https://github.com/aedessler/LLM-book","kind":"guide","role":"reference"}
+    ] },
+    { "id": "docs", "pieces": [
+      {"source_id":"ruvector-ruvllm","title":"RuVector (with RuvLLM)","url":"https://github.com/ruvnet/ruvector","kind":"repo","role":"dependency"},
+      {"source_id":"open-knowledge-format-okf","title":"Open Knowledge Format (OKF)","url":"https://github.com/GoogleCloudPlatform/open-knowledge-format","kind":"guide","role":"reference"},
+      {"source_id":"smoldocling","title":"SmolDocling-256M-preview","url":"https://huggingface.co/docling-project/SmolDocling-256M-preview","kind":"model","role":"model_provider"},
+      {"source_id":"qwen3-6-27b","title":"Qwen3.6-27B","url":"https://huggingface.co/Qwen/Qwen3.6-27B","kind":"model","role":"model_provider"},
+      {"source_id":"apertus-swiss-ai","title":"Apertus","url":"https://huggingface.co/swiss-ai","kind":"model","role":"model_provider"},
+      {"source_id":"mistral-large-4","title":"Mistral Large 4","url":"https://mistral.ai/news/mistral-large-4-oss/","kind":"model","role":"model_provider"},
+      {"source_id":"capraro-ai-advice-i-dont-know","title":"AI advice suppresses people's willingness to say 'I don't know', even when the advice is wrong and accuracy is incentivized","url":"https://www.psyarxiv.org/preprint/5y6m4/v1","kind":"paper","role":"reference"},
+      {"source_id":"llm-book-dessler","title":"LLM-book","url":"https://github.com/aedessler/LLM-book","kind":"guide","role":"reference"},
+      {"source_id":"operational-ontology-gura105","title":"Operational Ontology","url":"https://github.com/gura105/operational-ontology","kind":"repo","role":"dependency"}
+    ] },
+    { "id": "assistant", "pieces": [
+      {"source_id":"goose-agent","title":"goose","url":"https://github.com/aaif-goose/goose","kind":"tool","role":"dependency"},
+      {"source_id":"qwen3-6-27b","title":"Qwen3.6-27B","url":"https://huggingface.co/Qwen/Qwen3.6-27B","kind":"model","role":"model_provider"},
+      {"source_id":"deepseek-v4","title":"DeepSeek-V4","url":"https://api-docs.deepseek.com/news/news260424/","kind":"model","role":"model_provider"},
+      {"source_id":"mistral-large-4","title":"Mistral Large 4","url":"https://mistral.ai/news/mistral-large-4-oss/","kind":"model","role":"model_provider"},
+      {"source_id":"dabit3-agent-gate","title":"agent-gate","url":"https://github.com/dabit3/agent-gate","kind":"repo","role":"dependency"},
+      {"source_id":"newmean-pii","title":"newmean-pii","url":"https://github.com/newmean-ai/pii","kind":"tool","role":"dependency"},
+      {"source_id":"lot-map","title":"lot-map","url":"https://github.com/alexeyw/lot-map","kind":"repo","role":"dependency"},
+      {"source_id":"ai-agents-push-humans-out-of-the-loop","title":"AI Agents Push Humans Out of the Loop","url":"https://arxiv.org/abs/2608.23642","kind":"paper","role":"reference"},
+      {"source_id":"learn-harness-engineering-walkinglabs","title":"Learn Harness Engineering","url":"https://github.com/walkinglabs/learn-harness-engineering","kind":"guide","role":"reference"},
+      {"source_id":"addyosmani-agent-skills","title":"agent-skills","url":"https://github.com/addyosmani/agent-skills","kind":"repo","role":"dependency"},
+      {"source_id":"mattpocock-skills","title":"mattpocock/skills","url":"https://github.com/mattpocock/skills","kind":"repo","role":"dependency"}
+    ] },
+    { "id": "place", "pieces": [
+      {"source_id":"citycore-leuven-map","title":"citycore.dev","url":"https://citycore.dev","kind":"tool","role":"reference"},
+      {"source_id":"graphhopper","title":"GraphHopper","url":"https://github.com/graphhopper/graphhopper","kind":"tool","role":"dependency"},
+      {"source_id":"polycam","title":"Polycam","url":"https://poly.cam","kind":"tool","role":"reference"},
+      {"source_id":"skyebrowse","title":"SkyeBrowse","url":"https://www.skyebrowse.com/","kind":"tool","role":"reference"},
+      {"source_id":"govalta-agency-26-hackathon","title":"Agency 26 Hackathon reference application (GovAlta)","url":"https://github.com/GovAlta/agency-26-hackathon","kind":"repo","role":"dependency"},
+      {"source_id":"tokyo-23-wards-point-cloud","title":"Tokyo 23 wards 3D point cloud open data (Tokyo Digital Twin)","url":"https://www.metro.tokyo.lg.jp/information/press/2024/10/2024103126","kind":"dataset","role":"dataset"},
+      {"source_id":"oxfordshire-doughnut-data-portrait","title":"A Preliminary Data Portrait of Oxfordshire","url":"https://doughnuteconomics.org/stories/a-preliminary-data-portrait-of-oxfordshire","kind":"project","role":"reference"},
+      {"source_id":"vr-motion-personal-attributes-berkeley","title":"Inferring Private Personal Attributes of Virtual Reality Users from Head and Hand Motion Data","url":"https://arxiv.org/abs/2305.19198","kind":"paper","role":"reference"},
+      {"source_id":"canada-gc-ai-register","title":"Government of Canada AI Register (Minimum Viable Product)","url":"https://open.canada.ca/data/en/dataset/fcbc0200-79ba-4fa4-94a6-00e32facea6b","kind":"dataset","role":"dataset"},
+      {"source_id":"llm-book-dessler","title":"LLM-book","url":"https://github.com/aedessler/LLM-book","kind":"guide","role":"reference"},
+      {"source_id":"stanford-enterprise-ai-playbook","title":"The Enterprise AI Playbook: Lessons from 51 Successful Deployments","url":"https://digitaleconomy.stanford.edu/publication/enterprise-ai-playbook","kind":"paper","role":"reference"}
+    ] },
+    { "id": "teach", "pieces": [
+      {"source_id":"primer-wharton","title":"Primer","url":"https://gail.wharton.upenn.edu/primer/","kind":"tool","role":"reference"},
+      {"source_id":"partyrock-aws","title":"PartyRock","url":"https://partyrock.aws/","kind":"tool","role":"reference"},
+      {"source_id":"llm-book-dessler","title":"LLM-book","url":"https://github.com/aedessler/LLM-book","kind":"guide","role":"reference"},
+      {"source_id":"nvidia-dli-accelerated-data-science-teaching-kit","title":"NVIDIA DLI Accelerated Data Science Teaching Kit","url":"https://developer.nvidia.com/blog/nvidia-dli-releases-accelerated-data-science-teaching-kit","kind":"guide","role":"reference"},
+      {"source_id":"your-brain-on-chatgpt","title":"Your Brain on ChatGPT: Accumulation of Cognitive Debt when Using an AI Assistant for Essay Writing Task","url":"https://arxiv.org/abs/2506.08872","kind":"paper","role":"reference"},
+      {"source_id":"capraro-ai-advice-i-dont-know","title":"AI advice suppresses people's willingness to say 'I don't know', even when the advice is wrong and accuracy is incentivized","url":"https://www.psyarxiv.org/preprint/5y6m4/v1","kind":"paper","role":"reference"},
+      {"source_id":"impactbench-mit","title":"ImpactBench","url":"https://impactbench.media.mit.edu","kind":"dataset","role":"dataset"},
+      {"source_id":"lis-ai-image-generators-bias","title":"How AI Image Generators Make Bias Worse","url":"https://www.lis.ac.uk/stories/how-ai-image-generators-make-bias-worse","kind":"guide","role":"reference"},
+      {"source_id":"manipulation-problem-rosenberg","title":"The Manipulation Problem: Conversational AI as a Threat to Epistemic Agency","url":"https://arxiv.org/abs/2306.11748","kind":"paper","role":"reference"}
+    ] },
+    { "id": "trust", "pieces": [
+      {"source_id":"prolific-ai-research","title":"Prolific AI Research (PAIR)","url":"https://labs.prolific.com/about","kind":"project","role":"reference"},
+      {"source_id":"healthllm-hub","title":"HealthLLM","url":"https://github.com/devankit01/healthllm","kind":"project","role":"reference"},
+      {"source_id":"ai-nutrition-labels-mit","title":"AI Nutrition Labels (ImpactBench)","url":"https://www.media.mit.edu/posts/researchers-launch-ai/","kind":"project","role":"reference"},
+      {"source_id":"impactbench-mit","title":"ImpactBench","url":"https://impactbench.media.mit.edu","kind":"dataset","role":"dataset"},
+      {"source_id":"mit-ai-incident-tracker","title":"AI Incident Tracker (MIT AI Risk Initiative)","url":"https://airisk.mit.edu/ai-incident-tracker/harm-severity","kind":"dataset","role":"dataset"},
+      {"source_id":"apollo-llm-strategic-deception","title":"Large Language Models can Strategically Deceive their Users when Put Under Pressure","url":"https://arxiv.org/abs/2311.07590","kind":"paper","role":"reference"},
+      {"source_id":"canada-gc-ai-register","title":"Government of Canada AI Register (Minimum Viable Product)","url":"https://open.canada.ca/data/en/dataset/fcbc0200-79ba-4fa4-94a6-00e32facea6b","kind":"dataset","role":"dataset"},
+      {"source_id":"moral-design-and-technology-book","title":"Moral design and technology","url":"https://doi.org/10.3920/978-90-8686-922-0","kind":"guide","role":"reference"},
+      {"source_id":"ai-agents-push-humans-out-of-the-loop","title":"AI Agents Push Humans Out of the Loop","url":"https://arxiv.org/abs/2608.23642","kind":"paper","role":"reference"},
+      {"source_id":"llm-book-dessler","title":"LLM-book","url":"https://github.com/aedessler/LLM-book","kind":"guide","role":"reference"},
+      {"source_id":"learn-harness-engineering-walkinglabs","title":"Learn Harness Engineering","url":"https://github.com/walkinglabs/learn-harness-engineering","kind":"guide","role":"reference"}
+    ] }
+  ]
+}

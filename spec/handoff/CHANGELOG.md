@@ -4,6 +4,7 @@
 
 - D11: a plan may travel in a link. New `fixtures/links.json`, and `fixtures/valid-from-workbench-link.json`, which is the Workbench example without the written plan. The schema and the other plan fixtures do not change.
 - `scripts/check.mjs` refuses a link with bytes after the end, text that is not UTF-8 or an impossible length, and a good example that holds notes or the written plan.
+- New `fixtures/starting-points.json`: the pieces the Workbench's starting points suggest, so both sites can test that they carry over.
 
 ## 1.0.0 (draft, 2026-12-27)
 

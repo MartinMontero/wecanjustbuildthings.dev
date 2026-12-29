@@ -2,6 +2,13 @@ import { lookupManifestParser } from '../../enforcement/layer1-direct/parsers/in
 import type { DependencyRecord } from '../../enforcement/dependency-check.ts';
 import type { Ecosystem } from '../../enforcement/types.ts';
 
+/** The dependency files looked for at the top of a repository, in order. */
+export const REPO_FILES: Array<[string, Ecosystem]> = [
+  ['pyproject.toml', 'py'], ['requirements.txt', 'py'], ['package.json', 'js'], ['go.mod', 'go'], ['Cargo.toml', 'rust'],
+  // No reader for this one: finding it marks the record as not fully read.
+  ['CMakeLists.txt', 'other'],
+];
+
 /** The packages a dependency file requires, and anything in it that could not be followed. */
 export function readManifest(file: string, text: string): { names: string[]; unread: string[] } {
   const parser = lookupManifestParser(file);
