@@ -14,7 +14,7 @@ description: >-
 
 # supply-chain-security
 
-This skill closes the gap between *provenance* ("who built it" — the Meta/OpenAI/xAI
+This skill closes the gap between *provenance* ("who built it" — the Meta/OpenAI/xAI/Oracle
 exclusion the enforcement engine already checks) and *security* ("is it safe, and
 is it still safe"). It scaffolds the same posture this repo uses into any builder
 project, parameterized by the ecosystems the project actually contains.
@@ -50,7 +50,7 @@ below are load-bearing. Read them before generating anything.
 5. **Harden every job**: `step-security/harden-runner` (egress-policy `audit`,
    tightened to `block` with an allowlist once the egress set is known) and
    least-privilege `permissions:` per job.
-6. **No excluded-vendor tooling.** Nothing from Meta, OpenAI, or xAI. **Google is
+6. **No excluded-vendor tooling.** Nothing from Meta, OpenAI, xAI, or Oracle. **Google is
    permitted** — OSV-Scanner / OSV.dev is fine.
 
 ## What it scaffolds
@@ -93,7 +93,7 @@ below are load-bearing. Read them before generating anything.
 
 ## Stop-and-ask triggers
 
-- The project pulls in tooling built by Meta, OpenAI, or xAI — stop; find a clean tool.
+- The project pulls in tooling built by Meta, OpenAI, xAI, or Oracle — stop; find a clean tool.
 - A CRITICAL has no fix and you're unsure whether it's exploitable — open a VEX draft
   and ask, don't silently lower the gate.
 - You cannot resolve an action's SHA from a primary source — stop; do not guess a SHA.
@@ -106,5 +106,5 @@ below are load-bearing. Read them before generating anything.
   reliably blocks the build or opens a tracked issue.
 - An SBOM (CycloneDX + SPDX) is generated and the build artifact is provenance-attested.
 - Every action is SHA-pinned; zizmor passes; harden-runner is on every job.
-- No Meta/OpenAI/xAI tooling was introduced.
+- No Meta/OpenAI/xAI/Oracle tooling was introduced.
 - The gate's own self-test passes.

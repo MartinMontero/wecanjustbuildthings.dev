@@ -26,8 +26,8 @@ schema, 2,058 catalog entries — the generated figure: `node scripts/catalog-co
    find one beyond the permitted exception, flag it — do not add more.
 
 2. VENDOR EXCLUSIONS. NEVER add dependencies, SDKs, endpoints, fonts, or
-   references from Meta, OpenAI, or xAI. GOOGLE IS EXPLICITLY PERMITTED (Google
-   Fonts, Analytics, reCAPTCHA, Maps, OSV-Scanner, Lighthouse). ONLY Meta/OpenAI/
+   references from Meta, OpenAI, xAI, or Oracle. GOOGLE IS EXPLICITLY PERMITTED (Google
+   Fonts, Analytics, reCAPTCHA, Maps, OSV-Scanner, Lighthouse). ONLY Meta/OpenAI/Oracle/
    xAI are excluded. xAI includes X (formerly Twitter).
 
 3. CLOUDFLARE-NATIVE. Stay on Cloudflare Workers (static `dist/` assets + the `/api/*` Worker) + existing D1/KV/R2/Workers
@@ -47,7 +47,7 @@ schema, 2,058 catalog entries — the generated figure: `node scripts/catalog-co
 ## Stop-and-ask triggers — halt and ask the human
 - A task would require guessing missing or ambiguous information.
 - A change would weaken or bypass `operational_advisory`.
-- A change would add a Meta/OpenAI/xAI dependency, or a new runtime inference call.
+- A change would add a Meta/OpenAI/xAI/Oracle dependency, or a new runtime inference call.
 - Any migration off Cloudflare is implied.
 - A change would weaken, disable, or bypass the i18n freshness or security-gate
   checks (treat them like `operational_advisory` — additive only).

@@ -25,7 +25,7 @@ instructions: |
     OpenVEX docs under security/vex/.
   - Use Grype (anchore/scan-action, fail-build + severity-cutoff critical) as an
     independent cross-check. harden-runner on every job; least-privilege permissions.
-  - No Meta/OpenAI/xAI tooling. Google (OSV-Scanner / OSV.dev) is permitted.
+  - No Meta/OpenAI/xAI/Oracle tooling. Google (OSV-Scanner / OSV.dev) is permitted.
 
 prompt: |
   Add supply-chain security enforcement to {{ project_dir }}.

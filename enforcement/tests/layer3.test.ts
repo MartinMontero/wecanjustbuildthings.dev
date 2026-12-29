@@ -42,6 +42,7 @@ test('detects the addresses Meta and OpenAI use to collect data from a page or a
     ['https://api.llama.com/v1/chat', 'meta'],
     ['https://llama.developer.meta.com/x', 'meta'],
     ['https://chatgpt.com/backend-api/codex', 'openai'],
+    ['https://iaas.us-ashburn-1.oraclecloud.com/20160918/instances', 'oracle'],
     ['https://api.x.com/2/tweets', 'xai'],
     ['https://api.twitter.com/2/tweets', 'xai'],
     ['https://platform.twitter.com/widgets.js', 'xai'], // embedded posts and buttons

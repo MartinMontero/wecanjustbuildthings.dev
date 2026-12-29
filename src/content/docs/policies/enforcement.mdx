@@ -24,7 +24,7 @@ can hide from one, but not all three.
       eyebrow: 'Check one',
       title: 'We read the label',
       icon: 'label',
-      body: "We read each tool's own list of ingredients and flag anything owned by a gatekeeper we exclude.",
+      body: "We read each tool's own list of ingredients and flag anything made by one of the five companies we exclude.",
       plain: 'What it openly declares.',
     },
     {
@@ -45,7 +45,7 @@ can hide from one, but not all three.
   verdict={{
     icon: 'shield',
     title: "Fail any one check, and it isn't listed.",
-    body: 'No warnings. No exceptions. No override.',
+    body: 'A tool one of the five companies made stays out until it has been read, run and watched.',
     trust: "The checker runs offline and returns the same answer every time &mdash; and it's open source, so anyone can read the rules and run it themselves.",
   }}
 />
@@ -59,6 +59,13 @@ npx tsx enforcement/cli.ts all --tree path/to/project
 ```
 The engine is offline and deterministic: it matches against a checked-in policy
 file, so the same input always produces the same result.
+</Aside>
+
+<Aside type="caution" title="What a program cannot tell you">
+This engine looks for names, packages and web addresses. It does not run a tool and
+watch what it does. Passing it means nothing was *found*, not that nothing is sent.
+[The test](/policies/#the-test) for that is reading the code and recording its
+connections, and most tools in the Catalog have not had it yet.
 </Aside>
 
 ## Layer 1 — direct dependencies
@@ -124,7 +131,7 @@ contract:
 
 - it must target a catalog entry marked `provider_agnostic: true` (i.e. the tool
   has a configurable provider picker);
-- every excluded **LLM provider** (OpenAI, xAI) must appear in the recipe's
+- every excluded **LLM provider** (Meta, OpenAI, xAI) must appear in the recipe's
   `must_not_be_one_of` list — otherwise the recipe does not actually forbid them
   and is **rejected**;
 - no "permitted" provider may itself be an excluded organization;

@@ -7,20 +7,43 @@ Agents and skills should read this file first.
 
 ## The exclusion policy
 
-A dependency is excluded from the catalog if it is **owned by**, or **routes data
-to**, any of:
+The purpose is to keep people's data out of the reach of five companies with a record
+of misusing or mishandling it: **Meta**, **OpenAI**, **xAI** and **X** (formerly
+Twitter), and **Oracle**. Judge a tool by **where data goes and who controls it**, not
+by who wrote it or whose name appears in it. The record, with sources, is on the site.
 
-- **Meta** (Facebook, Instagram, WhatsApp, Threads, Reality Labs, Oculus)
-- **OpenAI**
-- **xAI** (Grok) and **X** (formerly Twitter)
+- **Kept out:** anything that sends data to one of the five, or needs their account,
+  device, tracker, ad kit or cloud.
+- **Only with a provider-lockdown recipe:** anything that can reach them but works
+  without them.
+- **Can be listed, with an origin label:** something they made that is open source and
+  has passed the test below. Until it has, it stays out.
+- **Never a reason to exclude:** a mention, research, criticism, or a privacy warning.
+
+### The test
+
+Never accept a README, a marketing page, a license badge or a tool's own description
+as evidence of where data goes. A pass needs all four:
+
+1. The source is open, under a recognized open-source license.
+2. The source was read: every place it, or a package it needs, can open a connection.
+3. The tool was run and used with every connection recorded, and none reached the five.
+4. The result is written down: version, date, what was done, what was not covered.
+
+If any part is missing, say "not tested". Do not say "sends nothing".
+
+Requiring OpenAI's client library is not in itself a reason to exclude a tool: the
+library calls whichever address it is given. Check every place the tool creates a
+client, its search (embedding) model, and any tracing or usage reporting.
+
+**The programs below do not run this test.** They look for names, packages and
+addresses, and they still block by owner. That is deliberate: a tool made by one of
+the five stays blocked until someone has done the test. Entries that
+already carry a `meta-origin` label from before this rule still need it too.
 
 The machine-readable list is `enforcement/excluded-organizations.yaml`, with
 per-ecosystem signals. The data-flow signals are
 `enforcement/excluded-provider-signals.yaml`.
-
-This is about **ownership and data flow, not topics**. A library that mentions one
-of these companies is fine; one published by them, or one that ships a client
-sending data to them, is not.
 
 ## Three-layer enforcement (blocking)
 

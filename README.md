@@ -27,7 +27,7 @@ License: **AGPL-3.0-or-later**
 
 ## What's in here
 
-### Interactive tools (Svelte islands, no React — React is Meta-owned)
+### Interactive tools (Svelte islands)
 
 | Tool | Route | What it does |
 |---|---|---|
@@ -48,8 +48,10 @@ License: **AGPL-3.0-or-later**
 
 ## The exclusion policy, enforced
 
-Dependencies owned by **Meta, OpenAI, or xAI** are excluded — and not just in
-spirit. A blocking CI engine checks three independent layers:
+The purpose is to keep people's data away from **Meta, OpenAI, xAI and X, and
+Oracle**. What matters is where data goes, not whose name is on the code: see
+[POLICIES.md](POLICIES.md) for the reasons and the test. A blocking CI engine looks
+for the five companies at three independent layers:
 
 1. **Layer 1 — direct dependencies.** Parses 8 manifest formats and the catalog
    frontmatter; flags any directly-declared excluded package.
@@ -59,8 +61,8 @@ spirit. A blocking CI engine checks three independent layers:
 3. **Layer 3 — provider strings.** Scans source for excluded SDK imports,
    endpoints, and config keys.
 
-The exclusion of Meta, OpenAI, and xAI is **absolute — there are no exceptions to
-it.** A tool that is itself *configurable* to reach an excluded provider (such as a
+The engine does not run a tool and watch what it sends. A tool one of the five made
+stays blocked until someone has done that. A tool that is itself *configurable* to reach an excluded provider (such as a
 tool whose bring-your-own-key model picker can be pointed at one) is admitted
 **only** under a machine-checked **provider-lockdown recipe** that **forbids
 every excluded provider** and verifies they are unreachable. The recipe enforces
@@ -94,8 +96,8 @@ a commit (via npm `gitHead` or the GitHub/GitLab license commit) and SPDX-checke
    `uv run --with openpyxl python scripts/extract_audit.py <audit.xlsx>`.
 2. **A curated agentic-AI tools list** (`data/agentic-tools.json`, ~156 tools) —
    extracted with `scripts/extract_agentic.py <agentic.xlsx>`. Each is screened by
-   **repository owner** against the policy, so OpenAI/Meta/xAI-owned tools are
-   dropped automatically.
+   **repository owner** against the policy, so tools owned by OpenAI, xAI
+   or Oracle are dropped automatically, and Meta's are labelled.
 
 ```sh
 npm run data:fetch                 # both sources (or the seed if neither present)

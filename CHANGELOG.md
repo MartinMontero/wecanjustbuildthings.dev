@@ -3,6 +3,14 @@
 All notable changes to wecanjustbuildthings.dev, MVP → v1 (2026-09-07).
 Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 
+## 2026-12-29
+
+### Changed
+- **The exclusion policy** now asks where people's data goes, not who wrote the code. It gives each
+  company's record with sources, and says what counts as proof: code that has been read, run and watched,
+  never a README. The programs still block by owner until a tool has passed.
+- Oracle joins Meta, OpenAI, xAI and X on the list.
+
 ## 2026-12-28
 
 ### Added

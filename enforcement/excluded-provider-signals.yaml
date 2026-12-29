@@ -85,3 +85,15 @@ meta:
     - META_APP_ID
     - INSTAGRAM_ACCESS_TOKEN
     - WHATSAPP_BUSINESS_TOKEN
+
+oracle:
+  sites: [oracle.com, oraclecloud.com]
+  endpoints:
+    - oraclecloud.com            # every Oracle cloud service, in every region
+  imports:
+    js_ts: ["(?:\\bfrom|\\bimport|\\brequire\\(|\\bimport\\()\\s*['\"`](?:(?:oci-[a-z]+|oracledb)(?=['\"`/])|@oracle/)"]
+    py: ["^\\s*(?:from|import) (?:oci|oracledb)\\b"]
+    go: ["github\\.com/oracle/"]
+    kotlin: ["import com\\.oracle\\."]
+  config_keys:
+    - OCI_CONFIG_FILE

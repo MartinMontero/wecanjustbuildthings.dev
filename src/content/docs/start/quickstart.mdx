@@ -15,7 +15,7 @@ beyond a terminal.
 <Aside type="caution" title="Bring your own model key — and keep it clean">
 This project's whole point is that what you build does not route through excluded
 providers. When you configure your agent, use a permitted model provider
-(Anthropic, DeepSeek, Kimi, OpenRouter, or local Ollama), never Meta, OpenAI or xAI. In
+(Anthropic, DeepSeek, Kimi, OpenRouter, or local Ollama), never Meta, OpenAI, xAI or Oracle. In
 OpenRouter, choose a model that isn't from one of the three. For Goose, follow
 [the lockdown recipe](/recipes/goose-provider-lockdown/).
 </Aside>
@@ -30,7 +30,7 @@ OpenRouter, choose a model that isn't from one of the three. For Goose, follow
     ```sh wrap
     # See https://goose-docs.ai/ for the current installer
     curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash
-    goose configure   # choose Anthropic / OpenRouter / Ollama — not Meta, OpenAI or xAI
+    goose configure   # choose Anthropic / OpenRouter / Ollama — not Meta, OpenAI, xAI or Oracle
     ```
   </TabItem>
   <TabItem label="Claude Code">
@@ -69,8 +69,8 @@ npm run enforce        # catalog + recipe checks
 npx tsx enforcement/cli.ts all --tree .   # scan this project's own tree
 ```
 
-If a dependency — or one of *its* dependencies — is owned by Meta, OpenAI, or
-xAI, the engine prints the exact chain and exits non-zero. Nothing ships until
+If a dependency — or one of *its* dependencies — is owned by Meta, OpenAI,
+xAI, X or Oracle, the engine prints the exact chain and exits non-zero. Nothing ships until
 it's green.
 
 ## 4. Verify the provider posture

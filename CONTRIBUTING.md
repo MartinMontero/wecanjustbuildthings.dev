@@ -47,7 +47,7 @@ Entry rules:
 - A `verified` entry pins `license_source_commit_sha`; otherwise it's
   `under_review` (which is fine — honesty over false confidence).
 - `what_it_does` is one plain-language paragraph a non-developer could follow.
-- The tool is not owned by Meta, OpenAI, or xAI (which includes X, formerly Twitter),
+- The tool is not owned by Meta, OpenAI, xAI, X (formerly Twitter), or Oracle,
   and does not require a package that is. If it merely *supports* a
   permitted provider, add a [provider-agnostic recipe](https://wecanjustbuildthings.dev/policies/enforcement/#the-exception-recipes)
   instead.

@@ -91,6 +91,19 @@ test('X (formerly Twitter) is caught by its accounts and packages', () => {
   }
 });
 
+test('Oracle is caught by its accounts, its packages and its cloud', () => {
+  for (const owner of ['oracle', 'oracle-samples', 'oracle-quickstart']) assert.equal(matchGitHubOwner(owner, orgs)?.org_key, 'oracle', owner);
+  const cases: Array<[string, Ecosystem]> = [
+    ['oci-sdk', 'js'], ['oci-common', 'js'], ['oracledb', 'js'], ['oci', 'py'], ['oracledb', 'py'], ['oracle-ads', 'py'],
+    ['com.oracle.oci.sdk:oci-java-sdk', 'kotlin'], ['github.com/oracle/oci-go-sdk', 'go'],
+  ];
+  for (const [name, eco] of cases) assert.equal(matchDependency(ref(name, eco), orgs)[0]?.org_key, 'oracle', name);
+  // Other people's MySQL drivers talk to the builder's own database, not to Oracle.
+  for (const [name, eco] of [['mysql', 'js'], ['mysql2', 'js'], ['com.oracles:tool', 'kotlin'], ['oracle', 'js']] as Array<[string, Ecosystem]>) {
+    assert.equal(isExcluded(ref(name, eco), orgs), false, name);
+  }
+});
+
 test('a Go module is caught for every GitHub account on the list', () => {
   for (const org of orgs) {
     for (const owner of org.github_orgs) {
