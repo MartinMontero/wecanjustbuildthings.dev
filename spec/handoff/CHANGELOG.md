@@ -3,6 +3,7 @@
 ## 1.0.0 (draft, 2026-12-28)
 
 - D11: a plan may travel in a link. New `fixtures/links.json`. The schema and the plan fixtures do not change.
+- New `fixtures/starting-points.json`: the pieces the Workbench's starting points suggest, so both sites can test that they carry over.
 
 ## 1.0.0 (draft, 2026-12-27)
 

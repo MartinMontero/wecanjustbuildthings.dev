@@ -9,7 +9,7 @@ Between them sits a file. The builder exports it from the Workbench, keeps it on
 ## What is here
 
 - `schema/aiw.handoff-1.0.schema.json`: the JSON Schema for the brief, including the reasoning block. `schema/SHA256SUMS` holds its checksum so each product can prove its copy is current.
-- `fixtures/`: example briefs, valid and invalid, with `fixtures/index.json` saying which is which and why. `fixtures/links.json` does the same for plans in links.
+- `fixtures/`: example briefs, valid and invalid, with `fixtures/index.json` saying which is which and why. `fixtures/links.json` does the same for plans in links. `fixtures/starting-points.json` lists every piece the Workbench's starting points suggest. WeCan checks that each one meant to be built on is in its Catalog, and the Workbench checks that it suggests exactly these.
 - `DECISIONS.md`: what was decided and why, including the reconciliation statuses and the rule for when a brief may be called policy-clean.
 - `scripts/validator.mjs` (with types in `validator.d.mts`): a small, dependency-free schema checker plus the consumer limits from decision D7. Each product keeps a copy next to its copy of the schema.
 - `scripts/check.mjs`: checks the schema and every fixture. It needs Node 20 or newer and nothing else.
