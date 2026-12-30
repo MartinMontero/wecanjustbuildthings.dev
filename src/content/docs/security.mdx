@@ -28,10 +28,16 @@ test case is the most useful thing you can send.
 
 ## What the site is — and isn't
 
-This is a **static site**. There is no server-side application, no database, no
-user accounts, and no user-submitted data processed at runtime. The attack
-surface is correspondingly small: the build pipeline, the dependencies, and the
-hosting configuration.
+This is mostly a **static site**: the pages are built ahead of time and served as
+files. A small server program (a Cloudflare Worker) answers the site's `/api/`
+addresses. It looks up licenses for Check, estimates hosting costs, creates the
+repository for GitHub one-click, and handles Sign in with Bluesky.
+
+Sign-in uses a small database that holds only a random account number, a Bluesky
+identifier (DID) and an optional display name. A separate database serves the
+maintainers' admin console. No emails or passwords are stored, and the access
+Bluesky grants is given back right after sign-in. The attack surface is the build
+pipeline, the dependencies, the hosting configuration, and that Worker.
 
 ## Supply-chain integrity
 
