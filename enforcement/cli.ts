@@ -1,6 +1,7 @@
 import { loadExcludedOrgs, loadProviderSignals } from './config.ts';
 import { runCatalogLayer1 } from './catalog-check.ts';
-import { MAX_AGE_DAYS, checkDependencies, type DependencyRecord, type Lockdowns, type ToolTest } from './dependency-check.ts';
+import { MAX_AGE_DAYS, checkDependencies, type DependencyRecord, type Lockdowns } from './dependency-check.ts';
+import { readLockdowns } from './lockdowns.ts';
 import { runLayer1OnTree } from './layer1-direct/index.ts';
 import { runLayer2OnTree } from './layer2-transitive/index.ts';
 import { runLayer3OnTree } from './layer3-provider-strings/scanner.ts';
@@ -93,29 +94,21 @@ function reportInputErrors(errors: InputError[] | undefined): void {
   }
 }
 
-/** Which tools have both a valid lockdown recipe and a written test. Anything missing means no exception. */
+/** Which tools have a valid lockdown recipe and sealed runs that prove it. Anything missing means no exception. */
 function loadLockdowns(): Lockdowns {
-  const locks: Lockdowns = { recipes: new Set(), tests: {} };
-  if (!recipesDir || !toolTestsFile) return locks;
+  const none: Lockdowns = { recipes: new Set(), tests: {} };
+  if (!recipesDir || !toolTestsFile) return none;
   const { entries, errors } = collectDocEntries(recipesDir);
   reportInputErrors(errors);
-  locks.recipes = new Set(
-    entries
-      .filter((e) => e.frontmatter.entry_type === 'recipe' && validateRecipe(e, { catalog: loadCatalogEntries(), orgs, signals }).status === 'pass')
-      .map((e) => String(e.frontmatter.target_entry_slug)),
-  );
   try {
-    const tests = JSON.parse(readFileSync(toolTestsFile, 'utf8')) as Record<string, ToolTest>;
-    for (const [slug, t] of Object.entries(tests)) {
-      // The report has to exist and name the version, or there is no test to rely on.
-      if (existsSync(t.report) && readFileSync(t.report, 'utf8').includes(`${t.package} ${t.version}`)) locks.tests[slug] = t;
-      else warn(`${slug}: no report on ${t.package} ${t.version} at ${t.report}`);
-    }
+    const locks = readLockdowns({ recipes: entries, toolTestsFile, catalog: loadCatalogEntries(), orgs, signals });
+    for (const p of locks.problems) warn(`its lockdown test does not count: ${p}`);
+    return locks;
   } catch (err) {
     hadBlock = true;
     block(`could not read the tool tests: ${firstLine(err)}`);
+    return none;
   }
-  return locks;
 }
 
 /** What each catalog tool needs to run, read from the saved record (`npm run deps:refresh`). */

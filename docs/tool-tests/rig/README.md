@@ -21,6 +21,14 @@ Copy `lockdown.py` and `app.py` out of the recipe page into an empty folder. Mak
     bash run.sh mem0-recipe wecan-test/mem0 60 -w /w -v $PWD/mem0:/w:ro -v $PWD/mem0/hosts:/etc/hosts:ro \
       -e OPENAI_API_KEY=sk-CANARY -e HTTPS_PROXY=http://proxy.example:3128 -- python app.py
 
+To do this for the recipes on the site and save the records the dependency check reads, run this from the
+repository. The work folder is the one with `run.sh` and `rig` in it:
+
+    npx tsx docs/tool-tests/rig/evidence.ts <work folder> mem0
+
+It runs each recipe twice, with and without a proxy, and adds the few lines in `after/` so that the tool
+is given something to do. Build the Browser Use image as `wecan-test/bu-own`.
+
 The stand-in model also answers on port 11434, where Ollama would be, and the recorder plays the proxy on
 port 3128. "Blocked by the hosts file" in the list means that a blocked address was tried and went nowhere.
 For Browser Use, build `browser-use-own-browser.Dockerfile`, which lets it start its own browser.

@@ -141,8 +141,9 @@ Some tools go further and *need* a package made by OpenAI: its Python library, `
 fails the build, because the package belongs to a company we exclude. We make one exception,
 since the library sends its requests to whatever address it is given. A tool that needs it can
 be listed only when we have a lockdown recipe for it **and** have run that exact version with the
-recipe in place and watched where it connected. When a new version comes out, the build fails until
-we have tested that one too. [The test results](https://github.com/MartinMontero/wecanjustbuildthings.dev/tree/main/docs/tool-tests) are public.
+recipe in place and watched where it connected. The build reads the raw log of those runs and decides
+for itself. If the recipe's code changes, or a new version comes out, the build fails until we have
+tested again. [Build](/build/) never puts one of these tools in a project, and shows its recipe instead. [The test results](https://github.com/MartinMontero/wecanjustbuildthings.dev/tree/main/docs/tool-tests) are public.
 
 A recipe that forgets to forbid OpenAI fails the build. Published recipes are
 listed under [Recipes](/recipes/).

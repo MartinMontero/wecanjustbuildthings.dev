@@ -7,7 +7,9 @@
  * before this check passes. Fails closed: the flag is honored whether it
  * appears on the BASE or the HEAD version of the source (so a PR that removes
  * the flag is still gated), and a changed docs path whose content cannot be
- * fetched is treated as flagged.
+ * fetched is treated as flagged. Files that decide which tools the lockdown
+ * exception lets in (SECURITY_PATHS) are always flagged: they carry no
+ * frontmatter, and changing one can admit a tool without touching a page.
  *
  * B4 dependency (stated in PLAN.md M0): GitHub only BLOCKS merge on a red
  * check once this check is marked Required in branch protection — an operator
@@ -20,6 +22,24 @@
 
 const DOCS_ROOT = 'src/content/docs/';
 const LOCALE_PREFIX = /^(es|ar)\//;
+
+/** The lockdown exception: its list, its evidence and test rig, the code that
+ *  applies it, and this gate. A path ending in "/" covers the whole folder. */
+export const SECURITY_PATHS = [
+  'data/tool-tests.json',
+  'docs/tool-tests/',
+  'enforcement/cli.ts',
+  'enforcement/dependency-check.ts',
+  'enforcement/lockdown-evidence.ts',
+  'enforcement/lockdowns.ts',
+  'enforcement/layer3-provider-strings/recipe-validator.ts',
+  'scripts/i18n-security-gate.mjs',
+  '.github/workflows/i18n-security-gate.yml',
+];
+
+export function isSecurityPath(path) {
+  return typeof path === 'string' && SECURITY_PATHS.some((p) => (p.endsWith('/') ? path.startsWith(p) : path === p));
+}
 
 /** The English source path a changed docs file maps to, or null when the path
  *  is outside the docs tree (or not a page). Locale variants inherit by path. */
@@ -62,6 +82,7 @@ export async function flaggedSources(changedPaths, readAt) {
   const flagged = new Set();
   const sources = new Set();
   for (const p of changedPaths) {
+    if (isSecurityPath(p)) flagged.add(p);
     const src = englishSourceOf(p);
     if (src) sources.add(src);
   }
@@ -118,13 +139,13 @@ async function main() {
 
   const flagged = await flaggedSources(changed, readAt);
   if (flagged.size === 0) {
-    console.log('i18n security gate: no security_sensitive pages touched — pass.');
+    console.log('i18n security gate: no security_sensitive pages or files touched — pass.');
     return;
   }
   const pr = await gh(GH_TOKEN, `${api}/pulls/${PR_NUMBER}`);
   const reviews = await paginate(GH_TOKEN, `${api}/pulls/${PR_NUMBER}/reviews`);
   const approvals = distinctApprovals(reviews, pr?.user?.login);
-  console.log(`security_sensitive pages touched:\n${[...flagged].map((s) => `  - ${s}`).join('\n')}`);
+  console.log(`security_sensitive pages or files touched:\n${[...flagged].map((s) => `  - ${s}`).join('\n')}`);
   console.log(`distinct approving reviews (author excluded): ${approvals} / 2 required`);
   if (approvals < 2) {
     console.error('GATE RED: two distinct approving reviews are required before this PR may merge.');

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Regression coverage for the CLI's work-state / exit-code contract (issue #1):
@@ -74,11 +74,12 @@ test('a tested lockdown lets one tool through, and losing any part of it fails t
   try {
     for (const d of ['catalog', 'recipes']) mkdirSync(join(dir, d));
     const page = readFileSync('src/content/docs/recipes/mem0-provider-lockdown.mdx', 'utf8');
-    const write = (over: { version?: string; page?: string | null; report?: string; agnostic?: boolean } = {}) => {
+    const write = (over: { version?: string; page?: string | null; report?: string; evidence?: string; agnostic?: boolean } = {}) => {
       writeFileSync(join(dir, 'catalog', 'mem0.mdx'), `---\ntitle: Mem0\nentry_type: tool\ndependency_name: Mem0\necosystem: py\nprovider_agnostic: ${over.agnostic ?? true}\n---\n`);
       writeFileSync(join(dir, 'deps.json'), JSON.stringify({ tools: { mem0: { package: 'mem0ai', version: over.version ?? '2.2.1', checked: new Date().toISOString().slice(0, 10), depth: 'all', requires: ['openai'] } } }));
       writeFileSync(join(dir, 'report.md'), 'We ran mem0ai 2.2.1.');
-      writeFileSync(join(dir, 'tests.json'), JSON.stringify({ mem0: { package: 'mem0ai', version: '2.2.1', tested: '2026-12-29', report: over.report ?? join(dir, 'report.md') } }));
+      cpSync('docs/tool-tests/evidence/mem0', join(dir, 'evidence'), { recursive: true });
+      writeFileSync(join(dir, 'tests.json'), JSON.stringify({ mem0: { package: 'mem0ai', version: '2.2.1', tested: '2026-12-29', report: over.report ?? join(dir, 'report.md'), evidence: over.evidence ?? join(dir, 'evidence') } }));
       rmSync(join(dir, 'recipes', 'mem0.mdx'), { force: true });
       if (over.page !== null) writeFileSync(join(dir, 'recipes', 'mem0.mdx'), over.page ?? page);
     };
@@ -97,13 +98,17 @@ test('a tested lockdown lets one tool through, and losing any part of it fails t
       ['a recipe that forgets OpenAI', { page: page.replaceAll('openai, xai, meta, oracle', 'xai, meta, oracle') }],
       ['a tool not marked as having a model setting', { agnostic: false }],
       ['no report', { report: join(dir, 'gone.md') }],
+      ['a report but no record of the runs', { evidence: join(dir, 'gone') }],
+      ["another tool's runs", { evidence: resolve('docs/tool-tests/evidence/haystack') }],
+      ['a recipe changed since the test', { page: page.replace('"MEM0_TELEMETRY"] = "false"', '"MEM0_TELEMETRY"] = "true"') }],
     ] as const) {
       write(over);
       assert.equal(status(), 1, why);
     }
     write();
-    writeFileSync(join(dir, 'report.md'), 'We ran mem0ai 2.2.0.');
-    assert.equal(status(), 1, 'a report about another version');
+    writeFileSync(join(dir, 'report.md'), 'mem0ai 2.2.1 failed. The recipe was not used.');
+    writeFileSync(join(dir, 'evidence', 'direct.txt'), 'package mem0ai 2.2.1\nexit 1\n');
+    assert.equal(status(), 1, 'a failed run, whatever the report says');
     writeFileSync(join(dir, 'tests.json'), 'not json');
     assert.equal(status(), 1, 'an unreadable list of tests');
   } finally {

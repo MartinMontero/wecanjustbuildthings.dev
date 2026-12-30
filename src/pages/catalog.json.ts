@@ -1,8 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { DependencyRecord } from '../../enforcement/dependency-check.ts';
+import type { Ecosystem } from '../../enforcement/types.ts';
+import { siteLockdowns } from '../lib/site-lockdowns.ts';
 
 /**
  * Static JSON API of every catalog entry, emitted at build time to /catalog.json.
@@ -18,8 +17,8 @@ export const GET: APIRoute = async () => {
     ({ data }) => Boolean(data.entry_type) && INDEXED_TYPES.has(data.entry_type as string),
   );
 
-  const saved = JSON.parse(readFileSync(join(process.cwd(), 'data/catalog-dependencies.json'), 'utf8')).tools as Record<string, DependencyRecord>;
-  const recordOf = (id: string) => saved[id.replace(/^catalog\//, '')];
+  const { saved, recipeOf } = siteLockdowns();
+  const recordOf = (id: string) => saved.tools[id.replace(/^catalog\//, '')];
 
   const items = entries.map((e) => ({
     name: (e.data.dependency_name as string) ?? e.data.title,
@@ -40,6 +39,8 @@ export const GET: APIRoute = async () => {
     advisory: (e.data.origin_advisory as string) ?? null,
     blockedReason: (e.data.verification_blocked_reason as string) ?? null,
     providerAgnostic: Boolean(e.data.provider_agnostic),
+    /** Set only on a tool that needs a blocked company's code and is listed because this recipe was tested. */
+    lockdownRecipe: recipeOf(recordOf(e.id), e.data.ecosystem as Ecosystem),
     repo: (e.data.repo_url as string) ?? null,
     homepage: (e.data.homepage_url as string) ?? null, // read by the handoff reconciler (src/lib/handoff/reconcile.ts)
     registry: (e.data.registry_url as string) ?? null,

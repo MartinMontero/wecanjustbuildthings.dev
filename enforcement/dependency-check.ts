@@ -43,6 +43,8 @@ export interface ToolTest {
   tested: string;
   /** The written results. */
   report: string;
+  /** The folder with the records of the sealed runs (see lockdown-evidence.ts). */
+  evidence: string;
 }
 
 export interface Lockdowns {

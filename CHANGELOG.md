@@ -15,9 +15,11 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - Browser Use, Haystack and Mem0 are back in the Catalog, each with a lockdown recipe. We read their code,
   then ran them with the recipe in place, sealed off from the internet. None contacted the five companies.
 - The dependency check has one narrow exception. A tool may need OpenAI's Python library only with a valid
-  lockdown recipe and a test on file for that exact version. A new version is blocked until it is tested.
-- **Check** still marks these tools as a problem, and links to the recipe. **Build** never picks a tool for
-  you if it has to be locked down first.
+  lockdown recipe and the raw logs of sealed runs, which the check reads for itself. A new version, or a
+  change to the recipe's code, is blocked until it is tested.
+- Changing those logs, the list of tests or the check itself now needs two reviews.
+- **Check** still marks these tools as a problem, and links to the recipe. **Build** never puts
+  one of the three in a project, and shows its recipe instead. It no longer picks Ollama or Goose for you.
 
 ## 2026-12-28
 

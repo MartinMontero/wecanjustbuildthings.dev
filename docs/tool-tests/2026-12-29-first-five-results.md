@@ -123,6 +123,10 @@ OpenAI's `openai` package. It makes one exception: a valid lockdown recipe, plus
 the exact version. `data/tool-tests.json` lists those tests. When a new version comes out, the check fails
 until that version has been tested or the tool is taken out.
 
+The records of those runs are in [evidence/](evidence/). After a review, we ran all six again from the
+finished pages so that each record also holds the version, the fingerprints of the files and how the
+program ended. The check compares the fingerprints with the recipe page and reads the raw log itself.
+
 ## What was not covered
 
 - **Aider's and Promptfoo's code was not read.** Their files were searched for addresses belonging to the

@@ -265,7 +265,9 @@
                   <span>{it.ecosystem}</span> · <span>{it.license}</span>
                   {#if it.uses > 0}· <span>{t.usedIn(it.uses)}</span>{/if}
                 </div>
-                {#if it.kind !== 'dataset'}
+                {#if it.lockdownRecipe}
+                  <a class="card-build" href={buildBase.replace('/build/', it.lockdownRecipe)}>{t.openRecipe}</a>
+                {:else if it.kind !== 'dataset'}
                   <button
                     type="button"
                     class="card-build"

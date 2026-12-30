@@ -16,7 +16,7 @@ test('a tool that requires an excluded package is blocked, however deep it sits'
 // The one exception: Python's `openai` library, with a valid recipe and a test of this exact version.
 const locked = (over: { recipes?: string[]; package?: string; version?: string } = {}): Lockdowns => ({
   recipes: new Set(over.recipes ?? ['mem']),
-  tests: { mem: { package: over.package ?? 'mem0ai', version: over.version ?? '2.2.1', tested: '2026-12-29', report: 'r.md' } },
+  tests: { mem: { package: over.package ?? 'mem0ai', version: over.version ?? '2.2.1', tested: '2026-12-29', report: 'r.md', evidence: 'e' } },
 });
 const mem = (requires: string[], extra: Partial<DependencyRecord> = {}) => ({ mem: rec(requires, { package: 'mem0ai', version: '2.2.1', ...extra }) });
 const run = (records: Record<string, DependencyRecord>, locks?: Lockdowns, ecosystem: Ecosystem = 'py') => checkDependencies([tool('mem', ecosystem)], records, orgs, new Date(), locks);

@@ -1,0 +1,12 @@
+package browser-use 1.0.12
+sha256 lockdown.py 40e5dc5cdb63d82362dadf837c52059f0fd9534738a55535684a038d6b17b0aa
+sha256 app.py bca00e2e584ad7adb7b261607c06efa33dc96b70735f57a82d78c54f668e5bf7
+sha256 hosts 7707be3414072f7dc618b2c2c0d627107baa737f1cc6734191bc45d79a0550a2
+INFO     [browser_use.agent.service] Task: Your task here (workspace /tmp/browser-use-piyq_oug)
+INFO     [browser_use.agent.loop] step 1: new_tab('http://ordinary-site.example/CANARY-PATH?q=CANARY-QUERY'); wait_for_load(); print(page_info())
+INFO     [browser_use.agent.service] completed in 2 steps, 1s
+WARNING  [browser_use.agent.judge] The judge failed (UnexpectedModelBehavior), result.judgement is None
+CANARY-RESULT the page says CANARY-PAGE
+http://localhost:11434/v1
+
+exit 0

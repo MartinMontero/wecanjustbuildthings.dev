@@ -80,15 +80,25 @@ A recipe that fails to forbid an excluded LLM provider is **rejected** by the bu
 
 A tool that needs a package from an excluded company fails the build. There is one exception,
 for OpenAI's Python library `openai`, because it calls whatever address it is given. All of
-these must be true, and `enforcement/dependency-check.ts` checks them on every run:
+these must be true, and `enforcement/lockdowns.ts` checks them on every run:
 
 - a valid lockdown recipe targets the tool;
-- `data/tool-tests.json` names a written report of a test with that recipe in place;
+- `data/tool-tests.json` names a written report and the records of two sealed runs, one with a proxy;
+- those records show the tested version, a clean finish, and no contact beyond the computer's own
+  model and the test pages. The program reads the raw log and decides; nobody can just say it passed;
+- the code and blocked names on the recipe page are the ones that ran. Change them and the test no longer counts;
 - the tested package and version are the ones in `data/catalog-dependencies.json`;
 - `openai` is the only excluded package the tool needs.
 
 A new version is blocked until it has been tested. Add a line to `data/tool-tests.json` only
 after [the test](#the-test) above has been done and written down.
+
+We run these tests ourselves, on our own computer. The program can tell that a record is incomplete or
+out of date. It cannot tell that one was forged, so any change to the list, the records, the test
+programs or this check needs two reviews.
+
+The Build page never puts one of these tools in a project. A generated project cannot carry out the
+recipe's steps, so it points to the recipe instead.
 
 ## Verification standards for catalog entries
 

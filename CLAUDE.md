@@ -104,7 +104,9 @@ schema, 2,061 catalog entries — the generated figure: `node scripts/catalog-co
   a flagged page (or a translation of one) requires 2 distinct approving
   reviews, enforced by `.github/workflows/i18n-security-gate.yml` →
   `scripts/i18n-security-gate.mjs` (fails closed: flag honored on base OR head,
-  unreadable pages treated as flagged; unit-tested). NOTE: the gate BLOCKS
+  unreadable pages treated as flagged; unit-tested). The files behind the
+  tested-lockdown exception (`SECURITY_PATHS` in that script) need the same 2
+  reviews. NOTE: the gate BLOCKS
   merging only once marked Required in branch protection (operator item B4);
   until then a red gate is a loud advisory. Treat key handling, self-custody,
   and threat guidance as security-sensitive.

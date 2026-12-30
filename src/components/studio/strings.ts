@@ -27,6 +27,7 @@ export interface StudioStrings {
   ghChecking: string; copied: string; copyKey: string; artifactsIntro: string; artConstitution: string; artSpec: string; artPkg: string;
   vVerified: string; vUnderReview: string; vBlocked: string;
   // Stage 2 — one start, one path:
+  lockedHead: string; lockedBody: string; lockedLink: string;
   st1: string; st2: string; st3: string; digits: string; beginHead: string; freshHead: string; freshBody: string; keepHead: string; bringHead: string; bringBody: string; h1: string; fromPlan: string; fromPlanBody: string; problemQ: string; diffQ: string; diffPh: string; tenqLink: string; netGeneral: string; netHelp: string; showExamples: string; nameWhy: string; next1: string; next2: string; back2: string; h2: string; lead2: string; pieceMore: string; instead: string; licenseIs: string; addMore: string; teach: string; ready: string; searchAll: string; bringBack: string; allFits: string; leftOne: string; leftMany: string; replaceHead: string; replaceBody: string; replaceYes: string; keep: string; overHead: string; overBody: string; overYes: string; h3: string; lead3: string; waysLabel: string; zipName: string; zipBrief: string; ghName: string; ghBrief: string; gooseName: string; gooseBrief: string; inside: string;
   left: Record<Exclude<SessionLeftOut['status'], 'matched_eligible' | 'reference_only' | 'reasoning_gap'>, string>;
 }
@@ -90,6 +91,7 @@ en: {
   nameWhy: 'Add a name and why it matters (optional)', next1: 'See my blueprint', next2: 'Build it', back2: 'Back', h2: 'Your blueprint',
   lead2: 'A small set of tools picked for what you described. Keep it as it is, or change any piece. Every option passed our policy screening, and its label shows whether its license is verified or still under review.',
   pieceMore: 'Details and other options', instead: 'Use this instead:', licenseIs: 'License:', addMore: 'Add more, if you want to',
+  lockedHead: 'Kept out of this build until it is locked down', lockedBody: 'It needs code from OpenAI. It is safe only with every step of its lockdown recipe, and a build cannot do those steps for you.', lockedLink: 'open the recipe',
   teach: 'Teach your AI a method only you know', ready: 'Drop in a ready-made skill', searchAll: 'Search the full catalog',
   allFits: 'How it all comes together', bringBack: 'Bring back your agent’s suggestions', leftOne: '1 piece of your plan did not carry over',
   leftMany: '{n} pieces of your plan did not carry over',
@@ -160,6 +162,7 @@ es: {
   back2: 'Atrás', h2: 'Tu plano',
   lead2: 'Un conjunto pequeño de herramientas elegidas para lo que describiste. Déjalo así, o cambia cualquier pieza. Cada opción pasó nuestro filtro de política, y su etiqueta indica si su licencia está verificada o sigue en revisión.',
   pieceMore: 'Detalles y otras opciones', instead: 'Usar esta en su lugar:', licenseIs: 'Licencia:', addMore: 'Añade más, si quieres',
+  lockedHead: 'Queda fuera de este proyecto hasta que se bloquee', lockedBody: 'Necesita código de OpenAI. Solo es segura si sigues todos los pasos de su receta de bloqueo, y este proyecto no puede hacerlos por ti.', lockedLink: 'abrir la receta (en inglés)',
   teach: 'Enseña a tu IA un método que solo tú conoces', ready: 'Agrega una habilidad lista para usar', searchAll: 'Busca en todo el catálogo',
   allFits: 'Cómo se une todo', bringBack: 'Trae las sugerencias de tu agente', leftOne: '1 pieza de tu plan no se incluyó', leftMany: '{n} piezas de tu plan no se incluyeron',
   left: { blocked: 'bloqueada por la política', unmatched_dependency: 'no está en el catálogo, una persona debe revisarla', rule_conflict: 'rompe una regla que tú pusiste', matched_advisory: 'tiene una advertencia que no aceptaste', matched_under_review: 'revisión sin terminar, y no la aceptaste así', unchecked: 'no se pudo revisar' },
@@ -227,6 +230,7 @@ ar: {
   next1: 'اعرض مخططي', next2: 'ابنِه', back2: 'رجوع', h2: 'مخططك',
   lead2: 'مجموعة صغيرة من الأدوات اختيرت لما وصفته. اتركها كما هي، أو غيّر أي قطعة. اجتاز كل خيار فحص السياسة لدينا، وتوضّح علامته هل ترخيصه مُتحقَّق أم ما زال قيد المراجعة.',
   pieceMore: 'التفاصيل وخيارات أخرى', instead: 'استخدم هذه بدلاً منها:', licenseIs: 'الترخيص:', addMore: 'أضِف المزيد إن أردت',
+  lockedHead: 'أداة خارج هذا المشروع إلى أن تُطبَّق وصفة الحظر', lockedBody: 'تحتاج إلى شيفرة من OpenAI. لا تكون آمنة إلا باتباع كل خطوات وصفة الحظر الخاصة بها، ولا يستطيع هذا المشروع تنفيذها نيابةً عنك.', lockedLink: 'افتح الوصفة (بالإنجليزية)',
   teach: 'علّم وكيلك طريقة تعرفها أنت وحدك', ready: 'أضِف مهارة جاهزة', searchAll: 'ابحث في الكتالوج كاملاً', allFits: 'كيف يتكامل كل شيء', bringBack: 'أحضِر اقتراحات وكيلك',
   leftOne: 'قطعة واحدة من خطتك لم تنتقل', leftMany: 'عدد قطع خطتك التي لم تنتقل: {n}',
   left: { blocked: 'تحظرها السياسة', unmatched_dependency: 'ليست في الكتالوج، ويجب أن يراجعها شخص', rule_conflict: 'تخالف قاعدة وضعتها', matched_advisory: 'عليها تحذير لم تقبله', matched_under_review: 'المراجعة لم تكتمل، ولم تقبل ذلك', unchecked: 'تعذّر فحصها' },

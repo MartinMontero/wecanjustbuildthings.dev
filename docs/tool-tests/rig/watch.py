@@ -49,7 +49,7 @@ def answer(path,body):
     except Exception: b={}
     if 'embeddings' in path:
         x=b.get('input'); n=len(x) if isinstance(x,list) and x and not isinstance(x[0],int) else 1
-        import base64; v=[0.01]*int(b.get('dimensions') or (768 if '768' in str(b.get('model')) else 1536)); e=base64.b64encode(struct.pack(f'<{len(v)}f',*v)).decode() if b.get('encoding_format')=='base64' else v
+        import base64; v=[0.01]*int(b.get('dimensions') or (768 if 'nomic' in str(b.get('model')) or '768' in str(b.get('model')) else 1536)); e=base64.b64encode(struct.pack(f'<{len(v)}f',*v)).decode() if b.get('encoding_format')=='base64' else v
         return {'object':'list','model':'m','data':[{'object':'embedding','index':i,'embedding':e} for i in range(n)],'usage':{'prompt_tokens':1,'total_tokens':1}}
     if path.endswith('/models'): return {'object':'list','data':[{'id':'stand-in','object':'model','created':1,'owned_by':'me'}]}
     if 'chat/completions' in path:
