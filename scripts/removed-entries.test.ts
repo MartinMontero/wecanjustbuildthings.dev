@@ -21,14 +21,19 @@ test('the 16 tools that require OpenAI code are gone and stay gone', () => {
 });
 
 test('a removed tool is recognised by the display name an import would use', () => {
-  assert.ok(isRemoved({ name: 'Browser Use', ecosystem: 'py' }));
+  assert.ok(isRemoved({ name: 'GPT_Pilot', ecosystem: 'py' }));
   assert.ok(isRemoved({ name: 'CAMEL-AI', ecosystem: 'py' }));
   for (const r of REMOVED) assert.ok(isRemoved(r), r.name);
-  assert.equal(REMOVED.filter((r) => r.reason.includes("OpenAI's own code library")).length, 39);
+  assert.equal(REMOVED.filter((r) => r.reason.includes("OpenAI's own code library")).length, 36);
+});
+
+test('Browser Use, Haystack and Mem0 are back, with their lockdown recipes', () => {
+  for (const name of ['browser-use', 'Haystack', 'Mem0']) assert.equal(isRemoved({ name, ecosystem: 'py' }), false, name);
 });
 
 test('AI tools that can be pointed at a banned company stay out until they have a lockdown recipe', () => {
-  assert.equal(REMOVED.filter((r) => r.reason.includes('lockdown recipe')).length, 67);
+  assert.equal(REMOVED.filter((r) => r.reason.includes('lockdown recipe')).length, 68);
+  assert.ok(isRemoved({ name: 'LLM Guard', ecosystem: 'py' }), 'needs tiktoken, which OpenAI makes');
   assert.ok(isRemoved({ name: 'OpenCode', ecosystem: 'js' }));
   assert.ok(isRemoved({ name: 'AnythingLLM', ecosystem: 'js' }));
   assert.equal(isRemoved({ name: 'Goose', ecosystem: 'rust' }), false, 'Goose has its recipe');

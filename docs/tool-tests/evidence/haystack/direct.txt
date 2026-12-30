@@ -1,0 +1,20 @@
+package haystack-ai 3.6.0
+proxy none
+installed annotated-types anyio attrs certifi charset-normalizer distro docstring-parser filetype h11 haystack-ai httpcore httpcore2 httpx httpx2 idna jinja2 jiter jsonschema jsonschema-specifications lazy-imports markupsafe more-itertools networkx numpy openai pip posthog pydantic pydantic-core python-dateutil pyyaml referencing requests rpds-py sniffio tenacity tqdm truststore typing-extensions typing-inspection tzdata urllib3
+sha256 lockdown.py e3ee71d50278e76d335d5eab5decfc47fe37abc9f159d208fa49f8119151f148
+sha256 app.py a04da22010b5935b66fd8b7b64e07dbc00cfae4e57c340a1950ade87a9ec5124
+sha256 hosts 6c5e0bd6e2de46bdfe22a11ce860b9ed55bb4a099f0a042749a5c2931a64bcbb
+QueryExpander failed to parse the ChatGenerator response: Hello from the stand-in model.. Returning only the original query. Error: Expecting value: line 1 column 1 (char 0)
+LLMRanker failed while processing the chat response. Returning the deduplicated input documents unranked. Error: Expecting value: line 1 column 1 (char 0)
+Hello from the stand-in model.
+http://localhost:11434/v1/
+{'queries': ['CANARY-EXPAND']}
+1536
+dict_keys(['documents'])
+  0%|          | 0/1 [00:00<?, ?it/s]FaithfulnessEvaluator failed to parse the ChatGenerator response: Hello from the stand-in model.. Setting the result for this input to None. Error: Expecting value: line 1 column 1 (char 0)
+100%|██████████| 1/1 [00:00<00:00, 51.95it/s]
+FaithfulnessEvaluator failed for 1 out of 1 inputs. The results for these inputs are None.
+dict_keys(['results', 'meta', 'score', 'individual_scores'])
+1 query(s) failed and were excluded from the score.
+
+exit 0

@@ -41,6 +41,12 @@ export const REMOVED: RemovedEntry[] = [
     reason: "Pulls in `facebookgo/clock`, a code library made by Meta (github.com/facebookarchive/clock).",
     removed: '2026-12-28',
   },
+  {
+    name: 'LLM Guard',
+    ecosystem: 'py',
+    reason: "Requires `tiktoken`, OpenAI's word counter, and has no lockdown recipe yet.",
+    removed: '2026-12-29',
+  },
   // Each of these requires OpenAI's own `openai` package (checked on PyPI, 2026-12-28).
   ...[
     'agentscope',
@@ -61,11 +67,11 @@ export const REMOVED: RemovedEntry[] = [
     'vocode',
   ].map((name) => ({ name, ecosystem: 'py', reason: "Requires OpenAI's own code library to run.", removed: '2026-12-28' })),
   // Found by the dependency check the same day, each in the tool's own package or repository.
+  // To bring one back: write its lockdown recipe, test it, and add the test to data/tool-tests.json.
   ...(
     [
       ["AgenticsJS", 'js'],
       ["Aider", 'py'],
-      ["browser-use", 'py'],
       ["ChatDev", 'py'],
       ["continual-harness", 'py'],
       ["Devika", 'py'],
@@ -74,11 +80,9 @@ export const REMOVED: RemovedEntry[] = [
       ["Graphiti (Zep)", 'py'],
       ["GraphRAG", 'py'],
       ["Guardrails AI", 'py'],
-      ["Haystack", 'py'],
       ["Invariant", 'py'],
       ["LLMling-Agent", 'py'],
       ["LocalAI", 'go'],
-      ["Mem0", 'py'],
       ["OmniParser", 'py'],
       ["Pipecat", 'py'],
       ["Promptfoo", 'js'],

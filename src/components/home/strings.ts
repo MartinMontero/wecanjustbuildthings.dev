@@ -62,7 +62,7 @@ export const HOME: Record<Lang, HomeStrings> = {
     ],
     receiptsTitle: 'Every claim has a receipt',
     receiptsBody: 'Before we call a tool verified, its license is confirmed at a specific commit, and the evidence is on its page. Until then, the page says it is under review.',
-    receiptsPolicy: 'Anything owned by Meta, OpenAI or xAI is kept out automatically.',
+    receiptsPolicy: 'We keep out tools that send people’s data to Meta, OpenAI, xAI, X or Oracle.',
     receiptsLink: 'Check something you already use',
     receipts: {
       ok: { title: 'Verified', body: 'License confirmed at a specific commit.' },

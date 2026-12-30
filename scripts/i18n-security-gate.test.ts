@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { englishSourceOf, hasSecuritySensitiveFlag, distinctApprovals, flaggedSources } from './i18n-security-gate.mjs';
+import { existsSync } from 'node:fs';
+import { SECURITY_PATHS, isSecurityPath, englishSourceOf, hasSecuritySensitiveFlag, distinctApprovals, flaggedSources } from './i18n-security-gate.mjs';
 
 // ---- path mapping: locale variants inherit the English source's flag ----
 
@@ -104,4 +105,16 @@ test('flaggedSources treats absent-at-one-ref (null) as an honest read, not a fa
   const src = 'src/content/docs/guides/new.mdx';
   const out = await flaggedSources([src], loader({ [src]: PLAIN }, { [src]: null }));
   assert.equal(out.size, 0);
+});
+
+test('a change to the lockdown exception alone needs two reviews', async () => {
+  const none = async () => null;
+  for (const path of ['data/tool-tests.json', 'docs/tool-tests/evidence/mem0/direct.jsonl', 'docs/tool-tests/2026-12-29-first-five-results.md', 'docs/tool-tests/rig/watch.py', 'enforcement/lockdown-evidence.ts', 'enforcement/dependency-check.ts', 'scripts/i18n-security-gate.mjs']) {
+    assert.deepEqual([...(await flaggedSources([path], none))], [path], path);
+  }
+  for (const path of ['data/tool-tests.json.md', 'docs/tool-tests-old/a.md', 'data/catalog-count.json', 'README.md']) assert.equal(isSecurityPath(path), false, path);
+  for (const p of SECURITY_PATHS) assert.ok(existsSync(p), `${p} was moved, so nothing guards it now`);
+  const one = [{ user: { login: 'a' }, state: 'APPROVED' }];
+  assert.ok(distinctApprovals([...one, { user: { login: 'author' }, state: 'APPROVED' }], 'author') < 2, 'one approval and the author is not enough');
+  assert.equal(distinctApprovals([...one, { user: { login: 'b' }, state: 'APPROVED' }], 'author'), 2);
 });

@@ -4,7 +4,7 @@ Astro Starlight site on Cloudflare that guides builders who direct AI agents,
 whatever their background, through agentic software development. Four components share ONE client-side build-session
 object: Build Studio, Mentor Engine, Skills Creator, Catalog. Plus a Hosting Cost
 Estimator module and a dataset-backed catalog pipeline (Astro 7 Content Layer Zod
-schema, 2,058 catalog entries — the generated figure: `node scripts/catalog-count.mjs` → `data/catalog-count.json`; 1,229 tools/libraries/etc + 829 datasets).
+schema, 2,060 catalog entries — the generated figure: `node scripts/catalog-count.mjs` → `data/catalog-count.json`; 1,231 tools/libraries/etc + 829 datasets).
 
 ## Project graph
 
@@ -26,8 +26,8 @@ schema, 2,058 catalog entries — the generated figure: `node scripts/catalog-co
    find one beyond the permitted exception, flag it — do not add more.
 
 2. VENDOR EXCLUSIONS. NEVER add dependencies, SDKs, endpoints, fonts, or
-   references from Meta, OpenAI, or xAI. GOOGLE IS EXPLICITLY PERMITTED (Google
-   Fonts, Analytics, reCAPTCHA, Maps, OSV-Scanner, Lighthouse). ONLY Meta/OpenAI/
+   references from Meta, OpenAI, xAI, or Oracle. GOOGLE IS EXPLICITLY PERMITTED (Google
+   Fonts, Analytics, reCAPTCHA, Maps, OSV-Scanner, Lighthouse). ONLY Meta/OpenAI/Oracle/
    xAI are excluded. xAI includes X (formerly Twitter).
 
 3. CLOUDFLARE-NATIVE. Stay on Cloudflare Workers (static `dist/` assets + the `/api/*` Worker) + existing D1/KV/R2/Workers
@@ -47,7 +47,7 @@ schema, 2,058 catalog entries — the generated figure: `node scripts/catalog-co
 ## Stop-and-ask triggers — halt and ask the human
 - A task would require guessing missing or ambiguous information.
 - A change would weaken or bypass `operational_advisory`.
-- A change would add a Meta/OpenAI/xAI dependency, or a new runtime inference call.
+- A change would add a Meta/OpenAI/xAI/Oracle dependency, or a new runtime inference call.
 - Any migration off Cloudflare is implied.
 - A change would weaken, disable, or bypass the i18n freshness or security-gate
   checks (treat them like `operational_advisory` — additive only).
@@ -104,7 +104,9 @@ schema, 2,058 catalog entries — the generated figure: `node scripts/catalog-co
   a flagged page (or a translation of one) requires 2 distinct approving
   reviews, enforced by `.github/workflows/i18n-security-gate.yml` →
   `scripts/i18n-security-gate.mjs` (fails closed: flag honored on base OR head,
-  unreadable pages treated as flagged; unit-tested). NOTE: the gate BLOCKS
+  unreadable pages treated as flagged; unit-tested). The files behind the
+  tested-lockdown exception (`SECURITY_PATHS` in that script) need the same 2
+  reviews. NOTE: the gate BLOCKS
   merging only once marked Required in branch protection (operator item B4);
   until then a red gate is a loud advisory. Treat key handling, self-custody,
   and threat guidance as security-sensitive.

@@ -16,6 +16,10 @@ export interface StackCandidate {
   advisory?: string | null;
   /** How much of what it needs was read (see enforcement/dependency-check.ts). */
   deps?: string | null;
+  /** Set on a tool that is listed only with a lockdown recipe. */
+  providerAgnostic?: boolean;
+  /** The recipe a tool may only be used with, because it needs a blocked company's code. */
+  lockdownRecipe?: string | null;
 }
 
 /**
@@ -25,20 +29,23 @@ export interface StackCandidate {
  * and never picked for the builder. `verified` is the *additional* human-review bar.
  * Generated stacks therefore admit both `verified` and `under_review` entries —
  * the Studio labels which is which (★) rather than silently presenting all as
- * fully vetted — but never `blocked` (failed) entries or datasets.
+ * fully vetted — but never `blocked` (failed) entries or datasets. A tool that is safe
+ * only with its lockdown recipe stays out too: a generated project cannot carry the recipe's
+ * steps, such as the hosts file, so the Studio points to the recipe instead.
  */
 export function eligibleForStack(it: StackCandidate): boolean {
-  return it.kind !== 'dataset' && it.verification !== 'blocked';
+  return it.kind !== 'dataset' && it.verification !== 'blocked' && !it.lockdownRecipe;
 }
 
 /**
  * Whether an eligible tool may be the DEFAULT auto-pick. Advisory entries
  * (Meta/OpenAI/xAI-origin, permissively licensed) are eligible and selectable as
  * an explicit, warning-labelled alternative, but must never be auto-selected — so
- * e.g. `react` is never the default app framework over Svelte.
+ * e.g. `react` is never the default app framework over Svelte. The same goes for a
+ * tool the builder has to lock down before using it.
  */
 export function autoPickable(it: StackCandidate): boolean {
-  return !it.advisory && it.deps !== 'none' && it.deps !== 'partial';
+  return !it.advisory && !it.providerAgnostic && it.deps !== 'none' && it.deps !== 'partial';
 }
 
 /** What to say about a tool whose dependencies were not read all the way down. */

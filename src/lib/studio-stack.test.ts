@@ -55,6 +55,12 @@ test('autoPickable forbids advisory tools as the default pick (react is never th
   assert.ok(!autoPickable({ kind: 'tool', verification: 'verified', advisory: 'meta' }));
 });
 
+test('a tool that has to be locked down first is never picked for the builder', () => {
+  assert.equal(autoPickable({ kind: 'tool', verification: 'verified', deps: 'all', providerAgnostic: true }), false);
+  assert.ok(eligibleForStack({ kind: 'tool', verification: 'verified', providerAgnostic: true, lockdownRecipe: null }), 'they can still choose it');
+  assert.ok(!eligibleForStack({ kind: 'tool', verification: 'verified', lockdownRecipe: '/recipes/mem0-provider-lockdown/' }), 'safe only with a recipe the project cannot carry');
+});
+
 test('advisoryRank orders advisory tools last', () => {
   assert.equal(advisoryRank({ advisory: null }), 0);
   assert.equal(advisoryRank({ advisory: 'meta' }), 1);

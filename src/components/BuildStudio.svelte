@@ -29,7 +29,7 @@
     url: string; ecosystem: string; category: string;
     protocols: string[]; license: string; verification: string; uses: number; desc: string; repo: string | null;
     licenseUrl?: string | null; commit?: string | null; verifiedAt?: string | null;
-    advisory?: string | null; blockedReason?: string | null; providerAgnostic?: boolean;
+    advisory?: string | null; blockedReason?: string | null; providerAgnostic?: boolean; lockdownRecipe?: string | null;
     maintenance?: string; version?: string | null;
     /** How much of what it needs was read, and the version that was read. */
     deps?: string | null; checkedVersion?: string | null;
@@ -80,6 +80,11 @@
   let extra = $state<Set<string>>(new Set());
   let seededTool = $state<string | null>(null);
   let seedLink: string | null = null;
+  // Tools that are safe only with their lockdown recipe. They never enter a stack; the
+  // ones the builder asked for are named, with a link to the recipe.
+  type Locked = { name: string; url: string; desc: string; recipe: string };
+  let lockedTools = $state<Locked[]>([]);
+  let keptOut = $state<Locked[]>([]);
   // Slice B: the vetted Goose-extension allowlist (from /extensions.json) and the
   // extensions staged on the session — both feed the recipe serializer.
   let allowlist = $state<ExtensionAllowlist>({ byId: {} });
@@ -140,7 +145,15 @@
     try { const res = await fetch('/catalog.json'); const all: (Omit<Item, 'packageName'> & { kind?: string })[] = await res.json();
       const names = uniqueNames(all);
       items = all.filter(eligibleForStack).map((i) => ({ ...i, packageName: i.name, name: names.get(i.url) ?? i.name }));
-      if (seedLink) addSeed(resolveSeed(seedLink, all)); } catch { /* offline */ }
+      lockedTools = all.flatMap((i) => (i.lockdownRecipe ? [{ name: names.get(i.url) ?? i.name, url: i.url, desc: i.desc, recipe: i.lockdownRecipe }] : []));
+      const seeded = seedLink ? resolveSeed(seedLink, all) : null;
+      keptOut = lockedTools.filter((l) => l.name === seeded || extra.has(l.name));
+      if (keptOut.length) {
+        const out = new Set(keptOut.map((l) => l.name));
+        extra = new Set([...extra].filter((n) => !out.has(n)));
+        if (seededTool && out.has(seededTool)) seededTool = null;
+      }
+      addSeed(seeded); } catch { /* offline */ }
     // Load the same excluded-org policy the dependency checker uses, so the
     // Studio can re-verify its own assembled stack in-browser (Movement 4).
     try { const pr = await fetch('/policy.json'); policyOrgs = (await pr.json()).orgs ?? []; } catch { /* offline: stack stays unverified in-browser, flow still works */ }
@@ -376,7 +389,7 @@
     seedLink = null;
     projectName = ''; problem = ''; goal = ''; success = '';
     protocols = new Set(['atproto']); swaps = {}; removed = new Set(); extra = new Set();
-    seededTool = null; mentorAnswers = {}; authoredSkills = []; customSkills = {}; sessionExtensions = [];
+    keptOut = []; seededTool = null; mentorAnswers = {}; authoredSkills = []; customSkills = {}; sessionExtensions = [];
     aiProposals = []; aiApplied = new Set(); aiReflected = false; aiError = ''; agentResponse = '';
     handoff = 'zip'; step = 1; plan = null; ghResult = ''; restoredReflection = null;
     addQuery = ''; skName = ''; skDesc = ''; skSteps = ''; skSource = '';
@@ -462,6 +475,11 @@
   const addResults = $derived.by(() => {
     const q = addQuery.trim().toLowerCase();
     return q ? items.filter((it) => `${it.name} ${it.desc}`.toLowerCase().includes(q)).slice(0, 8) : ([] as Item[]);
+  });
+
+  const lockedResults = $derived.by(() => {
+    const q = addQuery.trim().toLowerCase();
+    return q ? lockedTools.filter((it) => `${it.name} ${it.desc}`.toLowerCase().includes(q)) : [];
   });
 
   function toggleProto(p: string) { const n = new Set(protocols); n.has(p) ? n.delete(p) : n.add(p); protocols = n; swaps = {}; removed = new Set(); }
@@ -887,6 +905,16 @@ manuals with the knowledge-to-skills-pipeline).
     {/if}
   {/snippet}
 
+  {#snippet lockedNote(list: Locked[])}
+    {#if list.length}
+      <div class="left-out locked">
+        <strong><span aria-hidden="true">!</span> {t.lockedHead}</strong>
+        <p>{t.lockedBody}</p>
+        <ul>{#each list as l (l.url)}<li><bdi dir="ltr">{l.name}</bdi>: <a href={`${home}${l.recipe}`}>{t.lockedLink}</a></li>{/each}</ul>
+      </div>
+    {/if}
+  {/snippet}
+
   {#snippet evidence(it: Item)}
     <p><strong>{t.licenseIs}</strong> {it.license} · {it.ecosystem}</p>
     {#if hasVerifiedReceipt(it)}
@@ -974,6 +1002,7 @@ manuals with the knowledge-to-skills-pipeline).
     <p>{t.lead2}</p>
     {#if !problem.trim()}<p class="hint">{t.bpEmpty}</p>{/if}
     {@render leftOut()}
+    {@render lockedNote(keptOut)}
     <ol class="pieces">
       {#each blueprint as p (p.capId)}
         <li class="piece" class:off={removed.has(p.capId)}>
@@ -1081,6 +1110,7 @@ manuals with the knowledge-to-skills-pipeline).
         <div class="fold">
           <label class="field"><span>{t.add}</span><input bind:value={addQuery} placeholder={t.searchCatalogPh} /></label>
           {#if addResults.length}<ul class="cards">{#each addResults as it (it.name)}<li class="pick"><label><input type="checkbox" checked={chosen.has(it.name)} onchange={() => toggleTool(it.name)} /><span class="pick-name">{it.name}{primaryNames.has(it.name) ? ' ★' : ''}</span><span class="hint">{it.ecosystem} · {it.license} <span class="vbadge vbadge--{it.verification}">{verificationLabel(it.verification)}</span></span></label></li>{/each}</ul>{/if}
+          {@render lockedNote(lockedResults)}
           <p class="hint"><strong>{chosen.size.toLocaleString(lang)}</strong> {t.selected}.</p>
         </div>
       </details>
@@ -1120,6 +1150,7 @@ manuals with the knowledge-to-skills-pipeline).
     <h2 tabindex="-1">{t.h3}</h2>
     <p>{t.lead3}</p>
     {@render leftOut()}
+    {@render lockedNote(keptOut)}
     <!-- A policy match PAUSES every way out: no zip, GitHub, Goose, copying or
          reading the files, until the stack is clean again. -->
     {#if policyMatches.length}

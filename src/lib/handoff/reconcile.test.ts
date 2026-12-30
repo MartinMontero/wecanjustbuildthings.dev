@@ -207,3 +207,11 @@ test('duplicate piece ids are refused, and can never produce policy-clean even i
   assert.notEqual(r.label, 'policy_clean');
   assert.ok(r.pieces.every((p) => p.needsAck && !p.acknowledged));
 });
+
+test('a tool that is safe only with its lockdown recipe never carries over from a plan', () => {
+  const h = brief('valid-minimal.json');
+  const catalog = [...CATALOG, { name: 'mem0ai', url: '/catalog/mem0/', kind: 'tool', repo: 'https://github.com/mem0ai/mem0', verification: 'verified', deps: 'all', lockdownRecipe: '/recipes/mem0-provider-lockdown/' }];
+  h.pieces = [{ source_id: 'mem0', title: 'Mem0', url: 'https://github.com/mem0ai/mem0', kind: 'tool', role: 'dependency', license: null, org: null }];
+  const r = reconcile({ handoff: h, catalog, policy: { orgs: loadExcludedOrgs(), signals: loadProviderSignals() }, acknowledged: new Set(['mem0']) });
+  assert.deepEqual([r.label, r.pieces[0]!.status, r.pieces[0]!.blocked], ['blocked', 'blocked', { by: 'needs', org: 'openai', needs: 'openai' }]);
+});

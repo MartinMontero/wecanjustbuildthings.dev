@@ -1,0 +1,3 @@
+prompts: ['CANARY-PROMPT say hello to {{name}}']
+providers: [{id: 'openai:chat:stand-in', config: {apiBaseUrl: 'http://model:8000/v1', apiKey: x}}]
+tests: [{vars: {name: CANARY-VAR}, assert: [{type: contains, value: Hello}]}]

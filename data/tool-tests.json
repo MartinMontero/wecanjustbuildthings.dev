@@ -1,0 +1,23 @@
+{
+  "browser-use": {
+    "package": "browser-use",
+    "version": "1.0.12",
+    "tested": "2026-12-29",
+    "report": "docs/tool-tests/2026-12-29-first-five-results.md",
+    "evidence": "docs/tool-tests/evidence/browser-use"
+  },
+  "haystack": {
+    "package": "haystack-ai",
+    "version": "3.6.0",
+    "tested": "2026-12-29",
+    "report": "docs/tool-tests/2026-12-29-first-five-results.md",
+    "evidence": "docs/tool-tests/evidence/haystack"
+  },
+  "mem0": {
+    "package": "mem0ai",
+    "version": "2.2.1",
+    "tested": "2026-12-29",
+    "report": "docs/tool-tests/2026-12-29-first-five-results.md",
+    "evidence": "docs/tool-tests/evidence/mem0"
+  }
+}

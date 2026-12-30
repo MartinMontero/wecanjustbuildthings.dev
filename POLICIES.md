@@ -7,20 +7,43 @@ Agents and skills should read this file first.
 
 ## The exclusion policy
 
-A dependency is excluded from the catalog if it is **owned by**, or **routes data
-to**, any of:
+The purpose is to keep people's data out of the reach of five companies with a record
+of misusing or mishandling it: **Meta**, **OpenAI**, **xAI** and **X** (formerly
+Twitter), and **Oracle**. Judge a tool by **where data goes and who controls it**, not
+by who wrote it or whose name appears in it. The record, with sources, is on the site.
 
-- **Meta** (Facebook, Instagram, WhatsApp, Threads, Reality Labs, Oculus)
-- **OpenAI**
-- **xAI** (Grok) and **X** (formerly Twitter)
+- **Kept out:** anything that sends data to one of the five, or needs their account,
+  device, tracker, ad kit or cloud.
+- **Only with a provider-lockdown recipe:** anything that can reach them but works
+  without them.
+- **Can be listed, with an origin label:** something they made that is open source and
+  has passed the test below. Until it has, it stays out.
+- **Never a reason to exclude:** a mention, research, criticism, or a privacy warning.
+
+### The test
+
+Never accept a README, a marketing page, a license badge or a tool's own description
+as evidence of where data goes. A pass needs all four:
+
+1. The source is open, under a recognized open-source license.
+2. The source was read: every place it, or a package it needs, can open a connection.
+3. The tool was run and used with every connection recorded, and none reached the five.
+4. The result is written down: version, date, what was done, what was not covered.
+
+If any part is missing, say "not tested". Do not say "sends nothing".
+
+Requiring OpenAI's client library is not in itself a reason to exclude a tool: the
+library calls whichever address it is given. Check every place the tool creates a
+client, its search (embedding) model, and any tracing or usage reporting.
+
+**The programs below do not run this test.** They look for names, packages and
+addresses, and they still block by owner. That is deliberate: a tool made by one of
+the five stays blocked until someone has done the test. Entries that
+already carry a `meta-origin` label from before this rule still need it too.
 
 The machine-readable list is `enforcement/excluded-organizations.yaml`, with
 per-ecosystem signals. The data-flow signals are
 `enforcement/excluded-provider-signals.yaml`.
-
-This is about **ownership and data flow, not topics**. A library that mentions one
-of these companies is fine; one published by them, or one that ships a client
-sending data to them, is not.
 
 ## Three-layer enforcement (blocking)
 
@@ -52,6 +75,32 @@ contract (enforced by `enforcement/cli.ts layer3 --recipes`):
 - verification steps must block the excluded providers' endpoints.
 
 A recipe that fails to forbid an excluded LLM provider is **rejected** by the build.
+
+### The one exception to the dependency block
+
+A tool that needs a package from an excluded company fails the build. There is one exception,
+for two of OpenAI's Python packages: `openai`, because it calls whatever address it is given, and
+`tiktoken`, a word counter, because it only fetches files from one address, which can be blocked. All of
+these must be true, and `enforcement/lockdowns.ts` checks them on every run:
+
+- a valid lockdown recipe targets the tool;
+- `data/tool-tests.json` names a written report and the records of two sealed runs, one with a proxy;
+- those records show the tested version, a clean finish, and no contact beyond the computer's own
+  model and the test pages. The program reads the raw log and decides; nobody can just say it passed;
+- the code and blocked names on the recipe page are the ones that ran. Change them and the test no longer counts;
+- the tested package and version are the ones in `data/catalog-dependencies.json`;
+- those two are the only excluded packages the tool needs, and the only ones installed in the test;
+- the recipe blocks `api.openai.com`, and OpenAI's file storage too if `tiktoken` is there.
+
+A new version is blocked until it has been tested. Add a line to `data/tool-tests.json` only
+after [the test](#the-test) above has been done and written down.
+
+We run these tests ourselves, on our own computer. The program can tell that a record is incomplete or
+out of date. It cannot tell that one was forged, so any change to the list, the records, the test
+programs or this check needs two reviews.
+
+The Build page never puts one of these tools in a project. A generated project cannot carry out the
+recipe's steps, so it points to the recipe instead.
 
 ## Verification standards for catalog entries
 

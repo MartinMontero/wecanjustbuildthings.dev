@@ -12,7 +12,9 @@ const ctx = {
   orgs: loadExcludedOrgs(),
   signals: loadProviderSignals(),
 };
-const recipes = collectDocEntries('src/content/docs/recipes').entries.filter((e) => e.file.includes('-lockdown'));
+const all = collectDocEntries('src/content/docs/recipes').entries.filter((e) => e.file.includes('-lockdown'));
+// The three Python recipes are set up in a file, not in the terminal: see python-lockdown-recipes.test.ts.
+const recipes = all.filter((r) => ['goose', 'ollama'].includes(String(r.frontmatter.target_entry_slug)));
 
 // On Windows a bare `bash` can mean the Linux subsystem, so Git's own is named.
 const GIT_BASH = 'C:/Program Files/Git/bin/bash.exe';
@@ -22,8 +24,8 @@ const POWERSHELL = (process.platform === 'win32' ? ['powershell.exe', 'pwsh'] : 
 /** Windows checkouts can end lines with CRLF. */
 const pageText = (raw: string) => raw.replaceAll('\r\n', '\n');
 
-test('Goose and Ollama each have a recipe', () => {
-  assert.deepEqual(recipes.map((r) => r.frontmatter.target_entry_slug).sort(), ['goose', 'ollama']);
+test('every lockdown recipe is known here, so none goes untested', () => {
+  assert.deepEqual(all.map((r) => r.frontmatter.target_entry_slug).sort(), ['browser-use', 'goose', 'haystack', 'mem0', 'ollama']);
 });
 
 for (const recipe of recipes) {

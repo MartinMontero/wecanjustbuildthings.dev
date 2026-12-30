@@ -99,6 +99,53 @@ async function starter(page) {
 // ---- specs (extend this list as islands gain behavior) --------------------------
 const TESTS = [
   {
+    name: 'Tools that are safe only with a lockdown recipe never enter a build, and say where the recipe is',
+    async run(browser) {
+      const locked = JSON.parse(readFileSync('dist/catalog.json', 'utf8')).filter((i) => i.lockdownRecipe);
+      assert.deepEqual(locked.map((i) => i.name).sort(), ['browser-use', 'haystack-ai', 'mem0ai']);
+      const absent = async (page, name) => {
+        const s = await readSession(page);
+        assert.ok(!s.adjustments.extra.includes(name) && s.seededTool !== name, `${name} was not added`);
+        assert.ok(!(await page.locator('.piece .tool-name').allInnerTexts()).includes(name), `${name} is not a piece`);
+      };
+      await Promise.all(locked.map((it) => withPage(browser, {}, async (page) => {
+        // By link, in one language each way.
+        const lang = it.name === 'mem0ai' ? '/ar' : it.name === 'haystack-ai' ? '/es' : '';
+        await page.goto(`${BASE}${lang}/build/?seed=${encodeURIComponent(it.url)}`, { waitUntil: 'load' });
+        await railReady(page);
+        assert.equal(await page.locator('.locked a').first().getAttribute('href'), `${lang}${it.lockdownRecipe}`);
+        await page.waitForFunction(() => location.search === '');
+        await absent(page, it.name);
+        // By hand, in the full catalog search.
+        await page.locator('details.advanced summary').last().click();
+        await page.locator('details.advanced input').last().fill(it.name);
+        await page.locator('details.advanced .locked a').first().waitFor();
+        assert.equal(await page.locator('.pick-name', { hasText: new RegExp(`^${it.name}( ★)?$`) }).count(), 0);
+        // Its own page leads to the recipe.
+        await page.goto(`${BASE}${lang}${it.url}`, { waitUntil: 'load' });
+        assert.equal(await page.locator('.build-with-this').getAttribute('href'), `${lang}${it.lockdownRecipe}`);
+      })));
+      // Saved in an older project: taken out, and nothing the builder downloads names it.
+      await withPage(browser, {}, async (page) => {
+        await seedSession(page, { movement: 4, adjustments: { swaps: {}, removed: [], extra: [...locked.map((i) => i.name), 'zod'] } });
+        await page.goto(`${BASE}/build/`, { waitUntil: 'load' });
+        await railReady(page);
+        assert.equal(await page.locator('.locked li').count(), 3);
+        for (const it of locked) await absent(page, it.name);
+        assert.ok((await readSession(page)).adjustments.extra.includes('zod'), 'the other tools stay');
+        const files = (await page.locator('.studio pre').allTextContents()).join('\n');
+        assert.match(files, /zod/, 'the files are on the page');
+        assert.doesNotMatch(files, /haystack|mem0|browser-use/i);
+      });
+      await withPage(browser, {}, async (page) => {
+        await page.goto(`${BASE}/catalog/?q=mem0`, { waitUntil: 'load' });
+        const card = page.locator('a.card-build').first();
+        await card.waitFor();
+        assert.equal(await card.getAttribute('href'), '/recipes/mem0-provider-lockdown/');
+      });
+    },
+  },
+  {
     name: 'Catalog: "Add to build" stages a tool, shows the tray, and seeds the Studio link',
     async run(browser) {
       const ctx = await browser.newContext();
@@ -622,6 +669,11 @@ const TESTS = [
         await withPage(browser, {}, async (page) => {
           await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
           assert.deepEqual(await paste(page, 'openai py\ncrewai py\nlangchain-openai py\nmade-up-name-xyz js'), words, path);
+          // Listed with a lockdown recipe: still a problem, and the way forward is its recipe.
+          assert.deepEqual(await paste(page, 'mem0ai py'), [words[1]], path);
+          const recipe = page.locator('.rows .row__another');
+          assert.equal(await recipe.getAttribute('href'), `${path.replace('check/', '')}recipes/mem0-provider-lockdown/`);
+          assert.equal((await page.request.get(new URL(await recipe.getAttribute('href'), BASE).href)).status(), 200, `${path} the recipe opens`);
           await paste(page, 'made-up-name-xyz js');
           assert.equal(await page.locator('.receipt--ok, [data-status="ok"]').count(), 0, `${path} an unknown name is not a pass`);
         });

@@ -1,0 +1,219 @@
+---
+title: Browser Use, with your own model and browser
+description: Run Browser Use with a model and a browser on your own computer, turn off its usage tracking, block the excluded companies and their trackers, then check that it worked.
+entry_type: recipe
+security_sensitive: true
+recipe_type: configuration
+target_entry: Browser Use
+target_entry_slug: browser-use
+provider_agnostic: false
+excluded_providers_unreachable_when:
+  - description: "The model that reads each page runs on your computer."
+    config_surface: config_file
+    setting_path: llm.base_url
+    must_be_one_of: ["http://localhost:11434/v1"]
+    must_not_be_one_of: [openai, xai, meta, oracle]
+  - description: "The agent may not open the excluded companies' own sites."
+    config_surface: config_file
+    setting_path: prohibited_domains
+    must_be_one_of: []
+    must_not_be_one_of: [openai, xai, meta, oracle]
+verification_steps:
+  - description: "Print the addresses the program will use, and confirm they are on your own computer."
+    method: config_inspection
+    duration_minutes: 1
+  - description: "Block the excluded companies' addresses on your computer, then confirm that each one no longer answers."
+    method: network_observation
+    duration_minutes: 5
+    blocked_hosts: [api.openai.com, auth.openai.com, chatgpt.com, api.x.ai, auth.x.ai, accounts.x.ai, api.meta.ai, auth.meta.com, dev.meta.ai, connect.facebook.net, graph.facebook.com, platform.twitter.com, static.ads-twitter.com]
+sidebar:
+  label: Browser Use
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+Browser Use lets an AI agent work a web browser: it opens pages, reads them, clicks and types.
+Everything on those pages goes to the model. As it comes, it uses Browser Use's own cloud for both
+the model and the browser, and some of the models sold there are OpenAI's.
+
+There are three things to close: **where the model is**, **what Browser Use reports about you**,
+and **the web pages themselves**, because many ordinary sites carry trackers from Meta and X.
+
+<Aside type="caution" title="This agent can run programs">
+Browser Use works by letting the model write and run code on your computer, with your
+permissions. Its own code says this is not a sandbox. Use it where there is nothing you could not
+bear to lose or have seen.
+</Aside>
+
+## 1. Add a lockdown file
+
+Next to your program, make a file called `lockdown.py` with this in it:
+
+```python title="lockdown.py" wrap
+import os
+
+# The address of the model on your own computer. This one is Ollama's.
+MODEL_SERVER = "http://localhost:11434/v1"
+
+# Anything that would have gone to OpenAI goes to your own model instead,
+# and there is no real key for it to take along.
+os.environ["OPENAI_BASE_URL"] = MODEL_SERVER
+os.environ["OPENAI_API_KEY"] = "local"
+
+# Leave out Browser Use's own cloud, and xAI.
+for name in ("BROWSER_USE_API_KEY", "XAI_API_KEY"):
+    os.environ[name] = ""
+
+# Turn off usage tracking.
+os.environ["ANONYMIZED_TELEMETRY"] = "false"
+
+# Addresses that belong to the five companies, trackers included. Each one
+# covers everything under it, so "facebook.com" also means "pixel.facebook.com".
+KEEP_OUT = [
+    "openai.com", "chatgpt.com", "oaistatic.com", "oaiusercontent.com",
+    "openaipublic.blob.core.windows.net",
+    "x.ai", "grok.com", "x.com", "twitter.com", "t.co", "twimg.com", "ads-twitter.com",
+    "meta.com", "meta.ai", "llama.com", "facebook.com", "facebook.net", "fb.com",
+    "fbcdn.net", "messenger.com", "instagram.com", "cdninstagram.com",
+    "whatsapp.com", "whatsapp.net", "threads.net", "threads.com", "oculus.com", "mapillary.com",
+    "oracle.com", "oraclecloud.com", "eloqua.com", "en25.com", "bluekai.com",
+]
+
+# Stop a proxy from going around the blocks.
+direct = ",".join(["localhost", "127.0.0.1", *KEEP_OUT])
+keep = os.environ.get("NO_PROXY") or os.environ.get("no_proxy")
+os.environ["NO_PROXY"] = os.environ["no_proxy"] = f"{keep},{direct}" if keep else direct
+
+# Tells the browser that none of these addresses exist.
+NOWHERE = "--host-resolver-rules=" + ",".join(
+    f"MAP {name} ~NOTFOUND,MAP *.{name} ~NOTFOUND" for name in KEEP_OUT
+)
+```
+
+If your model runs somewhere else, change `MODEL_SERVER`. LM Studio, for example, uses
+`http://localhost:1234/v1`. Never put an OpenAI, xAI, Meta or Oracle address there.
+
+If you ever signed in to Browser Use on this computer, sign out so that no key is left behind:
+
+```sh
+browser-use logout
+```
+
+## 2. Use your own model and browser
+
+Import the lockdown file **before** Browser Use:
+
+```python title="app.py" wrap
+import lockdown  # keep this line first
+from browser_use import Agent, Browser, ChatOpenAI
+from browser_use.browser import local
+
+# Start the browser with the companies' addresses switched off.
+launch = local.chrome_args
+local.chrome_args = lambda *a, **k: [lockdown.NOWHERE, *launch(*a, **k)]
+
+llm = ChatOpenAI("your-model", base_url=lockdown.MODEL_SERVER, api_key="local")
+browser = Browser("chromium", prohibited_domains=lockdown.KEEP_OUT)
+
+agent = Agent("Your task here", llm=llm, browser=browser)
+print(agent.run_sync().final_result())
+```
+
+- **`ChatOpenAI` is only a name here.** It talks to any model that uses the same format, and it goes
+  to the address you give it.
+- **`Browser("chromium")`** starts a fresh browser on your computer, using the Chrome, Chromium or
+  Edge you already have. It does not use your own profile, so the agent isn't signed in as you.
+- **The two `local.chrome_args` lines** stop the parts of a page, such as hidden trackers, from
+  reaching the five companies. Browser Use has no setting for this, so they change how it starts the
+  browser. If a new version moves that part, the program stops with an error. Don't remove the lines
+  to get past it.
+- **Always pass both the model and the browser.** If you leave them out, Browser Use asks for its own cloud.
+
+## 3. Block the companies on your computer
+
+The lockdown file covers your program and its browser. This step covers mistakes in it, and code
+that the model writes and runs outside the browser.
+
+Add these lines to your computer's hosts file. On macOS and Linux it is `/etc/hosts`. On
+Windows it is `C:\Windows\System32\drivers\etc\hosts`. You need administrator rights. If you
+followed another lockdown recipe, some of the lines are already there.
+
+```text
+0.0.0.0 api.openai.com
+0.0.0.0 auth.openai.com
+0.0.0.0 chatgpt.com
+0.0.0.0 api.x.ai
+0.0.0.0 auth.x.ai
+0.0.0.0 accounts.x.ai
+0.0.0.0 api.meta.ai
+0.0.0.0 auth.meta.com
+0.0.0.0 dev.meta.ai
+0.0.0.0 connect.facebook.net
+0.0.0.0 graph.facebook.com
+0.0.0.0 platform.twitter.com
+0.0.0.0 static.ads-twitter.com
+0.0.0.0 www.facebook.com
+0.0.0.0 openaipublic.blob.core.windows.net
+```
+
+<Aside type="caution" title="This affects the whole computer">
+Everyone who uses this computer loses ChatGPT and Facebook, and posts from X will not show inside
+other sites. To undo it, delete the lines.
+</Aside>
+
+Some computers, often at work or school, send their web traffic through another computer,
+called a proxy. A proxy looks up addresses itself, so it never sees your hosts file. The
+proxy lines in `lockdown.py` tell your program not to use one for these companies, so the block
+still applies.
+
+The last address in the list is storage where OpenAI keeps files that its word-counting tool downloads.
+
+**If your proxy is set in your computer's own network settings**, the browser may use it whatever
+`lockdown.py` says. Add every name in `KEEP_OUT` to the list of exceptions in those settings.
+
+## 4. Check that it worked
+
+<Steps>
+
+1. Add this line to the end of `app.py` and run it:
+
+   ```python wrap
+   print(llm.url)
+   ```
+
+   It should print your own address, such as `http://localhost:11434/v1`.
+
+2. Look at what Browser Use prints when it starts. If you see "Using anonymized usage telemetry",
+   tracking is still on: make sure `import lockdown` is the first line.
+
+3. Run this for each address in step 3. It should fail to connect. On Windows, type `curl.exe`:
+
+   ```sh wrap
+   curl https://api.openai.com
+   ```
+
+4. Give the agent the task "Open https://www.facebook.com". It should report that the site is
+   blocked.
+
+</Steps>
+
+## What this does not cover
+
+- **The sites you send it to.** Each one sees the visit, and can pass on what it learns. The
+  browser cannot reach the addresses in `KEEP_OUT`, or anything under them. The companies may have
+  others, and a site can also send them data from its own servers, where nobody can block it.
+- **What the model decides to do.** `KEEP_OUT` covers the browser. Code that the model writes can connect
+  without the browser. Only the hosts file stands in its way there, and it covers just the addresses
+  in step 3.
+- **The browser itself.** Chrome and Edge contact Google and Microsoft on their own.
+- **Who made the model.** Some models you can download were made by Meta or OpenAI. Running one
+  on your own computer sends them nothing.
+- **What we tested.** On 29 December 2026 we ran Browser Use 1.0.12 on Linux, in a sealed space
+  with no way out to the internet, with OpenAI and Browser Use keys present and a proxy that would have carried anything out.
+  The agent opened a test page that loads from ten Meta, X and Oracle addresses, six of them not in
+  the hosts file. With these steps it reached the model, the page and a harmless address on that page,
+  and none of the ten. Without them, trackers on the page contacted Meta and X, and Browser Use sent
+  its usage report. We used a stand-in
+  model and a small version of Chrome with no window. We have not tested macOS or Windows, so do the
+  checks in step 4 and trust what you see.
+- **New versions.** A later version may add other addresses.

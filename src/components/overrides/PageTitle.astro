@@ -9,6 +9,7 @@
  */
 import { STRINGS, normalizeLang } from '../catalog/strings.ts';
 import { LEARN_PATH, stepOf } from '../../lib/learn-path.ts';
+import toolTests from '../../../data/tool-tests.json';
 
 const { entry } = Astro.locals.starlightRoute;
 const data = entry.data as {
@@ -31,7 +32,10 @@ const seed = `${Astro.url.pathname.replace(/^\/(es|ar)(?=\/)/, '').replace(/\/$/
 const locale = (Astro.currentLocale ?? 'en').slice(0, 2);
 const buildBase = locale === 'es' || locale === 'ar' ? `/${locale}/build/` : '/build/';
 const buildHref = `${buildBase}?seed=${encodeURIComponent(seed)}`;
-const buildLabel =
+// A tool that is safe only with its lockdown recipe goes to the recipe, not into a build.
+const slug = seed.split('/').at(-2) ?? '';
+const recipeHref = seed.startsWith('/catalog/') && Object.hasOwn(toolTests, slug) ? `${locale === 'es' || locale === 'ar' ? `/${locale}` : ''}/recipes/${slug}-provider-lockdown/` : null;
+const buildLabel = recipeHref ? STRINGS[normalizeLang(locale)].openRecipe :
   locale === 'es' ? 'Construir con esto' : locale === 'ar' ? 'ابدأ البناء بهذه' : 'Build with this';
 const status = data.verification_status ?? 'under_review';
 const statusLabel = STRINGS[normalizeLang(locale)].verification[status] ?? status;
@@ -76,7 +80,7 @@ const backLabel = locale === 'es' ? 'Catálogo' : locale === 'ar' ? 'الكتا�
 {
   isTool && (
     <p class="tool-start">
-      <a class="build-with-this" href={buildHref}>
+      <a class="build-with-this" href={recipeHref ?? buildHref}>
         {buildLabel}
         <span aria-hidden="true">{locale === 'ar' ? '←' : '→'}</span>
       </a>

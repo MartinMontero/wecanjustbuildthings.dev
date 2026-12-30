@@ -43,6 +43,7 @@ export interface CatalogStrings {
   usedIn: (n: number) => string;
   showMore: (n: number) => string;
   addToBuild: string;
+  openRecipe: string;
   inBuild: string;
   addAria: string;
   removeAria: string;
@@ -108,6 +109,7 @@ export const STRINGS: Record<Lang, CatalogStrings> = {
     usedIn: (n) => `used in ${n} audited project${n === 1 ? '' : 's'}`,
     showMore: (n) => `Show more (${n} remaining)`,
     addToBuild: '+ Add to build',
+    openRecipe: 'Open its lockdown recipe',
     inBuild: '✓ In your build',
     addAria: 'Add to your build',
     removeAria: 'Remove from your build',
@@ -171,6 +173,7 @@ export const STRINGS: Record<Lang, CatalogStrings> = {
     usedIn: (n) => (n === 1 ? `usada en ${n} proyecto auditado` : `usada en ${n} proyectos auditados`),
     showMore: (n) => `Mostrar más (${n} restantes)`,
     addToBuild: '+ Añadir al proyecto',
+    openRecipe: 'Abrir su receta de bloqueo (en inglés)',
     inBuild: '✓ En tu proyecto',
     addAria: 'Añadir a tu proyecto',
     removeAria: 'Quitar de tu proyecto',
@@ -235,6 +238,7 @@ export const STRINGS: Record<Lang, CatalogStrings> = {
     usedIn: (n) => (n === 1 ? 'مُستخدَمة في مشروع مُدقَّق واحد' : n === 2 ? 'مُستخدَمة في مشروعين مُدقَّقين' : n <= 10 ? `مُستخدَمة في ${n} مشاريع مُدقَّقة` : `مُستخدَمة في ${n} مشروعاً مُدقَّقاً`),
     showMore: (n) => `عرض المزيد (${n} متبقية)`,
     addToBuild: '+ أضف إلى المشروع',
+    openRecipe: 'افتح وصفة الحظر الخاصة به (بالإنجليزية)',
     inBuild: '✓ في مشروعك',
     addAria: 'أضف إلى مشروعك',
     removeAria: 'أزل من مشروعك',

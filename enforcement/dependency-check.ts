@@ -1,3 +1,4 @@
+import { LOCKABLE } from './lockdown-evidence.ts';
 import { matchDependency } from './matcher.ts';
 import type { Ecosystem, ExcludedOrg, PolicyMatch } from './types.ts';
 
@@ -35,8 +36,42 @@ export interface DependencyHit extends PolicyMatch {
   requires: string;
 }
 
+/** A tool we read, ran and watched with its lockdown recipe in place (data/tool-tests.json). */
+export interface ToolTest {
+  package: string;
+  /** The exact version that was tested. */
+  version: string;
+  tested: string;
+  /** The written results. */
+  report: string;
+  /** The folder with the records of the sealed runs (see lockdown-evidence.ts). */
+  evidence: string;
+}
+
+export interface Lockdowns {
+  /** Tools that a valid lockdown recipe targets, by page name. */
+  recipes: ReadonlySet<string>;
+  tests: Record<string, ToolTest>;
+}
+
+/**
+ * The one exception to the dependency block. OpenAI's Python library calls whatever address it
+ * is given, and its word counter `tiktoken` only fetches files from one address that can be blocked.
+ * A tool may need them (LOCKABLE) when a valid recipe keeps it away from the excluded companies
+ * AND that recipe was tested on this exact version. A new version is blocked until it is tested.
+ */
+export function testedLockdown(slug: string, record: DependencyRecord, ecosystem: Ecosystem, locks: Lockdowns): boolean {
+  const test = Object.hasOwn(locks.tests, slug) ? locks.tests[slug] : undefined;
+  return (
+    ecosystem === 'py' && !!test && locks.recipes.has(slug) && (record.depth === 'all' || record.depth === 'direct') &&
+    !!record.version && record.version === test.version && record.package === test.package
+  );
+}
+
 export interface DependencyCheckResult {
   blocked: DependencyHit[];
+  /** Tools let in by the exception above. */
+  locked: string[];
   /** Tools with no record at all. These fail the run. */
   missing: string[];
   /** Tools whose dependencies could not be fully read. Counted, never called clean. */
@@ -58,8 +93,9 @@ export function checkDependencies(
   records: Record<string, DependencyRecord>,
   orgs: ExcludedOrg[],
   today: Date = new Date(),
+  locks: Lockdowns = { recipes: new Set(), tests: {} },
 ): DependencyCheckResult {
-  const out: DependencyCheckResult = { blocked: [], missing: [], unchecked: [], old: [] };
+  const out: DependencyCheckResult = { blocked: [], locked: [], missing: [], unchecked: [], old: [] };
 
   for (const tool of tools) {
     const record = Object.hasOwn(records, tool.slug) ? records[tool.slug] : undefined;
@@ -72,7 +108,8 @@ export function checkDependencies(
     const hits = record.requires.flatMap((name) =>
       matchDependency({ name, ecosystem, source_file: tool.slug }, orgs).map((m) => ({ ...m, slug: tool.slug, requires: name })),
     );
-    if (hits.length > 0) out.blocked.push(...hits);
+    if (hits.length > 0 && hits.every((h) => Object.hasOwn(LOCKABLE, h.requires)) && testedLockdown(tool.slug, record, ecosystem, locks)) out.locked.push(tool.slug);
+    else if (hits.length > 0) out.blocked.push(...hits);
     else if (record.depth === 'none' || record.depth === 'partial') out.unchecked.push(tool.slug);
   }
   return out;

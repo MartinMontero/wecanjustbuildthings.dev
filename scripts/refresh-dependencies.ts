@@ -165,8 +165,9 @@ async function main(): Promise<void> {
   if (errors.length > 0) throw new Error(`unreadable catalog entries: ${errors.map((e) => e.file).join(', ')}`);
   const tools: Tool[] = entries
     .filter((e) => TOOL_TYPES.has(String(e.frontmatter.entry_type)))
-    .map((e) => ({
-      slug: e.file.replace(/^.*[\\/]/, '').replace(/\.mdx?$/, ''),
+    .map((e) => ({ e, slug: e.file.replace(/^.*[\\/]/, '').replace(/\.mdx?$/, '') }))
+    .map(({ e, slug }) => ({
+      slug,
       name: String(e.frontmatter.dependency_name), ecosystem: e.frontmatter.ecosystem as Ecosystem,
       repo: String(e.frontmatter.repo_url ?? ''), exact: !!e.frontmatter.registry_url,
     }));

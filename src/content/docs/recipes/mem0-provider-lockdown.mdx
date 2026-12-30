@@ -1,0 +1,182 @@
+---
+title: Mem0, with memories that stay on your computer
+description: Point both of Mem0's models at your own computer, turn off its usage tracking, block the excluded companies, then check that it worked.
+entry_type: recipe
+security_sensitive: true
+recipe_type: configuration
+target_entry: Mem0
+target_entry_slug: mem0
+provider_agnostic: false
+excluded_providers_unreachable_when:
+  - description: "The chat model Mem0 uses to pick out what to remember runs on your computer."
+    config_surface: config_file
+    setting_path: llm.provider
+    must_be_one_of: [lmstudio]
+    must_not_be_one_of: [openai, xai, meta, oracle]
+  - description: "The search model Mem0 uses to store and find memories runs on your computer."
+    config_surface: config_file
+    setting_path: embedder.provider
+    must_be_one_of: [lmstudio]
+    must_not_be_one_of: [openai, xai, meta, oracle]
+verification_steps:
+  - description: "Print the addresses the program will use, and confirm they are on your own computer."
+    method: config_inspection
+    duration_minutes: 1
+  - description: "Block the excluded companies' addresses on your computer, then confirm that each one no longer answers."
+    method: network_observation
+    duration_minutes: 5
+    blocked_hosts: [api.openai.com, auth.openai.com, chatgpt.com, api.x.ai, auth.x.ai, accounts.x.ai, api.meta.ai, auth.meta.com, dev.meta.ai]
+sidebar:
+  label: Mem0
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+Mem0 gives an AI agent a memory. As it comes, it sends **every memory and every search to
+OpenAI**. It uses two models: one picks out what to remember, and one helps to find it again.
+**Both have to be switched.** If you switch only the first, your memories still go to OpenAI.
+
+This is for the Python version, `mem0ai`, which you run yourself. It does not cover Mem0's
+paid service, which keeps memories on Mem0's servers.
+
+## 1. Add a lockdown file
+
+Next to your program, make a file called `lockdown.py` with this in it:
+
+```python title="lockdown.py" wrap
+import os
+
+# The address of the model on your own computer. This one is Ollama's.
+MODEL_SERVER = "http://localhost:11434/v1"
+
+# Anything that would have gone to OpenAI goes to your own model instead,
+# and there is no real key for it to take along.
+os.environ["OPENAI_BASE_URL"] = MODEL_SERVER
+os.environ["OPENAI_API_KEY"] = "local"
+
+# Close three other ways out: an older address setting, and two other keys.
+for name in ("OPENAI_API_BASE", "OPENROUTER_API_KEY", "XAI_API_KEY"):
+    os.environ[name] = ""
+
+# Turn off usage tracking.
+os.environ["MEM0_TELEMETRY"] = "false"
+
+# Stop a proxy from going around the block in step 3.
+direct = (
+    "localhost,127.0.0.1,openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
+)
+keep = os.environ.get("NO_PROXY") or os.environ.get("no_proxy")
+os.environ["NO_PROXY"] = os.environ["no_proxy"] = f"{keep},{direct}" if keep else direct
+```
+
+If your model runs somewhere else, change `MODEL_SERVER`. LM Studio, for example, uses
+`http://localhost:1234/v1`. Never put an OpenAI, xAI, Meta or Oracle address there.
+
+## 2. Point both models at your computer
+
+Import the lockdown file **before** Mem0, because Mem0 reads some settings as it loads:
+
+```python title="app.py" wrap
+from lockdown import MODEL_SERVER  # keep this line first
+from mem0 import Memory
+
+memory = Memory.from_config({
+    "llm": {"provider": "lmstudio", "config": {
+        "model": "your-chat-model",
+        "lmstudio_base_url": MODEL_SERVER,
+    }},
+    "embedder": {"provider": "lmstudio", "config": {
+        "model": "nomic-embed-text",
+        "lmstudio_base_url": MODEL_SERVER,
+        "embedding_dims": 768,
+    }},
+    "vector_store": {"provider": "qdrant", "config": {
+        "embedding_model_dims": 768,
+    }},
+})
+```
+
+- **`lmstudio` is on purpose**, even if you use Ollama. It is Mem0's setting for a model on your
+  own computer, and if you leave out the address it still looks there. The `openai` setting
+  falls back to OpenAI.
+- Change `your-chat-model` to one you have. `nomic-embed-text` is a search model you can
+  download with Ollama. The number 768 belongs to it, so if you use another search model, change
+  the number in both places.
+- **Don't choose `xai`** as a model or **`oracledb`** as the place to keep memories. They send
+  what you store to xAI and to an Oracle database.
+
+## 3. Block the companies on your computer
+
+The lockdown file covers your program. This step covers mistakes in it.
+
+Add these lines to your computer's hosts file. On macOS and Linux it is `/etc/hosts`. On
+Windows it is `C:\Windows\System32\drivers\etc\hosts`. You need administrator rights. If you
+followed another lockdown recipe, some of the lines are already there.
+
+```text
+0.0.0.0 api.openai.com
+0.0.0.0 auth.openai.com
+0.0.0.0 chatgpt.com
+0.0.0.0 api.x.ai
+0.0.0.0 auth.x.ai
+0.0.0.0 accounts.x.ai
+0.0.0.0 api.meta.ai
+0.0.0.0 auth.meta.com
+0.0.0.0 dev.meta.ai
+```
+
+<Aside type="caution" title="This affects the whole computer">
+Everyone who uses this computer loses ChatGPT, and may not be able to sign in to Meta's
+services. To undo it, delete the lines.
+</Aside>
+
+Some computers, often at work or school, send their web traffic through another computer,
+called a proxy. A proxy looks up addresses itself, so it never sees your hosts file. The
+proxy lines in `lockdown.py` tell your program not to use one for these companies, so the block
+still applies.
+
+## 4. Check that it worked
+
+<Steps>
+
+1. Add this line to the end of `app.py` and run it:
+
+   ```python wrap
+   print(memory.llm.client.base_url, memory.embedding_model.client.base_url)
+   ```
+
+   It should print your own address twice, such as `http://localhost:11434/v1/`. If either one
+   says `openai.com`, go back to step 2.
+
+2. Run this for each address in step 3. It should fail to connect. On Windows, type `curl.exe`:
+
+   ```sh wrap
+   curl https://api.openai.com
+   ```
+
+3. Turn off your internet connection, then add a memory and search for it. Both should still
+   work.
+
+</Steps>
+
+## What this does not cover
+
+- **Other places to keep memories.** Unless you choose another, Mem0 keeps them in files on your
+  computer. It can also use more than 20 other databases, many of them online services. We did not
+  test those.
+- **Extra parts.** If you install Mem0's language extras, it downloads a language file the first
+  time.
+- **Pictures.** Mem0 leaves out links to pictures unless you set `enable_vision`. Then it passes the link to
+  your model, and the program that runs the model may open it. So don't turn that on for messages
+  from people you don't trust.
+- **Oracle.** We found nothing in Mem0 that contacts Oracle unless you choose `oracledb`. Its cloud uses a different address in each
+  region, so the hosts file cannot block it all.
+- **Who made the model.** Some models you can download were made by Meta or OpenAI. Running one
+  on your own computer sends them nothing.
+- **OpenAI's code library.** Mem0 needs it to talk to any model, yours included.
+- **What we tested.** On 29 December 2026 we ran Mem0 2.2.1 on Linux, in a sealed space
+  with no way out to the internet, with an OpenAI key present and a proxy that would have carried anything out. With
+  these steps it contacted only the model. Without `lockdown.py`, a program that switched only one model sent
+  the memory to OpenAI, and the proxy got around the hosts file. We used a stand-in model, and have not
+  tested macOS or Windows, so do the checks in step 4 and trust what you see.
+- **New versions.** A later version may add other addresses.

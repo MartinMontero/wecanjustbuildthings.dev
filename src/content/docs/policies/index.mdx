@@ -1,6 +1,6 @@
 ---
 title: The exclusion policy
-description: The line the catalog holds in solidarity with the communities it serves — what's kept out, why, and how you can verify it for yourself.
+description: Why five companies are kept away from the data of the people you build for, and the test every tool has to pass.
 entry_type: policy
 sidebar:
   order: 1
@@ -9,89 +9,129 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The point of building your own tools is sovereignty. So it would be a quiet
-betrayal if the thing you built to protect your community routed your people's
-data straight back through the surveillance-advertising infrastructure they're
-trying to route around. Most catalogs stay neutral about who profits from the
-tools they list; for the people this is built for, neutrality is its own kind of
-failure.
+People will trust what you build with things they would not hand to a stranger:
+where they live, who they love, what they owe, what they are afraid of. This
+policy exists to keep those things out of the hands of five companies whose record
+gives you good reason not to trust them with it.
 
-So we hold a line — in solidarity with the people downstream — and, just as
-important, we **let you check it yourself** instead of asking you to trust anyone's
-good intentions.
+It is not a ban on a company's name, or on everything its engineers ever wrote.
+**The question is where people's data goes, and who controls it when it gets
+there.**
 
-## What we keep out, and why
+## The companies, and their record
 
-A dependency is kept out of the catalog if it is **owned by**, or **routes data
-to**, any of:
+Each has been penalized, sued or investigated over how it handled people's
+information. We say what was found, what was only alleged, and what is still open.
 
-| Organization | Why |
+| Company | On the record |
 |---|---|
-| **Meta** (Facebook, Instagram, WhatsApp, Threads, Reality Labs, Oculus) | Surveillance-advertising business model; the infrastructure many of these communities are trying to route around. |
-| **OpenAI** | Closed model provider with a data-use posture incompatible with the communities served here. |
-| **xAI** (Grok) and **X** (formerly Twitter) | Same closed-provider concerns. X is kept out together with xAI. |
+| **Meta** (Facebook, Instagram, WhatsApp, Threads, Oculus, Mapillary) | Paid a [\$5 billion penalty in 2019](https://www.ftc.gov/news-events/news/press-releases/2019/07/ftc-imposes-5-billion-penalty-sweeping-new-privacy-restrictions-facebook) to settle charges that it broke an earlier order by deceiving people about control of their own information. In September 2026 a [New Mexico jury](https://www.pbs.org/newshour/nation/new-mexico-jury-finds-facebook-liable-of-deceiving-users-about-privacy-protections) found more than 43 million violations of state law over what Facebook told people about privacy. Meta disagrees with the verdict. |
+| **X** (formerly Twitter) and **xAI** (Grok) | Twitter agreed to a [\$150 million penalty in 2022](https://www.justice.gov/archives/opa/pr/twitter-agrees-doj-and-ftc-pay-150-million-civil-penalty-and-implement-comprehensive) over the charge that it took phone numbers and email addresses "for security" and used them to target ads. Ireland's regulator opened [an inquiry in 2025](https://www.dataprotection.ie/en/news-media/latest-news/data-protection-commission-announces-commencement-inquiry-x-internet-unlimited-company-xiuc) into the use of people's posts to train Grok. We have found no decision yet. |
+| **OpenAI** | Four Canadian privacy regulators [found in May 2026](https://www.priv.gc.ca/en/opc-news/news-and-announcements/2026/nr-c_260506/) that the way it first trained ChatGPT broke their privacy laws: it collected too much personal information, without valid consent. OpenAI disagreed, and agreed to changes the regulators accepted. |
+| **Oracle** | Agreed to pay [\$115 million](https://www.theregister.com/2024/07/22/oracle_settles_privacy_case/) to settle a lawsuit that said it built and sold profiles of hundreds of millions of people. It denied wrongdoing and closed its advertising business. In 2024 its co-founder [described a future](https://www.theregister.com/2024/09/16/oracle_ai_mass_surveillance_cloud/) of constant AI recording in which "citizens will be on their best behavior". |
 
-The authoritative, machine-readable list lives in the repository at
-`enforcement/excluded-organizations.yaml`, with per-ecosystem signals (npm
-scopes, PyPI packages, Maven groups, Go module prefixes, and so on). It is the
-same file the [enforcement engine](/policies/enforcement/) reads.
+A record like this does not prove that every tool these companies touch is
+spying on you. It means their word is not enough. **They have to be checked, and
+so does anyone who says a tool of theirs is safe.**
 
-<Aside type="caution" title="This is about ownership and data flow, not vibes">
-The policy excludes organizations, not topics. A library that *mentions* one of
-these companies is fine; a library *published by* one, or one that ships a client
-that sends data *to* one, is not. The distinction is what Layer 1 (ownership),
-Layer 2 (transitive ownership), and Layer 3 (data-flow strings) each check.
+## The test
+
+A README is a claim, made by the party being checked. So is a marketing page, a
+privacy policy, and a "no tracking" badge. None of them counts here as proof.
+What counts is:
+
+1. **The code can be read.** The tool is open source, under a recognized
+   open-source license. If nobody outside can read it, nobody can check it.
+2. **The code has been read.** Someone has followed every place it can open a
+   connection, including in the packages it needs, and written down where each
+   one leads.
+3. **It has been run and watched.** The tool is used the way a person would use
+   it, with every connection recorded, and nothing reaches the five companies.
+4. **The result is on file.** It names the version, the date, what was done, and
+   what was not covered, so that you can repeat it. A new version can behave
+   differently, so a result speaks only for the version tested.
+
+After that a tool is judged like any other: does it work well, and is it worth
+your people's time?
+
+## What that means for a tool
+
+| The tool | What happens |
+|---|---|
+| Sends data to one of the five, or needs their account, device, tracker, ad kit or cloud | **Kept out** |
+| Can reach one of the five, but works without it | **Only with a lockdown recipe** that closes that door and shows how to check it is closed |
+| Made by one of the five, open source, and passes the test | **Can be listed**, with a label saying who made it |
+| Made by one of the five, and not tested yet | **Kept out until it is** |
+| Mentions, studies, criticizes or warns about them | **Never a reason to keep it out** |
+
+### React, as an example
+
+Meta created React, which much of the web is built with. We ran version 19.2.8 on
+29 December 2026 in a small test page, in its development and finished forms. We
+typed into it, made it crash, and left it open for 15 seconds. It contacted nobody
+and stored nothing, and there is no code for sending data in what reached the
+browser. That covers React in the browser. It does not cover React's server
+features, React Native, or anything built on top of them.
+
+So React is judged on its merits, like anything else.
+
+## If a tool needs OpenAI's code, can you just switch the model?
+
+Often, yes. OpenAI publishes a free library that many AI tools use to talk to
+*any* model, because other companies copied its format. We ran version 7.19.0 of
+its JavaScript library with every connection recorded:
+
+- **Left as it comes**, it called OpenAI.
+- **Pointed at a model on the same computer**, all three requests went there, and
+  it tried to reach nobody else.
+
+So needing the library is not a reason to keep a tool out. But switching the model
+is not proof either, because a tool can have more than one door. It may use a second model to
+search your documents, and that one has to be switched too. And OpenAI's *agent* library
+[records each run by default](https://github.com/openai/openai-agents-python/blob/86d3b7358c9c1a08aa1b15361ce2f89bd613eb51/docs/tracing.md)
+and sends the record to OpenAI if it finds an OpenAI key, whichever model did the
+work.
+
+That is why each tool is tested on its own, and comes with a
+[lockdown recipe](/recipes/): the exact settings that close every door, and how to
+see for yourself that they are closed.
+
+<Aside type="caution" title="A lockdown recipe is not a pass">
+It never allows a tool to use one of the five companies. It is how a tool that
+*could* reach them is kept from doing so. The
+[recipe rules](/policies/enforcement/#locking-down-configurable-tools-recipes) are
+checked by a program on every change.
 </Aside>
 
-## Configurable tools: the provider-lockdown recipe
+## Take the good idea, leave the watcher
 
-The exclusion above is **absolute — nothing earns an exemption from it.** But some
-tools are themselves *configurable* to reach an excluded provider at runtime: for
-example, a tool whose bring-your-own-key model picker *can* be pointed at OpenAI
-or xAI as easily as at a permitted provider.
+Sometimes the idea is worth having and the company is not. Then the best answer is
+to build it again without them. [Magic Lantern](https://magiclantern.dev/#privacy)
+is an answer to Meta's XR Operator, which lets an AI agent work inside a virtual
+world. Its maker, who also makes this site, stripped out the connections to Meta
+and put Godot, an open-source game engine, in their place. It is held to the same
+test as everything else here. That page makes the case for this policy in more
+depth, for tools that can see the room you are standing in.
 
-A tool like that is admitted to the catalog **only** under a
-**provider-lockdown recipe** (`recipe_type: configuration`) — a documented,
-machine-checked configuration that **forbids every excluded provider**, pins the
-tool to permitted ones, and prescribes how to verify that no traffic reaches an
-excluded endpoint.
+## Where we are today
 
-This is **not** a loophole or a "trusted tool" exception. It is the opposite: a
-**stricter** requirement that exists precisely because the tool *could* otherwise
-slip past Layer 3. **A tool admitted this way is strictly forbidden from using
-any dependency or provider owned by Meta, OpenAI, or xAI** — the recipe is the
-binding, enforced mechanism that guarantees it. See [Recipes](/recipes/) and the
-[recipe contract](/policies/enforcement/#locking-down-configurable-tools-recipes).
+The rule is newer than the Catalog, and we would rather tell you than let you find
+out:
 
-## Origin advisories (Meta-built, permissively licensed)
+- **Every tool has been checked by program** for the five companies' names and
+  packages. [How that works](/policies/enforcement/).
+- **Most tools have not been read and run** as the test above asks. When one has,
+  its page will say so.
+- **A few tools Meta made were listed before this rule**, React Native among them.
+  They carry a label, and most still need the test.
+- **Some tools were taken out under the older, blunter rule**, which looked at who
+  made the code. They can come back when they pass.
 
-A narrow, deliberate middle ground exists for libraries that are **built by an
-excluded organization but are permissively licensed and do not route user data**
-to it — most notably **React, React Native, Lexical, and Metro**, which Meta
-authored and open-sourced under MIT.
+The list of companies, with every name we look for, is
+[public](https://github.com/MartinMontero/wecanjustbuildthings.dev/blob/main/enforcement/excluded-organizations.yaml).
 
-These are **included** in the catalog, but each carries a visible
-**`meta-origin` advisory** badge and a note, so you make the dependency choice
-with your eyes open. The reasoning:
+## If you think we got it wrong
 
-- The exclusion policy's core concern is data flowing to surveillance-advertising
-  infrastructure. A permissively-licensed library you compile into your own app
-  does not do that.
-- The And Other Stuff crew actually ships on these tools; a catalog that hid them
-  would be less honest about the real stack.
-- Transparency (an advisory) serves the builder better than a silent omission.
-
-This is **not** a loophole for data-routing SDKs: Meta's
-`facebook-nodejs-business-sdk` and similar are still **blocked** by the name
-screen. And it does **not** extend to LLM providers — anything owned by
-**OpenAI or xAI is blocked outright**, advisory or not.
-
-## The appeals path
-
-Exclusion calls can be contested. If you believe a tool is wrongly excluded — for
-example, a `@react-native-community` package that is genuinely community-owned and
-not Meta-published — open an issue. Layer 3's import-context matching exists
-precisely to disambiguate these cases, and false positives are tracked and
-corrected rather than waved through. Editorial judgment, new-category structure,
-and contested exclusions are the things humans decide; everything checkable is
-checked by tooling.
+[Open an issue](https://github.com/MartinMontero/wecanjustbuildthings.dev/issues).
+Show us a connection we missed, or show that a tool we keep out sends nothing. What
+you can demonstrate will count for more than who you are, and that goes for us too.

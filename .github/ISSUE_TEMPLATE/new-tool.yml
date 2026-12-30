@@ -60,5 +60,5 @@ body:
     attributes:
       label: Exclusion policy
       options:
-        - label: To my knowledge, this is not owned by Meta, OpenAI, or xAI (CI will confirm).
+        - label: To my knowledge, this is not owned by Meta, OpenAI, xAI, X, or Oracle (CI will confirm).
           required: true

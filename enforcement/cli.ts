@@ -1,6 +1,7 @@
 import { loadExcludedOrgs, loadProviderSignals } from './config.ts';
 import { runCatalogLayer1 } from './catalog-check.ts';
-import { MAX_AGE_DAYS, checkDependencies, type DependencyRecord } from './dependency-check.ts';
+import { MAX_AGE_DAYS, checkDependencies, type DependencyRecord, type Lockdowns } from './dependency-check.ts';
+import { readLockdowns } from './lockdowns.ts';
 import { runLayer1OnTree } from './layer1-direct/index.ts';
 import { runLayer2OnTree } from './layer2-transitive/index.ts';
 import { runLayer3OnTree } from './layer3-provider-strings/scanner.ts';
@@ -57,6 +58,7 @@ Options:
   --dependencies <f>  Record of what each catalog tool depends on (with --catalog)
   --recipes <dir>     Recipes directory (recipe validation)
   --skills <dir>      Skills directory (provider-exclusion scan of contributed methods)
+  --tool-tests <file> Tests of tools that need a lockdown recipe (data/tool-tests.json)
   --tree <dir>        Source tree to scan (manifests, lockfiles, provider strings)
   --report-dir <dir>  Where to write JSON reports (default: reports/enforcement)
   --max-depth <n>     (reserved) transitive walk depth
@@ -70,6 +72,7 @@ const orgs: ExcludedOrg[] = loadExcludedOrgs();
 const signals: ProviderSignals[] = loadProviderSignals();
 const catalogDir = typeof flags.catalog === 'string' ? flags.catalog : undefined;
 const dependenciesFile = typeof flags.dependencies === 'string' ? flags.dependencies : undefined;
+const toolTestsFile = typeof flags['tool-tests'] === 'string' ? flags['tool-tests'] : undefined;
 const recipesDir = typeof flags.recipes === 'string' ? flags.recipes : undefined;
 const skillsDir = typeof flags.skills === 'string' ? flags.skills : undefined;
 const treeDir = typeof flags.tree === 'string' ? flags.tree : undefined;
@@ -91,6 +94,23 @@ function reportInputErrors(errors: InputError[] | undefined): void {
   }
 }
 
+/** Which tools have a valid lockdown recipe and sealed runs that prove it. Anything missing means no exception. */
+function loadLockdowns(): Lockdowns {
+  const none: Lockdowns = { recipes: new Set(), tests: {} };
+  if (!recipesDir || !toolTestsFile) return none;
+  const { entries, errors } = collectDocEntries(recipesDir);
+  reportInputErrors(errors);
+  try {
+    const locks = readLockdowns({ recipes: entries, toolTestsFile, catalog: loadCatalogEntries(), orgs, signals });
+    for (const p of locks.problems) warn(`its lockdown test does not count: ${p}`);
+    return locks;
+  } catch (err) {
+    hadBlock = true;
+    block(`could not read the tool tests: ${firstLine(err)}`);
+    return none;
+  }
+}
+
 /** What each catalog tool needs to run, read from the saved record (`npm run deps:refresh`). */
 function doCatalogDependencies(file: string): void {
   heading(`Layer 1 — what each catalog tool depends on (${file})`);
@@ -106,14 +126,15 @@ function doCatalogDependencies(file: string): void {
   const tools = loadCatalogEntries()
     .filter((e) => typeof e.frontmatter.dependency_name === 'string' && e.frontmatter.entry_type !== 'dataset')
     .map((e) => ({ slug: basename(e.file).replace(/\.mdx?$/, ''), ecosystem: e.frontmatter.ecosystem as Ecosystem }));
-  const r = checkDependencies(tools, records, orgs);
+  const r = checkDependencies(tools, records, orgs, new Date(), loadLockdowns());
   for (const h of r.blocked) block(`${h.slug} requires "${h.requires}" → ${h.org_key} (${h.signal})`);
+  for (const s of r.locked) pass(`${s} needs OpenAI's code, and is listed only with its lockdown recipe, tested on ${records[s]!.version}`);
   for (const s of r.missing) block(`${s}: dependencies never checked. Run: npm run deps:refresh -- ${s}`);
   if (r.old.length > 0) warn(`${r.old.length} records are more than ${MAX_AGE_DAYS} days old or undated. Run: npm run deps:refresh`);
   if (r.unchecked.length > 0) warn(`${r.unchecked.length} tools could not be fully checked (depth "none" or "partial" in ${file})`);
   if (r.blocked.length + r.missing.length > 0) hadBlock = true;
   else {
-    const skip = new Set(r.unchecked);
+    const skip = new Set([...r.unchecked, ...r.locked]);
     const clean = tools.filter((t) => !skip.has(t.slug));
     const full = clean.filter((t) => records[t.slug]!.depth === 'all').length;
     pass(`${clean.length} tools: nothing from an excluded company found (${full} checked all the way down, ${clean.length - full} only the packages they name themselves)`);

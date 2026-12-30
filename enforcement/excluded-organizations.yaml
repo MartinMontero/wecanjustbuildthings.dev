@@ -47,7 +47,8 @@ openai:
   npm_scopes: ["@openai"]
   npm_packages: [openai, openai-node, openai-agents, openai-fetch, "@openai/agents"]
   pypi_maintainers: [openai]
-  pypi_packages: [openai, openai-agents]
+  # `tiktoken` counts words for a model, and fetches its word lists from OpenAI's storage (github.com/openai/tiktoken).
+  pypi_packages: [openai, openai-agents, tiktoken]
   crates_publishers: [openai]
   crates_packages: [async-openai, openai-api-rs]
   hex_publishers: [openai]
@@ -79,3 +80,27 @@ xai:
   pub_publishers: []
   pub_packages: []
   go_module_prefixes: [github.com/xai-org/, github.com/twitter/, github.com/xdevplatform/]
+
+# Oracle is excluded by the project owner's decision of 2026-12-29. Package names read from the npm and
+# PyPI registries that day. MySQL, Java and GraalVM are not listed: Oracle makes them, but nobody has yet
+# read their code and run them to see whether they send Oracle anything (POLICIES.md, "The test").
+oracle:
+  display_name: "Oracle"
+  # Oracle also sells access to models in its cloud. This stays false until both lockdown recipes block it;
+  # neither Goose nor Ollama has a built-in connection to it (code searched 2026-12-29).
+  llm_provider: false
+  github_orgs: [oracle, oracle-samples, oracle-quickstart]
+  npm_scopes: ["@oracle"]
+  npm_packages: [oci-sdk, oci-common, oracledb]
+  pypi_maintainers: [oracle]
+  pypi_packages: [oci, oci-cli, oracledb, oracle-ads]
+  crates_publishers: []
+  crates_packages: []
+  hex_publishers: []
+  hex_packages: []
+  rubygems_authors: []
+  rubygems_packages: []
+  maven_groups: [com.oracle]
+  pub_publishers: []
+  pub_packages: []
+  go_module_prefixes: [github.com/oracle/, github.com/oracle-samples/, github.com/oracle-quickstart/]

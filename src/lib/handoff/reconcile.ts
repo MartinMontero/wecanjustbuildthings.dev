@@ -38,6 +38,8 @@ export interface CatalogItem {
   version?: string | null;
   /** How much of what it needs was read. Left out for datasets. */
   deps?: string | null;
+  /** The recipe a tool may only be used with, because it needs OpenAI's own code. */
+  lockdownRecipe?: string | null;
 }
 
 export type ReconcileStatus =
@@ -195,6 +197,8 @@ export function reconcile(input: ReconcileInput): ReconciliationReport {
     else {
       blocked = policyBlock(p, orgs, signals);
       if (!blocked && item?.verification === 'blocked') blocked = { by: 'catalog', detail: item.blockedReason ?? null };
+      // Safe only with its recipe, which a plan cannot carry.
+      if (!blocked && item?.lockdownRecipe) blocked = { by: 'needs', org: 'openai', needs: 'openai' };
       if (blocked) statuses.add('blocked');
       if (!item) statuses.add('unmatched_dependency');
       else if (item.kind === 'dataset') statuses.add('reference_only'); // datasets never enter a stack

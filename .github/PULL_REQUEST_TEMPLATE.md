@@ -29,7 +29,7 @@
 - [ ] `license_source_url` + `license_source_commit_sha` pin the license to a commit
       (or the entry is `under_review` with a reason)
 - [ ] `what_it_does` reads in plain language a non-developer could follow
-- [ ] The tool is **not** owned by Meta, OpenAI, or xAI (or it uses a
+- [ ] The tool is **not** owned by Meta, OpenAI, xAI, X, or Oracle (or it uses a
       provider-agnostic recipe)
 
 ## For recipes

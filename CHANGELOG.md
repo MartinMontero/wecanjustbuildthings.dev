@@ -3,6 +3,27 @@
 All notable changes to wecanjustbuildthings.dev, MVP → v1 (2026-09-07).
 Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 
+## 2026-12-29
+
+### Changed
+- **The exclusion policy** now asks where people's data goes, not who wrote the code. It gives each
+  company's record with sources, and says what counts as proof: code that has been read, run and watched,
+  never a README. The programs still block by owner until a tool has passed.
+- Oracle joins Meta, OpenAI, xAI and X on the list.
+
+### Added
+- Browser Use, Haystack and Mem0 are back in the Catalog, each with a lockdown recipe. We read their code,
+  then ran them with the recipe in place, sealed off from the internet. None contacted the five companies.
+- The dependency check has one narrow exception. A tool may need OpenAI's Python library only with a valid
+  lockdown recipe and the raw logs of sealed runs, which the check reads for itself. A new version, or a
+  change to the recipe's code, is blocked until it is tested.
+- OpenAI's `tiktoken` is now on the excluded list. Only a tool with a tested recipe that blocks its download
+  address may need it. LLM Guard needs it and has no recipe, so it is out of the Catalog for now.
+- The Browser Use recipe now blocks the five companies inside the browser, not only the addresses we list by name.
+- Changing those logs, the list of tests or the check itself now needs two reviews.
+- **Check** still marks these tools as a problem, and links to the recipe. **Build** never puts
+  one of the three in a project, and shows its recipe instead. It no longer picks Ollama or Goose for you.
+
 ## 2026-12-28
 
 ### Added

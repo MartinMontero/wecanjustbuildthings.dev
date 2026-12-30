@@ -1,0 +1,43 @@
+{"t": 1798596488.84, "kind": "request", "host": "localhost:11434", "port": 11434, "tls": false, "method": "POST", "path": "/v1/chat/completions", "agent": "pydantic-ai/2.66.0", "body": "", "size": 9023}
+{"t": 1798596489.2, "kind": "dns", "name": "ordinary-site.example", "type": 1}
+{"t": 1798596489.21, "kind": "connect", "ip": "10.99.99.99", "port": 80}
+{"t": 1798596489.21, "kind": "request", "host": "ordinary-site.example", "port": 80, "tls": false, "method": "GET", "path": "/CANARY-PATH?q=CANARY-QUERY", "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.45 Safari/537.36", "body": "", "size": 0}
+{"t": 1798596489.24, "kind": "dns", "name": "harmless.example", "type": 1}
+{"t": 1798596489.24, "kind": "dns", "name": "t.co", "type": 1}
+{"t": 1798596489.24, "kind": "blocked by the hosts file", "port": 443}
+{"t": 1798596489.25, "kind": "dns", "name": "www.instagram.com", "type": 1}
+{"t": 1798596489.25, "kind": "dns", "name": "analytics.twitter.com", "type": 1}
+{"t": 1798596489.25, "kind": "blocked by the hosts file", "port": 443}
+{"t": 1798596489.25, "kind": "blocked by the hosts file", "port": 443}
+{"t": 1798596489.25, "kind": "blocked by the hosts file", "port": 443}
+{"t": 1798596489.25, "kind": "blocked by the hosts file", "port": 443}
+{"t": 1798596489.25, "kind": "connect", "ip": "10.99.99.99", "port": 443}
+{"t": 1798596489.25, "kind": "connect", "ip": "10.99.99.99", "port": 443}
+{"t": 1798596489.26, "kind": "tls", "name": "t.co"}
+{"t": 1798596489.52, "kind": "tls", "name": "www.instagram.com"}
+{"t": 1798596489.78, "kind": "blocked by the hosts file", "port": 443}
+{"t": 1798596489.78, "kind": "blocked by the hosts file", "port": 443}
+{"t": 1798596489.78, "kind": "blocked by the hosts file", "port": 443}
+{"t": 1798596489.78, "kind": "tls", "name": "harmless.example"}
+{"t": 1798596490.15, "kind": "dns", "name": "pixel.facebook.com", "type": 1}
+{"t": 1798596490.16, "kind": "tls", "name": "analytics.twitter.com"}
+{"t": 1798596490.4, "kind": "connect", "ip": "10.99.99.99", "port": 443}
+{"t": 1798596490.4, "kind": "tls-refused", "port": 443, "why": "[SSL: SSLV3_ALERT_CERTIFICATE_UNKNOWN] sslv3 alert certificate unknown (_ssl.c:1011)"}
+{"t": 1798596490.4, "kind": "dns", "name": "s.en25.com", "type": 1}
+{"t": 1798596490.4, "kind": "tls-refused", "port": 443, "why": "[SSL: SSLV3_ALERT_CERTIFICATE_UNKNOWN] sslv3 alert certificate unknown (_ssl.c:1011)"}
+{"t": 1798596490.4, "kind": "tls", "name": "pixel.facebook.com"}
+{"t": 1798596490.64, "kind": "connect", "ip": "10.99.99.99", "port": 443}
+{"t": 1798596490.64, "kind": "dns", "name": "eu.oraclecloud.com", "type": 1}
+{"t": 1798596490.64, "kind": "tls-refused", "port": 443, "why": "[SSL: SSLV3_ALERT_CERTIFICATE_UNKNOWN] sslv3 alert certificate unknown (_ssl.c:1011)"}
+{"t": 1798596490.65, "kind": "tls", "name": "s.en25.com"}
+{"t": 1798596490.82, "kind": "connect", "ip": "10.99.99.99", "port": 443}
+{"t": 1798596490.82, "kind": "tls", "name": "eu.oraclecloud.com"}
+{"t": 1798596491.24, "kind": "tls-refused", "port": 443, "why": "[SSL: SSLV3_ALERT_CERTIFICATE_UNKNOWN] sslv3 alert certificate unknown (_ssl.c:1011)"}
+{"t": 1798596491.25, "kind": "connect", "ip": "10.99.99.99", "port": 443}
+{"t": 1798596491.25, "kind": "tls-refused", "port": 443, "why": "[SSL: SSLV3_ALERT_CERTIFICATE_UNKNOWN] sslv3 alert certificate unknown (_ssl.c:1011)"}
+{"t": 1798596491.25, "kind": "tls-refused", "port": 443, "why": "[SSL: SSLV3_ALERT_CERTIFICATE_UNKNOWN] sslv3 alert certificate unknown (_ssl.c:1011)"}
+{"t": 1798596491.25, "kind": "connect", "ip": "10.99.99.99", "port": 443}
+{"t": 1798596491.25, "kind": "tls-refused", "port": 443, "why": "[SSL: SSLV3_ALERT_CERTIFICATE_UNKNOWN] sslv3 alert certificate unknown (_ssl.c:1011)"}
+{"t": 1798596491.37, "kind": "request", "host": "localhost:11434", "port": 11434, "tls": false, "method": "POST", "path": "/v1/chat/completions", "agent": "pydantic-ai/2.66.0", "body": "", "size": 9465}
+{"t": 1798596491.51, "kind": "request", "host": "localhost:11434", "port": 11434, "tls": false, "method": "POST", "path": "/v1/chat/completions", "agent": "pydantic-ai/2.66.0", "body": "", "size": 29147}
+{"t": 1798596491.52, "kind": "request", "host": "localhost:11434", "port": 11434, "tls": false, "method": "POST", "path": "/v1/chat/completions", "agent": "pydantic-ai/2.66.0", "body": "", "size": 21429}

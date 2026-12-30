@@ -8,8 +8,8 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The exclusion of Meta, OpenAI, and xAI is **absolute**. Recipes are not an
-exception to it — they are how the catalog *enforces* it on tools that could
+No tool here may send data to Meta, OpenAI, xAI, X or Oracle. Recipes are not an
+exception to that — they are how the catalog *enforces* it on tools that could
 otherwise slip past. Most tools are simply clean or not. A few are *configurable*
 to reach an excluded provider at runtime (a bring-your-own-key picker, say); a
 recipe **forbids** those providers and machine-verifies they're unreachable.
@@ -26,6 +26,9 @@ See [how enforcement works](/policies/enforcement/#locking-down-configurable-too
 
 - [Goose, locked to providers we allow](/recipes/goose-provider-lockdown/)
 - [Ollama, kept on your own computer](/recipes/ollama-provider-lockdown/)
+- [Browser Use, with your own model and browser](/recipes/browser-use-provider-lockdown/)
+- [Haystack, with your own model](/recipes/haystack-provider-lockdown/)
+- [Mem0, with memories that stay on your computer](/recipes/mem0-provider-lockdown/)
 
 ## Proposing a recipe
 
