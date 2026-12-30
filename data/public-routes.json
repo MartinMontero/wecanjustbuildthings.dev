@@ -1,8 +1,10 @@
 [
   "/",
   "/about/",
+  "/ai-safety/",
   "/ar/",
   "/ar/about/",
+  "/ar/ai-safety/",
   "/ar/build/",
   "/ar/build/cost/",
   "/ar/build/models/",
@@ -40,6 +42,7 @@
   "/contribute/",
   "/es/",
   "/es/about/",
+  "/es/ai-safety/",
   "/es/build/",
   "/es/build/cost/",
   "/es/build/models/",

@@ -124,6 +124,7 @@ export const REFERENCE: { title: Text; pages: LearnPage[]; inOrder?: boolean }[]
     pages: [
       page('/privacy/', 'Privacy', 'Privacidad', 'الخصوصية'),
       page('/security/', 'Security', 'Seguridad', 'الأمان'),
+      page('/ai-safety/', 'AI safety', 'Seguridad de la IA (en inglés)', 'سلامة الذكاء الاصطناعي (بالإنجليزية)'),
       page('/contribute/', 'Add a tool', 'Añadir una herramienta', 'أضف أداة'),
       page('/about/', 'About & maintenance', 'Acerca de y mantenimiento', 'عن المشروع والصيانة'),
     ],

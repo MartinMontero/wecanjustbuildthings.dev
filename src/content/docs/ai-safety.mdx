@@ -1,0 +1,158 @@
+---
+title: AI safety
+description: What an AI agent can reach when you build with it, what this site does and does not do with AI, and six decisions to make before you start.
+entry_type: page
+security_sensitive: true
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+An AI agent can write code, run commands on your computer, and send your words to the
+company that runs its model. That is what makes it useful, and it is why it needs clear
+limits. The agent is there to augment your judgment. The decisions stay with you.
+
+These are the defaults here:
+
+- **This site calls no AI model.** Nothing you type on it is sent to one.
+- **Your agent runs on your computer, with your own model and key.** We never ask for
+  your key, keep it, or pass it on.
+- **Meta, OpenAI and xAI are left out.** Tools that could reach them are listed only with
+  a tested lockdown recipe.
+- **The code is open,** so you can check every claim on this page against
+  [the repository](https://github.com/martinmontero/wecanjustbuildthings.dev).
+
+## 1. Know what the agent can reach
+
+When you hand an agent a plan, it works with four kinds of things:
+
+- **Your words.** The plan, your questions, and anything you paste in, including details
+  about the people your tool will serve.
+- **Your files.** The agent reads and changes files in the folder you give it, and it can
+  run commands there.
+- **Your accounts.** Your model key, and your GitHub account if you connect it.
+- **What it reads.** Web pages, documents and the output of other tools. Any of these can
+  carry instructions written to steer the agent. This is called prompt injection, and it
+  is the first risk on the [OWASP list for AI applications](https://genai.owasp.org/llm-top-10/).
+
+## 2. Follow your work from start to finish
+
+1. **You plan here.** [Build](/build/) keeps your plan in your browser's own storage. It is
+   not sent to our server.
+2. **You take a recipe to your computer.** Build gives you a Goose recipe: a file that tells
+   Goose what to build and which extensions it may use.
+3. **Goose does the work on your computer.** It sends your words to the model you chose. If
+   that model runs on your computer, through Ollama for example, your words stay there. If
+   it is a hosted model, the company that runs it receives them, under its own terms.
+4. **The result lands where you put it:** in a folder on your computer, or in a GitHub
+   repository you create.
+
+Four things can go wrong along the way:
+
+- **Exposure.** Words you send to a hosted model leave your computer, and details about
+  the people your tool serves can go with them.
+- **Changes you did not intend.** The agent can write code that does something other than
+  what you asked, add a dependency you have not checked, or follow instructions hidden in
+  something it read.
+- **A quiet detour.** Some tools can be pointed at an excluded company as easily as at a
+  permitted one, and you may not notice.
+- **People who are not in the room.** The community members whose information your tool
+  will hold did not choose your agent or your model. They still need to know what is
+  collected and be able to say no.
+
+## 3. What this site does
+
+- **It calls no AI model.** The pages, the server code and the interactive tools call no
+  model. A check runs on every change to the code and fails if a model company's address
+  appears in it. The questions on the Build page come from written rules, not from a model.
+- **One step reads what your agent sent back, and nothing more.** When you paste the result
+  of your own Goose run into Build, the page checks its shape and shows you each suggestion
+  that matches a tool in the Catalog. Nothing changes until you click it. This step makes no
+  network call and runs no model.
+- **Your plan stays in your browser.** It is saved in this site's storage in your browser.
+  Clearing the site's data in your browser removes it.
+- **You bring your own model and key.** Your key goes into Goose on your computer. This site
+  has no place to enter it.
+- **Only checked extensions go into a recipe.** An extension goes into your recipe only if it
+  is in the [Catalog](/catalog/) and marked verified. Anything else is dropped.
+- **Three companies are left out.** No tool, dependency or model in the Catalog comes from
+  Meta, OpenAI or xAI, and [the enforcement engine](/policies/enforcement/) checks this on
+  every change. [Model Compass](/build/models/) leaves their models out too.
+- **Tools that could reach them come with a lockdown recipe.** A tool that can be set to reach
+  one of those companies is listed only with a [recipe](/recipes/) that turns that off and
+  shows you how to check it. Today there are two:
+  [Goose](/recipes/goose-provider-lockdown/) and [Ollama](/recipes/ollama-provider-lockdown/).
+  Each one says what was tested and what was not.
+- **Two optional steps send something to our server.**
+  - **GitHub one-click:** your starter files go to our server, which creates a **public**
+    repository in your account using your own GitHub permission. That permission is kept in
+    a cookie in your browser for 15 minutes, and nowhere else.
+  - **Sign in with Bluesky:** we ask Bluesky only to confirm who you are, and give the access
+    back straight away. We keep a random account number, your Bluesky identifier (DID) and
+    your public display name if you have one. No email, no posts, no access to your account.
+
+  [Privacy](/privacy/) covers the rest of what the site keeps.
+- **Translation tools run apart from the site.** A maintainer tool can draft Spanish and
+  Arabic Catalog text with Anthropic's Claude. A maintainer runs it by hand. It never runs
+  while you use the site, and what it writes is marked as machine translated.
+
+## What this does not cover
+
+<Aside type="caution" title="Goose acts on its own unless you change it">
+Goose's default mode is fully autonomous: it changes files and runs commands without asking
+first. The recipe from Build does not change this. Decision 3 below shows how to make Goose
+ask before it acts.
+</Aside>
+
+- **This site cannot see or stop what your agent does.** Once the recipe is on your computer,
+  what happens is between you, Goose and your model.
+- **The model company you choose receives what you send it.** Read its terms. A model on your
+  own computer avoids this.
+- **What the agent says about its work is not proof.** Its explanation of a change can be
+  wrong. Check the change itself, not the summary.
+- **A lockdown recipe has limits.** It blocks addresses on your computer. It cannot stop a
+  service that passes your request on from its own computers, and each recipe lists what it
+  was not tested on.
+- **Extensions can contact their own servers.** Add only the ones you have checked.
+
+## 4. Six decisions before you build
+
+1. **Choose the model on purpose.** For sensitive work, a model on your own computer keeps
+   your words there, and the [Ollama recipe](/recipes/ollama-provider-lockdown/) keeps it
+   that way. If you use a hosted model, pick a permitted company and read what it does with
+   what you send. [Model Compass](/build/models/) compares where models run and who runs them.
+2. **Keep people's details out of what you send.** Use roles and handles in place of names.
+   [Redact a report before sharing](/skills/redact-a-report-before-sharing/) shows how.
+3. **Make Goose ask before it acts.** In Goose Desktop, open Settings, then Chat, and set the
+   default mode to Manual Approval. In the command line, run `goose configure`, choose
+   **goose settings**, then **goose mode**. Goose decides which actions count as changes, and
+   it can get that wrong, so keep reading what it does.
+   [Goose's guide to permission modes](https://goose-docs.ai/docs/guides/managing-tools/goose-permissions)
+   has the details.
+4. **Give the agent only what it needs.** Start it in your project's folder, not your home
+   folder. Keep keys and passwords for other services out of that folder. GitHub one-click
+   makes a public repository, so put nothing private in it.
+5. **Review every change before it ships.** Read what changed. [Check a dependency](/check/)
+   before you keep one the agent added.
+6. **Test with the people it serves.** Show them what the tool collects, who can see it, and
+   how to leave. Software tests cannot tell you whether a tool feels safe to use.
+
+This page is not legal advice.
+
+## Safety is a practice
+
+A safe setup can drift: a tool updates, a model changes owners, a new extension arrives. Run
+the checks in the recipes again after an update. If something on this page no longer holds,
+[tell us](/security/).
+
+## Further reading
+
+Linking to a source does not mean we endorse all of it.
+
+- [OWASP Gen AI Security Project: 2025 Top 10 risks for LLM and generative AI apps](https://genai.owasp.org/llm-top-10/).
+  Prompt injection, leaking sensitive information, and agents given too much power.
+- [NIST AI 600-1: Generative Artificial Intelligence Profile](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf)
+  (July 2024). The US standards body's list of risks from generative AI, with suggested actions.
+- [Principles for responsible, trustworthy and privacy-protective generative AI technologies](https://www.priv.gc.ca/en/privacy-topics/technology/artificial-intelligence/gd_principles_ai/)
+  (December 2023). Canada's federal, provincial and territorial privacy commissioners.
+- [Goose permission modes](https://goose-docs.ai/docs/guides/managing-tools/goose-permissions).
+  How to choose when Goose asks before it acts.

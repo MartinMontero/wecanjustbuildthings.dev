@@ -46,6 +46,7 @@ const PATHS = [
   '/policies/enforcement/',
   '/privacy/',
   '/security/',
+  '/ai-safety/',
   '/contribute/',
   '/catalog/',
   '/catalog/atproto-api/',
