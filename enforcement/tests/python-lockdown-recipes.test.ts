@@ -67,6 +67,23 @@ for (const recipe of recipes) {
     assert.ok(imports.length > 1);
   });
 
+  if (slug === 'browser-use') test('browser-use: every site and tracker we know of is switched off in the browser', { skip }, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'lockdown-'));
+    try {
+      writeFileSync(join(dir, 'lockdown.py'), code('lockdown.py'));
+      const r = spawnSync(PYTHON!, ['-B', '-c', 'import json, lockdown; print(json.dumps([lockdown.KEEP_OUT, lockdown.NOWHERE]))'], { cwd: dir, encoding: 'utf8' });
+      assert.equal(r.status, 0, r.stderr);
+      const [out, rule] = JSON.parse(r.stdout) as [string[], string];
+      for (const name of out) for (const h of [name, `*.${name}`]) assert.ok(rule.includes(`MAP ${h} ~NOTFOUND`), h);
+      const known = [...pasted, ...signals.flatMap((s) => [...(s.sites ?? []), ...s.endpoints.map((e) => e.split('/')[0]!)])];
+      const missing = known.filter((h) => !h.endsWith('azure.com') && !out.some((d) => h === d || h.endsWith(`.${d}`)));
+      assert.deepEqual(missing, []);
+      assert.match(code('app.py'), /local\.chrome_args = lambda \*a, \*\*k: \[lockdown\.NOWHERE, /);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   // The file is run, not read, with settings left over from other work.
   test(`${slug}: the lockdown file overrides old settings and keeps the proxy exceptions`, { skip }, () => {
     const dir = mkdtempSync(join(tmpdir(), 'lockdown-'));

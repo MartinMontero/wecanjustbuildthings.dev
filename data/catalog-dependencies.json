@@ -600,7 +600,6 @@
     "lint-staged": {"package":"lint-staged","version":"17.7.1","depth":"direct","requires":["picomatch","string-argv","tinyexec"],"checked":"2026-12-28"},
     "llama-cpp": {"package":"ggml-org/llama.cpp","depth":"partial","requires":[],"why":"CMakeLists.txt could not be read: no parser for CMakeLists.txt","checked":"2026-12-29"},
     "llamafile": {"package":"llamafile","checked":"2026-12-28","depth":"none","requires":[],"why":"no package or dependency file found for this project"},
-    "llm-guard": {"package":"protectai/llm-guard","depth":"direct","requires":["bc-detect-secrets","faker","fuzzysearch","json-repair","nltk","presidio-analyzer","presidio-anonymizer","regex","structlog","tiktoken","torch","transformers"],"checked":"2026-12-28"},
     "llmfit": {"package":"llmfit","version":"1.1.28","depth":"direct","requires":["arboard","axum","clap","colored","crossterm","csv","dirs","libc","llmfit-core","ratatui","rmcp","schemars","serde","serde_json","tabled","tokio","unicode-segmentation","unicode-width"],"checked":"2026-12-29"},
     "localforage": {"package":"localforage","version":"1.10.0","depth":"all","requires":["immediate","lie"],"checked":"2026-12-28"},
     "log": {"package":"log","version":"0.4.35","depth":"direct","requires":[],"checked":"2026-12-28"},

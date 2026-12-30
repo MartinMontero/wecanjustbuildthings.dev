@@ -41,6 +41,12 @@ export const REMOVED: RemovedEntry[] = [
     reason: "Pulls in `facebookgo/clock`, a code library made by Meta (github.com/facebookarchive/clock).",
     removed: '2026-12-28',
   },
+  {
+    name: 'LLM Guard',
+    ecosystem: 'py',
+    reason: "Requires `tiktoken`, OpenAI's word counter, and has no lockdown recipe yet.",
+    removed: '2026-12-29',
+  },
   // Each of these requires OpenAI's own `openai` package (checked on PyPI, 2026-12-28).
   ...[
     'agentscope',

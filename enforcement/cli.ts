@@ -128,7 +128,7 @@ function doCatalogDependencies(file: string): void {
     .map((e) => ({ slug: basename(e.file).replace(/\.mdx?$/, ''), ecosystem: e.frontmatter.ecosystem as Ecosystem }));
   const r = checkDependencies(tools, records, orgs, new Date(), loadLockdowns());
   for (const h of r.blocked) block(`${h.slug} requires "${h.requires}" → ${h.org_key} (${h.signal})`);
-  for (const s of r.locked) pass(`${s} needs OpenAI's own library, and is listed only with its lockdown recipe, tested on ${records[s]!.version}`);
+  for (const s of r.locked) pass(`${s} needs OpenAI's code, and is listed only with its lockdown recipe, tested on ${records[s]!.version}`);
   for (const s of r.missing) block(`${s}: dependencies never checked. Run: npm run deps:refresh -- ${s}`);
   if (r.old.length > 0) warn(`${r.old.length} records are more than ${MAX_AGE_DAYS} days old or undated. Run: npm run deps:refresh`);
   if (r.unchecked.length > 0) warn(`${r.unchecked.length} tools could not be fully checked (depth "none" or "partial" in ${file})`);

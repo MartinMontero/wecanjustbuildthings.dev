@@ -139,7 +139,8 @@ contract:
 
 Some tools go further and *need* a package made by OpenAI: its Python library, `openai`. That
 fails the build, because the package belongs to a company we exclude. We make one exception,
-since the library sends its requests to whatever address it is given. A tool that needs it can
+since the library sends its requests to whatever address it is given. The same goes for `tiktoken`,
+OpenAI's word counter, which fetches files from one address that a recipe can block. A tool that needs it can
 be listed only when we have a lockdown recipe for it **and** have run that exact version with the
 recipe in place and watched where it connected. The build reads the raw log of those runs and decides
 for itself. If the recipe's code changes, or a new version comes out, the build fails until we have

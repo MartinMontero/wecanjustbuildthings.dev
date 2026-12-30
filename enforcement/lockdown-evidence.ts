@@ -2,14 +2,23 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { ToolTest } from './dependency-check.ts';
+import { matchDependency } from './matcher.ts';
+import type { ExcludedOrg } from './types.ts';
 
 /**
  * Whether a lockdown recipe was really tested. Nothing here takes anyone's word for it: each
  * sealed run (docs/tool-tests/rig/evidence.ts) prints the tool's version, the fingerprints of the
- * files it ran and how it ended, and a recorder beside it writes down every contact. This reads
+ * files it ran, every package installed beside it and how it ended, and a recorder beside it writes down every contact. This reads
  * both, and compares the fingerprints with the recipe as it is published now.
  */
 export const RUNS = ['direct', 'proxy'] as const;
+/** The proxy each run must have been given. A locked-down tool may never use it, so the log alone cannot tell. */
+const PROXY = { direct: 'none', proxy: 'http://proxy.example:3128' };
+/**
+ * The only excluded packages a tested tool may need, and the address its recipe must block for each.
+ * `tiktoken` counts words. It fetches its word lists from OpenAI's storage.
+ */
+export const LOCKABLE: Readonly<Record<string, string>> = { openai: 'api.openai.com', tiktoken: 'openaipublic.blob.core.windows.net' };
 export const AFTER_DIR = 'docs/tool-tests/rig/after';
 
 export const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
@@ -55,7 +64,7 @@ export function judgeLog(log: string): string[] {
 }
 
 /** What is wrong with a test's evidence. An empty list means the recipe passed, as published, on that version. */
-export function evidenceProblems(slug: string, test: ToolTest, page: string, root = '.'): string[] {
+export function evidenceProblems(slug: string, test: ToolTest, page: string, orgs: ExcludedOrg[], root = '.'): string[] {
   const read = (path: string) => (existsSync(resolve(root, path)) ? unix(readFileSync(resolve(root, path), 'utf8')) : null);
   if (typeof test.evidence !== 'string' || !test.evidence) return ['no evidence is listed'];
   const after = read(`${AFTER_DIR}/${slug}.py`);
@@ -71,8 +80,16 @@ export function evidenceProblems(slug: string, test: ToolTest, page: string, roo
     }
     const lines = out.trimEnd().split('\n');
     if (lines[0] !== `package ${test.package} ${test.version}`) problems.push(`${run}: it ran "${lines[0]}", not ${test.package} ${test.version}`);
+    if (lines[1] !== `proxy ${PROXY[run]}`) problems.push(`${run}: it ran with "${lines[1]}"`);
+    const installed = lines[2]?.startsWith('installed ') ? lines[2].split(' ').slice(1) : [];
+    if (!installed.includes(test.package)) problems.push(`${run}: the list of installed packages is missing`);
+    for (const name of installed) {
+      if (matchDependency({ name, ecosystem: 'py', source_file: slug }, orgs).length === 0) continue;
+      if (!Object.hasOwn(LOCKABLE, name)) problems.push(`${run}: it installs ${name}, from a company we exclude`);
+      else if (!files.hosts.includes(`0.0.0.0 ${LOCKABLE[name]}\n`)) problems.push(`${run}: it installs ${name}, and the recipe does not block ${LOCKABLE[name]}`);
+    }
     for (const [i, [name, text]] of Object.entries(files).entries()) {
-      if (lines[i + 1] !== `sha256 ${name} ${sha256(text)}`) problems.push(`${run}: the recipe's ${name} has changed since the test`);
+      if (lines[i + 3] !== `sha256 ${name} ${sha256(text)}`) problems.push(`${run}: the recipe's ${name} has changed since the test`);
     }
     if (lines.at(-1) !== 'exit 0') problems.push(`${run}: the program did not finish properly`);
     for (const p of judgeLog(log)) problems.push(`${run}: ${p}`);

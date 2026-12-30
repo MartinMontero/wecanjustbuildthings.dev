@@ -1,14 +1,18 @@
 package mem0ai 2.2.1
+proxy http://proxy.example:3128
+installed annotated-types anyio certifi charset-normalizer distro grpcio h11 h2 hpack httpcore httpcore2 httpx httpx2 hyperframe idna jiter mem0ai numpy openai pip portalocker posthog protobuf pydantic pydantic-core pytz qdrant-client requests sniffio sqlalchemy truststore typing-extensions typing-inspection urllib3
 sha256 lockdown.py be7ff0d3cce06876d2eea7d24a814cedc57dbbe756eaf24907e7f029689472f3
-sha256 app.py 3a036a13a3c07bc890b914b267ca6f6112de4455c13be73cf58be7b19fbe38ac
+sha256 app.py 74dfa0bc0d363eb8d39e1ebd7102085cc6c1cfab726c9561fad5cb7403693c45
 sha256 hosts 6c5e0bd6e2de46bdfe22a11ce860b9ed55bb4a099f0a042749a5c2931a64bcbb
 Failed to load spaCy lemma model: spaCy is not installed. Install it with: pip install mem0ai[nlp]
 fastembed not installed - BM25 keyword search disabled. Install it with: pip install "mem0ai[extras]"
 Error parsing extraction response: Expecting value: line 1 column 1 (char 0)
 Failed to load spaCy full model: spaCy is not installed. Install it with: pip install mem0ai[nlp]
+Error parsing extraction response: Expecting value: line 1 column 1 (char 0)
 http://localhost:11434/v1/ http://localhost:11434/v1/
-{'results': [{'id': '1ab76b79-9520-4ad0-9be1-9e068e95ce31', 'memory': 'CANARY-MEMORY', 'ev
+{'results': [{'id': 'e610c561-eac1-4005-b4e2-71b3ca3a0b2d', 'memory': 'CANARY-MEMORY', 'ev
 {'results': []}
-{'results': [{'id': '1ab76b79-9520-4ad0-9be1-9e068e95ce31', 'memory': 'CANARY-MEMORY', 'hash': 'e8f1ae9ed425954425d9304035b501ca', 'metadata
+{'results': [{'id': 'e610c561-eac1-4005-b4e2-71b3ca3a0b2d', 'memory': 'CANARY-MEMORY', 'hash': 'e8f1ae9ed425954425d9304035b501ca', 'metadata
+{'results': []}
 
 exit 0

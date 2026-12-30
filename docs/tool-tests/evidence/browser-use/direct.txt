@@ -1,8 +1,10 @@
 package browser-use 1.0.12
-sha256 lockdown.py 40e5dc5cdb63d82362dadf837c52059f0fd9534738a55535684a038d6b17b0aa
-sha256 app.py bca00e2e584ad7adb7b261607c06efa33dc96b70735f57a82d78c54f668e5bf7
+proxy none
+installed annotated-types anthropic anyio attrs browser-harness browser-use cdp-use certifi cffi charset-normalizer click cryptography distro docstring-parser fetch-use genai-prices google-auth google-genai griffelib h11 httpcore httpcore2 httpx httpx2 idna jiter jsonschema jsonschema-specifications logfire-api mcp mcp-types openai opentelemetry-api pillow pip pyasn1 pyasn1-modules pycparser pydantic pydantic-ai-slim pydantic-core pydantic-graph pyjwt python-dotenv python-multipart referencing regex requests rpds-py sniffio sse-starlette starlette tenacity tiktoken truststore typing-extensions typing-inspection urllib3 uuid7 uvicorn websockets
+sha256 lockdown.py 6e3b6eb6e51933c7a5369a74303b5835beb39627f377ccaa7dec895a7df65e9b
+sha256 app.py 7aadc3db6c299402d6d4f8e2051c243c097431e9b3ec1e4a664f51eb48b6f5c3
 sha256 hosts 7707be3414072f7dc618b2c2c0d627107baa737f1cc6734191bc45d79a0550a2
-INFO     [browser_use.agent.service] Task: Your task here (workspace /tmp/browser-use-ykfx0h34)
+INFO     [browser_use.agent.service] Task: Your task here (workspace /tmp/browser-use-9vn7_0kj)
 INFO     [browser_use.agent.loop] step 1: new_tab('http://ordinary-site.example/CANARY-PATH?q=CANARY-QUERY'); wait_for_load(); print(page_info())
 INFO     [browser_use.agent.service] completed in 2 steps, 1s
 WARNING  [browser_use.agent.judge] The judge failed (UnexpectedModelBehavior), result.judgement is None

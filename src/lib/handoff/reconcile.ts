@@ -38,7 +38,7 @@ export interface CatalogItem {
   version?: string | null;
   /** How much of what it needs was read. Left out for datasets. */
   deps?: string | null;
-  /** The recipe a tool may only be used with, because it needs OpenAI's own library. */
+  /** The recipe a tool may only be used with, because it needs OpenAI's own code. */
   lockdownRecipe?: string | null;
 }
 

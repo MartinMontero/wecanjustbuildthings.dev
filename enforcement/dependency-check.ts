@@ -1,3 +1,4 @@
+import { LOCKABLE } from './lockdown-evidence.ts';
 import { matchDependency } from './matcher.ts';
 import type { Ecosystem, ExcludedOrg, PolicyMatch } from './types.ts';
 
@@ -55,7 +56,8 @@ export interface Lockdowns {
 
 /**
  * The one exception to the dependency block. OpenAI's Python library calls whatever address it
- * is given, so a tool may need it when a valid recipe keeps it away from the excluded companies
+ * is given, and its word counter `tiktoken` only fetches files from one address that can be blocked.
+ * A tool may need them (LOCKABLE) when a valid recipe keeps it away from the excluded companies
  * AND that recipe was tested on this exact version. A new version is blocked until it is tested.
  */
 export function testedLockdown(slug: string, record: DependencyRecord, ecosystem: Ecosystem, locks: Lockdowns): boolean {
@@ -106,7 +108,7 @@ export function checkDependencies(
     const hits = record.requires.flatMap((name) =>
       matchDependency({ name, ecosystem, source_file: tool.slug }, orgs).map((m) => ({ ...m, slug: tool.slug, requires: name })),
     );
-    if (hits.length > 0 && hits.every((h) => h.requires === 'openai') && testedLockdown(tool.slug, record, ecosystem, locks)) out.locked.push(tool.slug);
+    if (hits.length > 0 && hits.every((h) => Object.hasOwn(LOCKABLE, h.requires)) && testedLockdown(tool.slug, record, ecosystem, locks)) out.locked.push(tool.slug);
     else if (hits.length > 0) out.blocked.push(...hits);
     else if (record.depth === 'none' || record.depth === 'partial') out.unchecked.push(tool.slug);
   }

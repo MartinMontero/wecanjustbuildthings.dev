@@ -22,6 +22,8 @@ const PROXY = ['HTTPS_PROXY=http://proxy.example:3128', 'HTTP_PROXY=http://proxy
 // Runs inside the container, so the version and the fingerprints are those of what really ran.
 const inside = (pkg: string) => [
   `python -c "from importlib.metadata import version; print('package ${pkg}', version('${pkg}'))"`,
+  `echo "proxy \${HTTPS_PROXY:-none}"`,
+  `python -c "from importlib.metadata import distributions; print('installed', *sorted({d.metadata['Name'].lower().replace('_', '-') for d in distributions()}))"`,
   `for f in lockdown.py app.py hosts; do echo "sha256 $f $(sha256sum < /r/$f | cut -d' ' -f1)"; done`,
   `cmp /r/hosts /etc/hosts || exit 9`,
   `python /r/app.py; code=$?`,

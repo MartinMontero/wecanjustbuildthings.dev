@@ -67,21 +67,27 @@ for name in ("BROWSER_USE_API_KEY", "XAI_API_KEY"):
 # Turn off usage tracking.
 os.environ["ANONYMIZED_TELEMETRY"] = "false"
 
-# Stop a proxy from going around the block in step 3.
-direct = (
-    "localhost,127.0.0.1,openai.com,chatgpt.com,x.ai,meta.ai,meta.com"
-    ",facebook.com,facebook.net,twitter.com,ads-twitter.com"
-    ",openaipublic.blob.core.windows.net"
-)
+# Addresses that belong to the five companies, trackers included. Each one
+# covers everything under it, so "facebook.com" also means "pixel.facebook.com".
+KEEP_OUT = [
+    "openai.com", "chatgpt.com", "oaistatic.com", "oaiusercontent.com",
+    "openaipublic.blob.core.windows.net",
+    "x.ai", "grok.com", "x.com", "twitter.com", "t.co", "twimg.com", "ads-twitter.com",
+    "meta.com", "meta.ai", "llama.com", "facebook.com", "facebook.net", "fb.com",
+    "fbcdn.net", "messenger.com", "instagram.com", "cdninstagram.com",
+    "whatsapp.com", "whatsapp.net", "threads.net", "threads.com", "oculus.com", "mapillary.com",
+    "oracle.com", "oraclecloud.com", "eloqua.com", "en25.com", "bluekai.com",
+]
+
+# Stop a proxy from going around the blocks.
+direct = ",".join(["localhost", "127.0.0.1", *KEEP_OUT])
 keep = os.environ.get("NO_PROXY") or os.environ.get("no_proxy")
 os.environ["NO_PROXY"] = os.environ["no_proxy"] = f"{keep},{direct}" if keep else direct
 
-# Sites the agent may not open.
-KEEP_OUT = [
-    "openai.com", "chatgpt.com", "x.ai", "grok.com", "x.com", "twitter.com",
-    "meta.com", "meta.ai", "facebook.com", "instagram.com", "whatsapp.com",
-    "threads.net", "oculus.com", "oracle.com",
-]
+# Tells the browser that none of these addresses exist.
+NOWHERE = "--host-resolver-rules=" + ",".join(
+    f"MAP {name} ~NOTFOUND,MAP *.{name} ~NOTFOUND" for name in KEEP_OUT
+)
 ```
 
 If your model runs somewhere else, change `MODEL_SERVER`. LM Studio, for example, uses
@@ -100,6 +106,11 @@ Import the lockdown file **before** Browser Use:
 ```python title="app.py" wrap
 import lockdown  # keep this line first
 from browser_use import Agent, Browser, ChatOpenAI
+from browser_use.browser import local
+
+# Start the browser with the companies' addresses switched off.
+launch = local.chrome_args
+local.chrome_args = lambda *a, **k: [lockdown.NOWHERE, *launch(*a, **k)]
 
 llm = ChatOpenAI("your-model", base_url=lockdown.MODEL_SERVER, api_key="local")
 browser = Browser("chromium", prohibited_domains=lockdown.KEEP_OUT)
@@ -112,11 +123,16 @@ print(agent.run_sync().final_result())
   to the address you give it.
 - **`Browser("chromium")`** starts a fresh browser on your computer, using the Chrome, Chromium or
   Edge you already have. It does not use your own profile, so the agent isn't signed in as you.
-- **Always pass both.** If you leave them out, Browser Use asks for its own cloud.
+- **The two `local.chrome_args` lines** stop the parts of a page, such as hidden trackers, from
+  reaching the five companies. Browser Use has no setting for this, so they change how it starts the
+  browser. If a new version moves that part, the program stops with an error. Don't remove the lines
+  to get past it.
+- **Always pass both the model and the browser.** If you leave them out, Browser Use asks for its own cloud.
 
 ## 3. Block the companies on your computer
 
-The lockdown file covers your program. This step covers mistakes in it.
+The lockdown file covers your program and its browser. This step covers mistakes in it, and code
+that the model writes and runs outside the browser.
 
 Add these lines to your computer's hosts file. On macOS and Linux it is `/etc/hosts`. On
 Windows it is `C:\Windows\System32\drivers\etc\hosts`. You need administrator rights. If you
@@ -153,7 +169,7 @@ still applies.
 The last address in the list is storage where OpenAI keeps files that its word-counting tool downloads.
 
 **If your proxy is set in your computer's own network settings**, the browser may use it whatever
-`lockdown.py` says. Add the addresses above to the list of exceptions in those settings.
+`lockdown.py` says. Add every name in `KEEP_OUT` to the list of exceptions in those settings.
 
 ## 4. Check that it worked
 
@@ -183,20 +199,21 @@ The last address in the list is storage where OpenAI keeps files that its word-c
 
 ## What this does not cover
 
-- **The sites you send it to.** Each one sees the visit, and can pass on what it learns. This blocks
-  the trackers we list. Meta and X have other addresses, and a site can also send them data from
-  its own servers, where nobody can block it.
-- **What the model decides to do.** `KEEP_OUT` stops the agent from opening those sites. It does not
-  stop the parts of other pages that load from them, and the code the model writes could find a way
-  around it. The hosts file is what stands behind it.
+- **The sites you send it to.** Each one sees the visit, and can pass on what it learns. The
+  browser cannot reach the addresses in `KEEP_OUT`, or anything under them. The companies may have
+  others, and a site can also send them data from its own servers, where nobody can block it.
+- **What the model decides to do.** `KEEP_OUT` covers the browser. Code that the model writes can connect
+  without the browser. Only the hosts file stands in its way there, and it covers just the addresses
+  in step 3.
 - **The browser itself.** Chrome and Edge contact Google and Microsoft on their own.
 - **Who made the model.** Some models you can download were made by Meta or OpenAI. Running one
   on your own computer sends them nothing.
 - **What we tested.** On 29 December 2026 we ran Browser Use 1.0.12 on Linux, in a sealed space
   with no way out to the internet, with OpenAI and Browser Use keys present and a proxy that would have carried anything out.
-  The agent opened a test page carrying Meta and X trackers. With these steps it reached the model, the page and
-  a harmless address on that page, and nothing of Meta's or X's. Without them, the page contacted
-  four addresses belonging to Meta and X, and Browser Use sent its usage report. We used a stand-in
+  The agent opened a test page that loads from ten Meta, X and Oracle addresses, six of them not in
+  the hosts file. With these steps it reached the model, the page and a harmless address on that page,
+  and none of the ten. Without them, trackers on the page contacted Meta and X, and Browser Use sent
+  its usage report. We used a stand-in
   model and a small version of Chrome with no window. We have not tested macOS or Windows, so do the
   checks in step 4 and trust what you see.
 - **New versions.** A later version may add other addresses.

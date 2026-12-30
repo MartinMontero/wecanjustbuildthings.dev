@@ -23,7 +23,7 @@ export function readLockdowns(input: { recipes: DocEntry[]; toolTestsFile: strin
   const problems: string[] = [];
   for (const [slug, test] of Object.entries(JSON.parse(readFileSync(input.toolTestsFile, 'utf8')) as Record<string, ToolTest>)) {
     const page = pages.get(slug);
-    const wrong = !page ? ['no valid lockdown recipe'] : evidenceProblems(slug, test, readFileSync(page, 'utf8'), input.root);
+    const wrong = !page ? ['no valid lockdown recipe'] : evidenceProblems(slug, test, readFileSync(page, 'utf8'), orgs, input.root);
     if (!existsSync(resolve(input.root ?? '.', test.report))) wrong.push(`no written report at ${test.report}`);
     if (wrong.length === 0) tests[slug] = test;
     else problems.push(...wrong.map((w) => `${slug}: ${w}`));

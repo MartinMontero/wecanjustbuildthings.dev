@@ -47,7 +47,8 @@ openai:
   npm_scopes: ["@openai"]
   npm_packages: [openai, openai-node, openai-agents, openai-fetch, "@openai/agents"]
   pypi_maintainers: [openai]
-  pypi_packages: [openai, openai-agents]
+  # `tiktoken` counts words for a model, and fetches its word lists from OpenAI's storage (github.com/openai/tiktoken).
+  pypi_packages: [openai, openai-agents, tiktoken]
   crates_publishers: [openai]
   crates_packages: [async-openai, openai-api-rs]
   hex_publishers: [openai]

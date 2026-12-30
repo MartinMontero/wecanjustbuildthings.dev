@@ -17,6 +17,9 @@ Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 - The dependency check has one narrow exception. A tool may need OpenAI's Python library only with a valid
   lockdown recipe and the raw logs of sealed runs, which the check reads for itself. A new version, or a
   change to the recipe's code, is blocked until it is tested.
+- OpenAI's `tiktoken` is now on the excluded list. Only a tool with a tested recipe that blocks its download
+  address may need it. LLM Guard needs it and has no recipe, so it is out of the Catalog for now.
+- The Browser Use recipe now blocks the five companies inside the browser, not only the addresses we list by name.
 - Changing those logs, the list of tests or the check itself now needs two reviews.
 - **Check** still marks these tools as a problem, and links to the recipe. **Build** never puts
   one of the three in a project, and shows its recipe instead. It no longer picks Ollama or Goose for you.

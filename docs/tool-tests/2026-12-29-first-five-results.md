@@ -119,13 +119,21 @@ We also gave Browser Use a page on `www.facebook.com`, and it refused to open it
 file did not undo the lockdown.
 
 **This is what lets the three into the Catalog.** The program that guards it refuses any tool that needs
-OpenAI's `openai` package. It makes one exception: a valid lockdown recipe, plus a test on file here for
+OpenAI's `openai` package or its word counter, `tiktoken`. It makes one exception: a valid lockdown recipe, plus a test on file here for
 the exact version. `data/tool-tests.json` lists those tests. When a new version comes out, the check fails
 until that version has been tested or the tool is taken out.
 
 The records of those runs are in [evidence/](evidence/). After a review, we ran all six again from the
 finished pages so that each record also holds the version, the fingerprints of the files and how the
 program ended. The check compares the fingerprints with the recipe page and reads the raw log itself.
+
+A second review led to one more round on 30 December (UTC). Each record now also lists every installed
+package and the proxy setting. The test page for Browser Use gained six trackers that the hosts file does
+not name: `t.co`, `analytics.twitter.com`, `pixel.facebook.com`, `www.instagram.com`, `s.en25.com` and
+`eu.oraclecloud.com`. **With the recipe as it was, all six were contacted.** The recipe now tells the browser
+that none of the companies' addresses exist, and none was contacted, with a proxy or without. Haystack's
+ranker and evaluator joined the recorded runs. Mem0 was given a message with a link to a picture on
+Instagram, and did not open it.
 
 ## What was not covered
 

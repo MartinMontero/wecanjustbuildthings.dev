@@ -157,6 +157,8 @@ still applies.
 - **Drawing a pipeline.** `pipeline.show()` and `pipeline.draw()` send the shape of your pipeline
   to a website, `mermaid.ink`. They do not send your documents.
 - **Fetching web pages.** `LinkContentFetcher` opens whatever address it is given.
+- **Oracle.** We found nothing in Haystack itself that contacts Oracle. Its cloud uses a different address in each
+  region, so the hosts file cannot block it all.
 - **Microsoft's copy of OpenAI's models.** The parts with `Azure` in their names send your words to
   Microsoft, which runs OpenAI's models. This recipe does not block them, so don't use them.
 - **Who made the model.** Some models you can download were made by Meta or OpenAI. Running one
@@ -165,7 +167,6 @@ still applies.
   with no way out to the internet, with an OpenAI key present and a proxy that would have carried anything out. We ran a
   chat model. We also ran a `QueryExpander`, an `LLMRanker` and a `FaithfulnessEvaluator` with no model
   given, and an `OpenAITextEmbedder` with no address given. With these steps they contacted only our
-  model. Without `lockdown.py`, those four went to OpenAI, and the proxy got around the hosts file. The ranker and the
-  evaluator were tried without the proxy. We used a stand-in model, and have not tested macOS or Windows, so
+  model. Without `lockdown.py`, those four went to OpenAI, and the proxy got around the hosts file. We used a stand-in model, and have not tested macOS or Windows, so
   do the checks in step 4 and trust what you see.
 - **New versions.** A later version may add other addresses.

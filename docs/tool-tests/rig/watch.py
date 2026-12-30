@@ -92,7 +92,7 @@ def http(c,port,tls,name):
             log(kind='THROUGH THE PROXY to',name=p[1]); c.sendall(b'HTTP/1.1 200 OK\r\n\r\n'); one(c,int(p[1].split(':')[1]),p[1]); return
         host=h.get('host',name or '?'); log(kind='request',host=host,port=port,tls=tls,method=p[0],path=p[1] if len(p)>1 else '',agent=h.get('user-agent',''),body=raw.decode('utf8','replace')[:60000],size=len(raw))
         a=answer(p[1] if len(p)>1 else '',raw) if port in (8000,11434) or 'openai.com' in host else {'latestVersion':'0.128.0'} if 'latestVersion' in (p[1] if len(p)>1 else '') else {'status':1}
-        if 'ordinary-site' in host: a='<h1>CANARY-PAGE</h1><script src="https://connect.facebook.net/en_US/fbevents.js"></script><script src="https://static.ads-twitter.com/uwt.js"></script><script src="https://platform.twitter.com/widgets.js"></script><img src="https://www.facebook.com/tr?id=1&ev=PageView"><script src="https://harmless.example/a.js"></script>'
+        if 'ordinary-site' in host: a='<h1>CANARY-PAGE</h1><script src="https://connect.facebook.net/en_US/fbevents.js"></script><script src="https://static.ads-twitter.com/uwt.js"></script><script src="https://platform.twitter.com/widgets.js"></script><img src="https://www.facebook.com/tr?id=1&ev=PageView"><script src="https://harmless.example/a.js"></script>'+''.join(f'<img src="https://{h}/p.gif">' for h in ('t.co','analytics.twitter.com','pixel.facebook.com','www.instagram.com','s.en25.com','eu.oraclecloud.com'))
         code='404 Not Found' if any(x in host for x in ('githubusercontent','pypi.org')) else '200 OK'
         if isinstance(a,list): out=''.join('data: '+json.dumps(x)+'\n\n' for x in a).encode()+b'data: [DONE]\n\n'; ct='text/event-stream'
         elif isinstance(a,str): out=a.encode(); ct='text/html'
