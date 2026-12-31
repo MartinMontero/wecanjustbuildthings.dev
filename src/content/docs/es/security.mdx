@@ -30,10 +30,18 @@ de prueba que falle es lo más útil que puedes enviar.
 
 ## Qué es el sitio, y qué no es
 
-Esto es un **sitio estático**. No hay aplicación del lado del servidor, ni base de
-datos, ni cuentas de usuario, ni datos enviados por usuarios procesados en tiempo de
-ejecución. La superficie de ataque es, en consecuencia, pequeña: el pipeline de
-compilación, las dependencias y la configuración del alojamiento.
+Esto es, sobre todo, un **sitio estático**: las páginas se construyen de antemano y
+se sirven como archivos. Un pequeño programa de servidor (un Cloudflare Worker)
+responde a las direcciones `/api/` del sitio. Consulta licencias para Comprobar,
+estima costes de alojamiento, crea el repositorio de GitHub en un clic y gestiona el
+inicio de sesión con Bluesky.
+
+El inicio de sesión usa una pequeña base de datos que guarda solo un número de cuenta
+aleatorio, un identificador de Bluesky (DID) y un nombre opcional. Otra base de datos
+aparte sirve a la consola de administración de quienes mantienen el sitio. No se
+guardan correos ni contraseñas, y el acceso que concede Bluesky se devuelve justo
+después de iniciar sesión. La superficie de ataque es el pipeline de compilación,
+las dependencias, la configuración del alojamiento y ese Worker.
 
 ## Integridad de la cadena de suministro
 

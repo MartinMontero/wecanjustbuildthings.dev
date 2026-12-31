@@ -1,6 +1,6 @@
 ---
 title: Privacy
-description: How this site treats your data — no cookies, no trackers, no excluded providers. Privacy-first by construction.
+description: How this site treats your data — no tracking cookies, no trackers, no excluded providers. Privacy-first by construction.
 entry_type: page
 ---
 
@@ -13,8 +13,19 @@ This site practices what the catalog preaches.
 
 ## What we collect: as close to nothing as possible
 
-- **No cookies.** The site sets none. There is no consent banner because there is
-  nothing to consent to.
+- **No cookies while you read.** Reading the site sets none, so there is no consent
+  banner. Two optional steps set cookies that they need to work, and none of them
+  tracks you:
+  - **Sign in with Bluesky** sets a session cookie that lasts 30 days. Signing out
+    removes it.
+  - **GitHub one-click** keeps your GitHub permission in a cookie for 15 minutes.
+
+  Both also set short-lived cookies, kept for 10 minutes, that tie the sign-in to your
+  browser. The maintainers' admin console sets its own cookie for the people who use it.
+- **If you sign in with Bluesky,** we keep a random account number, your Bluesky
+  identifier (DID) and your public display name if you have one. No email, no posts,
+  and no access to your account: the access Bluesky grants is given back right after
+  you sign in.
 - **No third-party trackers.** No Google Analytics, no Meta pixel, no ad SDKs —
   and the [enforcement engine](/policies/enforcement/) would block them if a
   contributor tried to add one.

@@ -3,6 +3,19 @@
 All notable changes to wecanjustbuildthings.dev, MVP → v1 (2026-09-07).
 Milestones follow PLAN.md (M0–M8); PR numbers are the merge records on `main`.
 
+## 2026-12-30
+
+### Added
+- An **AI safety** page: what an AI agent can reach when you build with it, what this site does and
+  does not do with AI, what that does not cover, and six decisions to make before you start. It is
+  linked from the footer and from Reference, under About this project.
+
+### Changed
+- **Privacy** no longer says the site sets no cookies. Reading sets none, but Sign in with Bluesky
+  and GitHub one-click do, and the page now says which, for how long, and what sign-in keeps.
+- **Security** no longer says there is no server, no database and no accounts. It now describes the
+  small Worker behind the site's `/api/` addresses and the sign-in database, in all three languages.
+
 ## 2026-12-28
 
 ### Added
